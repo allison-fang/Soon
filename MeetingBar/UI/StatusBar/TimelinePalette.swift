@@ -75,6 +75,8 @@ struct TimelinePalette: Equatable {
     /// Google keeps white text on mid-tone calendars such as Sage, which sit
     /// well below 3:1, and only flips to dark text on light ones like Banana.
     private static let whiteOnFillContrast = 2.4
+    /// WCAG's minimum for non-text marks.
+    private static let accentContrast = 3.0
 
     let calendar: TimelineRGB
     let scheme: TimelineColorScheme
@@ -91,6 +93,11 @@ struct TimelinePalette: Equatable {
         solid.contrastRatio(with: .white) >= Self.whiteOnFillContrast
             ? .white
             : TimelineRGB(red: 0.1, green: 0.1, blue: 0.12)
+    }
+
+    /// The details panel's outline, in the calendar's color.
+    var accent: TimelineRGB {
+        readable(on: surface, contrast: Self.accentContrast)
     }
 
     func tint(_ amount: Double) -> TimelineRGB {

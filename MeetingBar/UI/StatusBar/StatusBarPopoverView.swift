@@ -26,6 +26,10 @@ struct StatusBarPopoverActions {
 final class StatusBarPopoverModel: ObservableObject {
     @Published var presentation = StatusBarPopoverPresentation()
     @Published var highlightedEventID: String?
+    /// The card under the pointer, or the one reached with the arrow keys.
+    @Published var hoveredEventID: String?
+    /// The clicked event, whose details stay open.
+    @Published var pinnedEventID: String?
 
     var maxTimelineHeight: CGFloat = 520
     #if DEBUG
@@ -76,6 +80,13 @@ struct TimelineMetrics {
     let edgeInset: CGFloat = 12
     let cardGap: CGFloat = 1
     let cardCornerRadius: CGFloat = 5
+    let cardHoverGrowth: CGFloat = 1
+    let hoverSpring = Animation.spring(response: 0.25, dampingFraction: 0.6)
+    let detailsOutlineWidth: CGFloat = 2
+    /// Selection darkens a card in light mode and lightens it in dark mode.
+    let selectedDarkening: Double = 0.05
+    let selectedLightening: Double = 0.1
+    let selectedTintAnimation: Animation = .easeOut(duration: 0.3)
     let cardHorizontalPadding: CGFloat = 6
     let cardVerticalPadding: CGFloat = 3
     let cardRowHeight: CGFloat = 16
@@ -471,17 +482,22 @@ struct StatusBarPopoverView: View {
         )
     }
 
+    /// A raised card draws past its slot, so it sits above its neighbors.
     private func card(_ event: TimelineEventPresentation, size: CGSize) -> some View {
-        TimelineEventCard(
+        let isHovered = model.hoveredEventID == event.id
+        let isSelected = model.pinnedEventID == event.id
+        return TimelineEventCard(
             event: event,
             size: size,
             metrics: metrics,
-            isHighlighted: model.highlightedEventID == event.id,
+            isHovered: isHovered,
+            isSelected: isSelected,
             onJoin: { model.actions.join(event.event) },
             onClick: { model.onEventClick(event.id) },
             onHover: { model.onEventHover(event.id, $0) },
             registerAnchor: { model.registerAnchor($0, id: event.id) }
         )
+        .zIndex(isHovered ? 2 : isSelected ? 1 : 0)
     }
 
     private var footer: some View {

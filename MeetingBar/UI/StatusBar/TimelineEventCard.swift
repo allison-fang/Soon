@@ -37,6 +37,17 @@ func timelineCardColors(
     .colors(for: response, isDimmed: isDimmed)
 }
 
+func timelineAccent(calendarColor: NSColor, colorScheme: ColorScheme) -> Color {
+    Color(timelinePalette(calendarColor: calendarColor, colorScheme: colorScheme).accent)
+}
+
+func timelinePalette(calendarColor: NSColor, colorScheme: ColorScheme) -> TimelinePalette {
+    TimelinePalette(
+        calendar: TimelineRGB(calendarColor),
+        scheme: colorScheme == .dark ? .dark : .light
+    )
+}
+
 struct TimelineStripes: View {
     let color: Color
 
@@ -190,13 +201,17 @@ struct TimelineEventCard: View {
     let event: TimelineEventPresentation
     let size: CGSize
     let metrics: TimelineMetrics
-    let isHighlighted: Bool
+    /// Under the pointer: the card lifts and grows.
+    let isHovered: Bool
+    /// Clicked, so its details stay open: it stays lifted and takes a tint.
+    let isSelected: Bool
     let onJoin: () -> Void
     let onClick: () -> Void
     let onHover: (Bool) -> Void
     let registerAnchor: (TimelineAnchorView) -> Void
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isDimmed: Bool { event.phase == .past || event.isDismissed }
 
@@ -235,11 +250,11 @@ struct TimelineEventCard: View {
                 height: size.height,
                 alignment: fit.rows == 1 ? .leading : .topLeading
             )
-            .background(TimelineCardBackground(colors: colors, cornerRadius: metrics.cardCornerRadius))
-            .overlay(highlight)
+            .background(raisedBackground)
+            .animation(raiseAnimation, value: isRaised)
             .contentShape(RoundedRectangle(cornerRadius: metrics.cardCornerRadius))
             .onTapGesture(perform: onClick)
-            .background(TimelineAnchor(onHover: onHover, register: registerAnchor))
+            .background(TimelineAnchor(onHover: onHover, cursor: .pointingHand, register: registerAnchor))
             .accessibilityElement(children: .combine)
             .accessibilityLabel(TimelineEventAccessibility.label(for: event))
             .accessibilityAddTraits(event.canJoin ? .isButton : [])
@@ -314,12 +329,34 @@ struct TimelineEventCard: View {
             .truncationMode(.tail)
     }
 
-    @ViewBuilder
-    private var highlight: some View {
-        if isHighlighted {
-            RoundedRectangle(cornerRadius: metrics.cardCornerRadius)
-                .strokeBorder(Color(colors.title).opacity(0.7), lineWidth: 1.5)
-        }
+    private var isRaised: Bool { isHovered || isSelected }
+
+    /// Grows the fill rather than scaling the card, which would stretch its text.
+    private var growth: CGFloat {
+        isRaised && !reduceMotion ? metrics.cardHoverGrowth : 0
+    }
+
+    private var raiseAnimation: Animation {
+        isRaised && !reduceMotion ? metrics.hoverSpring : .easeOut(duration: 0.15)
+    }
+
+    private var raisedBackground: some View {
+        let radius = metrics.cardCornerRadius + growth
+        return TimelineCardBackground(colors: colors, cornerRadius: radius)
+            .overlay(selectionTint(cornerRadius: radius))
+            .padding(-growth)
+            .shadow(
+                color: .black.opacity(isRaised ? 0.28 : 0),
+                radius: isRaised ? 6 : 0,
+                y: isRaised ? 2 : 0
+            )
+    }
+
+    private func selectionTint(cornerRadius: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: cornerRadius)
+            .fill(colorScheme == .dark ? Color.white : Color.black)
+            .opacity(isSelected ? (colorScheme == .dark ? metrics.selectedLightening : metrics.selectedDarkening) : 0)
+            .animation(metrics.selectedTintAnimation, value: isSelected)
     }
 }
 
@@ -393,6 +430,7 @@ enum TimelineEventAccessibility {
 /// `ScrollViewProxy` misplaces offset content on macOS.
 struct TimelineAnchor: NSViewRepresentable {
     var onHover: ((Bool) -> Void)?
+    var cursor: NSCursor?
     var register: (TimelineAnchorView) -> Void = { _ in }
 
     func makeNSView(context _: Context) -> TimelineAnchorView {
@@ -401,12 +439,14 @@ struct TimelineAnchor: NSViewRepresentable {
 
     func updateNSView(_ view: TimelineAnchorView, context _: Context) {
         view.onHover = onHover
+        view.cursor = cursor
         register(view)
     }
 }
 
 final class TimelineAnchorView: NSView {
     var onHover: ((Bool) -> Void)?
+    var cursor: NSCursor?
     private var trackingArea: NSTrackingArea?
 
     var screenFrame: NSRect? {
@@ -432,14 +472,15 @@ final class TimelineAnchorView: NSView {
         scrollView.scrollDocument(toVisibleTop: top - scrollView.visibleHeight * ratio)
     }
 
+    /// One area is enough: `.inVisibleRect` follows the view as it moves. A new
+    /// area under the mouse sends another mouseEntered, and the raise animation
+    /// relayouts every frame.
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
-        if let trackingArea {
-            removeTrackingArea(trackingArea)
-        }
+        guard trackingArea == nil else { return }
         let area = NSTrackingArea(
             rect: .zero,
-            options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+            options: [.mouseEnteredAndExited, .mouseMoved, .cursorUpdate, .activeAlways, .inVisibleRect],
             owner: self
         )
         addTrackingArea(area)
@@ -449,11 +490,26 @@ final class TimelineAnchorView: NSView {
     override func hitTest(_: NSPoint) -> NSView? { nil }
 
     override func mouseEntered(with _: NSEvent) {
+        cursor?.set()
         onHover?(true)
     }
 
+    /// The hosting view underneath resets the cursor as the mouse moves.
+    override func mouseMoved(with _: NSEvent) {
+        cursor?.set()
+    }
+
     override func mouseExited(with _: NSEvent) {
+        if cursor != nil { NSCursor.arrow.set() }
         onHover?(false)
+    }
+
+    override func cursorUpdate(with event: NSEvent) {
+        if let cursor {
+            cursor.set()
+        } else {
+            super.cursorUpdate(with: event)
+        }
     }
 }
 

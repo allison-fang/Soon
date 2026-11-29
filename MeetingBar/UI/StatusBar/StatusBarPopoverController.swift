@@ -89,7 +89,9 @@ final class StatusBarPopoverController {
     private var detailsEvent: TimelineEventPresentation?
     /// Set by clicking a card: its details stay open while the pointer moves
     /// elsewhere, until a click away or on the same card.
-    private var pinnedEventID: String?
+    private var pinnedEventID: String? {
+        didSet { model.pinnedEventID = pinnedEventID }
+    }
     private var hoveredEventID: String?
     private var pendingDetailsChange: DispatchWorkItem?
     /// When a click around the status item last closed the popover, by the
@@ -174,6 +176,7 @@ final class StatusBarPopoverController {
         self.panel = nil
         hostingView = nil
         hoveredEventID = nil
+        model.hoveredEventID = nil
         model.highlightedEventID = nil
         model.removeAllAnchors()
         anchorButton?.highlight(false)
@@ -331,11 +334,13 @@ final class StatusBarPopoverController {
     // MARK: - Details
 
     private func eventHoverChanged(id: String, isHovering: Bool) {
+        guard isHovering != (hoveredEventID == id) else { return }
         if isHovering {
             hoveredEventID = id
         } else if hoveredEventID == id {
             hoveredEventID = nil
         }
+        model.hoveredEventID = hoveredEventID
         guard pinnedEventID == nil else { return }
 
         if isHovering {
@@ -426,6 +431,8 @@ final class StatusBarPopoverController {
         )
         let root = EventDetailsContainer(
             content: fitted.view,
+            calendarColor: event.event.calendar.color,
+            outlineWidth: metrics.detailsOutlineWidth,
             onHover: { [weak self] in self?.detailsHoverChanged(isHovering: $0) }
         )
         let details = detailsPanel ?? makeDetailsPanel()
@@ -538,6 +545,7 @@ final class StatusBarPopoverController {
 
         let id = events[index].id
         model.highlightedEventID = id
+        model.hoveredEventID = id
         let topInset = pinnedHeaderHeight(above: id)
         if let anchor = model.anchor(id: id) {
             anchor.scrollIntoView(topInset: topInset)
@@ -556,10 +564,22 @@ final class StatusBarPopoverController {
 
 private struct EventDetailsContainer: View {
     let content: EventDetailsView
+    let calendarColor: NSColor
+    let outlineWidth: CGFloat
     let onHover: (Bool) -> Void
+
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         content
+            .overlay(
+                RoundedRectangle(cornerRadius: StatusBarPopoverController.cornerRadius)
+                    .strokeBorder(
+                        timelineAccent(calendarColor: calendarColor, colorScheme: colorScheme),
+                        lineWidth: outlineWidth
+                    )
+                    .allowsHitTesting(false)
+            )
             .background(TimelineAnchor(onHover: onHover))
     }
 }
