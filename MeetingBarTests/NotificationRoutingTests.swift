@@ -162,26 +162,21 @@ final class SnoozeServiceTests: BaseTestCase {
 final class NotificationActionHandlerTests: XCTestCase {
     func testRoutesScheduledActionsToTheirOwners() {
         let event = makeEvent()
-        var joinedEventIDs: [String] = []
-        var fullscreenEventIDs: [String] = []
+        var fullscreens: [(String, NotificationTrigger)] = []
         var scriptedEventIDs: [String] = []
         let handler = NotificationActionHandler(
             isScreenLocked: { false },
-            send: { action in
-                if case .joinMeeting(let eventID) = action {
-                    joinedEventIDs.append(eventID)
-                }
-            },
-            showFullscreen: { fullscreenEventIDs.append($0.id) },
+            showFullscreen: { fullscreens.append(($0.id, $1)) },
             runEventStartScript: { scriptedEventIDs.append($0.id) }
         )
 
-        XCTAssertTrue(handler.performNotificationAction(.autoJoin, event: event))
-        XCTAssertTrue(handler.performNotificationAction(.fullscreen, event: event))
+        XCTAssertTrue(handler.performNotificationAction(.fullscreenStart, event: event))
+        XCTAssertTrue(handler.performNotificationAction(.fullscreenEnd, event: event))
         XCTAssertTrue(handler.performNotificationAction(.scriptOnStart, event: event))
+        XCTAssertFalse(handler.performNotificationAction(.eventStart, event: event))
 
-        XCTAssertEqual(joinedEventIDs, [event.id])
-        XCTAssertEqual(fullscreenEventIDs, [event.id])
+        XCTAssertEqual(fullscreens.map(\.0), [event.id, event.id])
+        XCTAssertEqual(fullscreens.map(\.1), [.eventStart, .eventEnd])
         XCTAssertEqual(scriptedEventIDs, [event.id])
     }
 
@@ -190,12 +185,11 @@ final class NotificationActionHandlerTests: XCTestCase {
         var actionCount = 0
         let handler = NotificationActionHandler(
             isScreenLocked: { true },
-            send: { _ in actionCount += 1 },
-            showFullscreen: { _ in actionCount += 1 },
+            showFullscreen: { _, _ in actionCount += 1 },
             runEventStartScript: { _ in actionCount += 1 }
         )
 
-        XCTAssertFalse(handler.performNotificationAction(.autoJoin, event: event))
+        XCTAssertFalse(handler.performNotificationAction(.fullscreenStart, event: event))
         XCTAssertEqual(actionCount, 0)
     }
 
@@ -210,8 +204,7 @@ final class NotificationActionHandlerTests: XCTestCase {
         var scriptedEventIDs: [String] = []
         let handler = NotificationActionHandler(
             isScreenLocked: { false },
-            send: { _ in },
-            showFullscreen: { _ in },
+            showFullscreen: { _, _ in },
             runEventStartScript: { scriptedEventIDs.append($0.id) }
         )
 

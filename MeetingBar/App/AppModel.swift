@@ -321,7 +321,9 @@ struct AppEnvironment {
             eventSelectionSettings: { .current },
             notificationSettingsPublisher: AppSettings.notificationChanges,
             applyLanguage: { I18N.instance.changeLanguage(to: $0) },
-            joinNotificationsEnabled: { Defaults[.joinEventNotification] },
+            joinNotificationsEnabled: {
+                AppSettings.current.notifications.rules.contains { $0.presentation == .system }
+            },
             clearDeliveredNotifications: { notificationScheduler.clearDeliveredNotifications() }
         )
     }

@@ -266,7 +266,6 @@ struct AboutSection: View {
                 }
             }
             .fixedSize(horizontal: true, vertical: false)
-            .controlSize(.small)
         }
         .padding(.vertical, 4)
     }

@@ -59,13 +59,7 @@ struct MenuSettings: Equatable {
 }
 
 struct NotificationSettings: Equatable {
-    var joinEventNotification: Bool
-    var joinEventNotificationTime: TimeBeforeEvent
-    var endOfEventNotification: Bool
-    var endOfEventNotificationTime: TimeBeforeEventEnd
-    var fullscreenNotification: Bool
-    var fullscreenNotificationTime: TimeBeforeEvent
-    var fullscreenNotificationsForEventsWithoutMeetingLink: Bool
+    var rules: [NotificationRule]
 }
 
 struct MeetingSettings: Equatable {
@@ -76,8 +70,6 @@ struct MeetingSettings: Equatable {
 }
 
 struct AdvancedSettings: Equatable {
-    var automaticEventJoin: Bool
-    var automaticEventJoinTime: TimeBeforeEvent
     var runJoinEventScript: Bool
     var joinEventScriptLocation: URL?
     var joinEventScript: String
@@ -104,11 +96,7 @@ extension AppSettings {
     /// Observed by AppModel, independently of whether a status bar controller exists.
     static var notificationChanges: AnyPublisher<NotificationSettingsChange, Never> {
         let plan = Defaults.publisher(
-            keys: .joinEventNotification, .joinEventNotificationTime,
-            .endOfEventNotification, .endOfEventNotificationTime,
-            .fullscreenNotification, .fullscreenNotificationTime,
-            .fullscreenNotificationsForEventsWithoutMeetingLink,
-            .automaticEventJoin, .automaticEventJoinTime,
+            keys: .notificationRules,
             .runEventStartScript, .eventStartScriptTime, .eventStartScriptLocation,
             .eventTitleFormat,
             options: []
@@ -137,8 +125,9 @@ enum StatusBarTitleFormatMigration {
     }
 }
 
-/// Declined and past events now offer only Show or Hide, because the
-/// timeline renders the dropped options identically.
+/// Event and status bar settings are now on/off switches. Choices the
+/// switches can't express (dimmed, underlined, all-day only with a link,
+/// the dot title) map to on, or to off for the dot title.
 enum EventAppearanceMigration {
     @MainActor
     static func migrateDefaultsIfNeeded() {
@@ -148,30 +137,73 @@ enum EventAppearanceMigration {
         if Defaults[.pastEventsAppereance] == .show_active {
             Defaults[.pastEventsAppereance] = .show_inactive
         }
+        if Defaults[.personalEventsAppereance] == .show_inactive {
+            Defaults[.personalEventsAppereance] = .show_active
+        }
+        if Defaults[.allDayEvents] == .show_with_meeting_link_only {
+            Defaults[.allDayEvents] = .show
+        }
+        if Defaults[.nonAllDayEvents] == .show_inactive_without_meeting_link {
+            Defaults[.nonAllDayEvents] = .show
+        }
+        if Defaults[.showPendingEvents] != .hide {
+            Defaults[.showPendingEvents] = .show
+        }
+        if Defaults[.showTentativeEvents] != .hide {
+            Defaults[.showTentativeEvents] = .show
+        }
+        if Defaults[.eventTitleFormat] == .dot {
+            Defaults[.eventTitleFormat] = .none
+        }
     }
 }
 
-/// Preferences shows one event-start alert with a type and a single timing.
-/// It writes through to the separate system and fullscreen keys the
-/// notification scheduler reads.
-enum EventStartAlertPreferences {
+/// Turns the fixed event-start and event-end settings into entries in the
+/// notification list. Runs once; afterwards `notificationRules` is the source.
+enum NotificationRuleMigration {
     @MainActor
-    static func apply(enabled: Bool, style: EventStartAlertStyle, time: TimeBeforeEvent) {
-        Defaults[.eventStartAlertStyle] = style
-        Defaults[.joinEventNotification] = enabled && style != .fullscreen
-        Defaults[.fullscreenNotification] = enabled && style != .system
-        Defaults[.joinEventNotificationTime] = time
-        Defaults[.fullscreenNotificationTime] = time
+    static func migrateDefaultsIfNeeded() {
+        guard Defaults[.notificationRules] == nil else { return }
+        Defaults[.notificationRules] = legacyRules()
+        Defaults.removeLegacyAutoJoinKeys()
     }
 
     @MainActor
-    static func migrateDefaultsIfNeeded() {
-        guard Defaults[.eventStartAlertStyle] == nil else { return }
-        let system = Defaults[.joinEventNotification]
-        let fullscreen = Defaults[.fullscreenNotification]
-        let style: EventStartAlertStyle = system && fullscreen ? .both : (fullscreen ? .fullscreen : .system)
-        let time = system ? Defaults[.joinEventNotificationTime] : Defaults[.fullscreenNotificationTime]
-        apply(enabled: system || fullscreen, style: style, time: time)
+    static func legacyRules() -> [NotificationRule] {
+        var rules: [NotificationRule] = []
+        if Defaults[.joinEventNotification] {
+            rules.append(NotificationRule(
+                trigger: .eventStart,
+                timing: NotificationTiming(Defaults[.joinEventNotificationTime]),
+                presentation: .system
+            ))
+        }
+        if Defaults[.fullscreenNotification] {
+            rules.append(NotificationRule(
+                trigger: .eventStart,
+                timing: NotificationTiming(Defaults[.fullscreenNotificationTime]),
+                presentation: .fullscreen,
+                scope: Defaults[.fullscreenNotificationsForEventsWithoutMeetingLink] ? .allEvents : .withMeetingLink
+            ))
+        }
+        if Defaults[.endOfEventNotification] {
+            rules.append(NotificationRule(
+                trigger: .eventEnd,
+                timing: NotificationTiming(Defaults[.endOfEventNotificationTime]),
+                presentation: .system
+            ))
+        }
+        return rules
+    }
+}
+
+extension NotificationTiming {
+    init(_ time: TimeBeforeEvent) {
+        self = NotificationTiming(rawValue: time.rawValue) ?? .atTime
+    }
+
+    init(_ time: TimeBeforeEventEnd) {
+        self = NotificationTiming(rawValue: time.rawValue) ?? .atTime
     }
 }
 
@@ -213,22 +245,13 @@ extension AppSettings {
             ),
             menu: MenuSettings(timelineZoom: Defaults[.timelineZoom]),
             notifications: NotificationSettings(
-                joinEventNotification: Defaults[.joinEventNotification],
-                joinEventNotificationTime: Defaults[.joinEventNotificationTime],
-                endOfEventNotification: Defaults[.endOfEventNotification],
-                endOfEventNotificationTime: Defaults[.endOfEventNotificationTime],
-                fullscreenNotification: Defaults[.fullscreenNotification],
-                fullscreenNotificationTime: Defaults[.fullscreenNotificationTime],
-                fullscreenNotificationsForEventsWithoutMeetingLink:
-                    Defaults[.fullscreenNotificationsForEventsWithoutMeetingLink]
+                rules: Defaults[.notificationRules] ?? NotificationRule.defaults
             ),
             meetings: MeetingSettings(
                 providerBrowsers: Defaults[.providerBrowsers],
                 providerOpeningModes: Defaults[.providerOpeningModes]
             ),
             advanced: AdvancedSettings(
-                automaticEventJoin: Defaults[.automaticEventJoin],
-                automaticEventJoinTime: Defaults[.automaticEventJoinTime],
                 runJoinEventScript: Defaults[.runJoinEventScript],
                 joinEventScriptLocation: Defaults[.joinEventScriptLocation],
                 joinEventScript: Defaults[.joinEventScript],
@@ -272,21 +295,13 @@ extension AppSettings {
             ),
             menu: MenuSettings(timelineZoom: nil),
             notifications: NotificationSettings(
-                joinEventNotification: true,
-                joinEventNotificationTime: .atStart,
-                endOfEventNotification: true,
-                endOfEventNotificationTime: .atEnd,
-                fullscreenNotification: false,
-                fullscreenNotificationTime: .atStart,
-                fullscreenNotificationsForEventsWithoutMeetingLink: false
+                rules: NotificationRule.defaults
             ),
             meetings: MeetingSettings(
                 providerBrowsers: [:],
                 providerOpeningModes: [:]
             ),
             advanced: AdvancedSettings(
-                automaticEventJoin: false,
-                automaticEventJoinTime: .atStart,
                 runJoinEventScript: false,
                 joinEventScriptLocation: nil,
                 joinEventScript: "preferences_advanced_apple_script_placeholder".loco(),

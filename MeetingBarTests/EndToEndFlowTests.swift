@@ -113,7 +113,9 @@ private final class EndToEndHarness {
             eventSelectionSettings: { .current },
             notificationSettingsPublisher: AppSettings.notificationChanges,
             applyLanguage: { I18N.instance.changeLanguage(to: $0) },
-            joinNotificationsEnabled: { Defaults[.joinEventNotification] },
+            joinNotificationsEnabled: {
+                AppSettings.current.notifications.rules.contains { $0.presentation == .system }
+            },
             clearDeliveredNotifications: { [weak self] in self?.scheduler.clearDeliveredNotifications() }
         )
         model = AppModel(environment: environment)
@@ -129,7 +131,7 @@ private final class EndToEndHarness {
 
     /// Installs the real in-app action sink (`NotificationActionHandler`) wired
     /// to this harness's model, holding it strongly (the runner keeps only a
-    /// weak reference). Used to exercise the fullscreen / auto-join / script
+    /// weak reference). Used to exercise the fullscreen / script
     /// action path and its screen-lock gating end to end.
     func installActionSink(
         showFullscreen: @escaping (MBEvent) -> Void = { _ in },
@@ -137,8 +139,7 @@ private final class EndToEndHarness {
     ) {
         let handler = NotificationActionHandler(
             isScreenLocked: { [weak self] in self?.model.state.screenIsLocked ?? false },
-            send: { [weak self] action in self?.model.send(action) },
-            showFullscreen: showFullscreen,
+            showFullscreen: { event, _ in showFullscreen(event) },
             runEventStartScript: runEventStartScript
         )
         actionSink = handler
@@ -428,9 +429,9 @@ final class StatusBarEndToEndFlowTests: EndToEndFlowTestCase {
 
     func testDismissalFromNotificationResponseUpdatesMenuAndPendingAlerts() async throws {
         configureDisplayDefaults()
-        Defaults[.joinEventNotification] = true
-        Defaults[.joinEventNotificationTime] = .minuteBefore
-        Defaults[.endOfEventNotification] = false
+        Defaults[.notificationRules] = [
+            NotificationRule(trigger: .eventStart, timing: .oneMinuteBefore, presentation: .system)
+        ]
         let harness = makeHarness(events: [
             makeEvent(id: "E1", startingIn: 300),
             makeEvent(id: "E2", startingIn: 1800)
@@ -615,8 +616,7 @@ final class NotificationEndToEndFlowTests: EndToEndFlowTestCase {
 
     func testEventsLoadedScheduleStartAndEndNotifications() async throws {
         configureDisplayDefaults()
-        Defaults[.joinEventNotification] = true
-        Defaults[.endOfEventNotification] = true
+        Defaults[.notificationRules] = NotificationRule.defaults
         let harness = makeHarness(events: [makeEvent(id: "E1", startingIn: 1800)])
         defer { harness.stop() }
 
@@ -647,8 +647,7 @@ final class NotificationEndToEndFlowTests: EndToEndFlowTestCase {
 
     func testDismissFromMenuRemovesOnlyTheDismissedEventsNotifications() async throws {
         configureDisplayDefaults()
-        Defaults[.joinEventNotification] = true
-        Defaults[.endOfEventNotification] = true
+        Defaults[.notificationRules] = NotificationRule.defaults
         let harness = makeHarness(events: [
             makeEvent(id: "E1", startingIn: 1800),
             makeEvent(id: "E2", startingIn: 3600)
@@ -671,31 +670,13 @@ final class NotificationEndToEndFlowTests: EndToEndFlowTestCase {
         XCTAssertEqual(Defaults[.dismissedEvents].map(\.id), ["E1"])
     }
 
-    // MARK: In-app actions (auto-join / fullscreen) + screen-lock gating
-
-    func testAutoJoinFiresWhenEventBecomesDue() async throws {
-        configureDisplayDefaults()
-        Defaults[.automaticEventJoin] = true
-        let harness = makeHarness(events: [makeEvent(id: "E1", startingIn: 3)])
-        defer { harness.stop() }
-
-        await waitForState(of: harness, description: "due event reaches AppModel") {
-            $0.events.count == 1
-        }
-
-        // Wire the real action sink only now: the initial reconcile ran with no
-        // sink, so the auto-join cannot have fired before we start watching.
-        harness.installActionSink()
-        harness.model.reconcileNotifications()
-
-        try await waitUntil("auto-join opened the meeting") {
-            harness.openedMeetingIDs == ["E1"]
-        }
-    }
+    // MARK: In-app actions (fullscreen) + screen-lock gating
 
     func testFullscreenNotificationFiresForDueEvent() async throws {
         configureDisplayDefaults()
-        Defaults[.fullscreenNotification] = true
+        Defaults[.notificationRules] = [
+            NotificationRule(trigger: .eventStart, timing: .atTime, presentation: .fullscreen)
+        ]
         let harness = makeHarness(events: [makeEvent(id: "E1", startingIn: 3)])
         defer { harness.stop() }
 
@@ -714,32 +695,35 @@ final class NotificationEndToEndFlowTests: EndToEndFlowTestCase {
 
     func testInAppActionSuppressedWhileScreenLockedThenFiresAfterUnlock() async throws {
         configureDisplayDefaults()
-        Defaults[.automaticEventJoin] = true
+        Defaults[.notificationRules] = [
+            NotificationRule(trigger: .eventStart, timing: .atTime, presentation: .fullscreen)
+        ]
         let harness = makeHarness(events: [makeEvent(id: "E1", startingIn: 3)])
         defer { harness.stop() }
 
         await waitForState(of: harness, description: "due event reaches AppModel") {
             $0.events.count == 1
         }
-        harness.installActionSink()
+        var fullscreenEventIDs: [String] = []
+        harness.installActionSink(showFullscreen: { fullscreenEventIDs.append($0.id) })
 
         harness.model.handleScreenLock()
         harness.model.reconcileNotifications()
         // Negative check: let the reconcile Task run, then confirm the locked
-        // screen suppressed the auto-join side effect.
+        // screen suppressed the fullscreen side effect.
         try await Task.sleep(nanoseconds: 200_000_000)
-        XCTAssertTrue(harness.openedMeetingIDs.isEmpty)
+        XCTAssertTrue(fullscreenEventIDs.isEmpty)
 
         harness.model.handleScreenUnlock()
         harness.model.reconcileNotifications()
-        try await waitUntil("auto-join fires once the screen is unlocked") {
-            harness.openedMeetingIDs == ["E1"]
+        try await waitUntil("fullscreen fires once the screen is unlocked") {
+            fullscreenEventIDs == ["E1"]
         }
     }
 
     func testScheduledNotificationActionsRouteJoinAndSnoozeToAppModel() async throws {
         configureDisplayDefaults()
-        Defaults[.joinEventNotification] = true
+        Defaults[.notificationRules] = NotificationRule.defaults
         let harness = makeHarness(events: [makeEvent(id: "E1", startingIn: 1800)])
         defer { harness.stop() }
 
@@ -976,8 +960,7 @@ final class CalendarSettingsEndToEndFlowTests: EndToEndFlowTestCase {
 
     func testRescheduledMeetingUpdatesMenuJoinTargetAndPendingNotifications() async throws {
         configureDisplayDefaults()
-        Defaults[.joinEventNotification] = true
-        Defaults[.endOfEventNotification] = true
+        Defaults[.notificationRules] = NotificationRule.defaults
         let now = Date()
         let original = makeEvent(id: "MOVE", startingIn: 300, now: now)
         let following = makeEvent(id: "FOLLOW", startingIn: 1200, now: now)

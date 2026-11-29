@@ -11,7 +11,7 @@ final class EventFilteringTests: XCTestCase {
     private func settings(
         filterEventRegexes: [String] = [],
         allDayEvents: EventFilterAllDayMode = .show,
-        nonAllDayEvents: EventFilterNonAllDayMode = .show,
+        eventsWithoutMeetingLink: EventFilterMeetingLinkMode = .show,
         hidesPendingEvents: Bool = false,
         hidesTentativeEvents: Bool = false,
         hidesDeclinedEvents: Bool = false
@@ -19,7 +19,7 @@ final class EventFilteringTests: XCTestCase {
         EventFilterSettings(
             filterEventRegexes: filterEventRegexes,
             allDayEvents: allDayEvents,
-            nonAllDayEvents: nonAllDayEvents,
+            eventsWithoutMeetingLink: eventsWithoutMeetingLink,
             hidesPendingEvents: hidesPendingEvents,
             hidesTentativeEvents: hidesTentativeEvents,
             hidesDeclinedEvents: hidesDeclinedEvents
@@ -79,13 +79,18 @@ final class EventFilteringTests: XCTestCase {
         )
     }
 
-    func testFilteredHidesNonAllDayEventsWithoutLinkWhenHideEnabled() {
-        let allDay = event(id: "allDay", isAllDay: true)
-        let nonAllDay = event(id: "nonAllDay", hasMeetingLink: false)
+    func testFilteredHidesAllDayAndTimedEventsWithoutLinkWhenHideEnabled() {
+        let allDayWithLink = event(id: "allDayWithLink", isAllDay: true, hasMeetingLink: true)
+        let allDayWithoutLink = event(id: "allDayWithoutLink", isAllDay: true, hasMeetingLink: false)
+        let timedWithLink = event(id: "timedWithLink", hasMeetingLink: true)
+        let timedWithoutLink = event(id: "timedWithoutLink", hasMeetingLink: false)
 
         XCTAssertEqual(
-            filteredIDs([allDay, nonAllDay], settings: settings(nonAllDayEvents: .hideWithoutMeetingLink)),
-            ["allDay"]
+            filteredIDs(
+                [allDayWithLink, allDayWithoutLink, timedWithLink, timedWithoutLink],
+                settings: settings(eventsWithoutMeetingLink: .hideWithoutMeetingLink)
+            ),
+            ["allDayWithLink", "timedWithLink"]
         )
     }
 
@@ -96,17 +101,6 @@ final class EventFilteringTests: XCTestCase {
         XCTAssertEqual(
             filteredIDs([pending, confirmed], settings: settings(hidesPendingEvents: true)),
             ["confirmed"]
-        )
-    }
-
-    func testFilteredShowsAllDayWithLinkOnlyWhenSettingEnabled() {
-        let allDayWithLink = event(id: "allDayWithLink", isAllDay: true, hasMeetingLink: true)
-        let allDayWithoutLink = event(id: "allDayWithoutLink", isAllDay: true, hasMeetingLink: false)
-        let nonAllDay = event(id: "nonAllDay")
-
-        XCTAssertEqual(
-            filteredIDs([allDayWithLink, allDayWithoutLink, nonAllDay], settings: settings(allDayEvents: .showWithMeetingLinkOnly)),
-            ["allDayWithLink", "nonAllDay"]
         )
     }
 

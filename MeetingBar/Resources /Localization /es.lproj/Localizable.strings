@@ -44,36 +44,25 @@
 
 // MARK: - Preferences Appearance
 
-"preferences_appearance_events_title" = "Eventos";
+"preferences_appearance_events_title" = "Cronología";
 "preferences_appearance_events_show_events_for_title" = "Mostrar eventos de";
 "preferences_appearance_events_show_events_for_today_value" = "Hoy";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "Hoy y mañana";
-"preferences_appearance_events_all_day_title" = "Eventos de todo el día:";
-"preferences_appearance_events_without_guest_title" = "Eventos sin invitados:";
-"preferences_appearance_events_past_title" = "Eventos pasados:";
-"preferences_appearance_events_pending_title" = "Eventos pendientes";
-"preferences_appearance_events_declined_title" = "Eventos rechazados:";
-"preferences_appearance_events_tentative_title" = "Eventos sin confirmar:";
-"preferences_appearance_events_value_show" = "Mostrar";
-"preferences_appearance_events_value_hide" = "Ocultar";
-"preferences_appearance_events_value_as_inactive" = "Mostrar como inactivo";
-"preferences_appearance_events_value_as_underlined" = "Mostrar como subrayado";
-"preferences_appearance_events_value_only_with_link" = "Mostrar solo con enlaces de reunión";
+"preferences_appearance_events_all_day_title" = "Mostrar eventos de todo el día";
+"preferences_appearance_events_without_guest_title" = "Mostrar eventos sin invitados";
+"preferences_appearance_events_past_title" = "Mostrar eventos pasados";
+"preferences_appearance_events_pending_title" = "Mostrar eventos pendientes";
+"preferences_appearance_events_declined_title" = "Mostrar eventos rechazados";
+"preferences_appearance_events_tentative_title" = "Mostrar eventos provisionales";
 "preferences_appearance_status_bar_title" = "Barra de estado";
-"preferences_appearance_status_bar_icon_title" = "Icono";
+"preferences_appearance_status_bar_icon_title" = "Mostrar icono";
 "preferences_appearance_status_bar_icon_app_icon_value" = " Bar de reuniones";
 "preferences_appearance_status_bar_icon_calendar_icon_value" = "\U00A0Calendario";
 "preferences_appearance_status_bar_icon_specific_icon_value" = "\U00A0Icono específico de evento (p. ej. MS Teams)";
-"preferences_appearance_status_bar_icon_no_icon_value" = "\U00A0Sin icono";
-"preferences_appearance_status_bar_title_title" = "Título";
+"preferences_appearance_status_bar_title_title" = "Mostrar título";
 "preferences_appearance_status_bar_title_event_title_value" = "Título del evento";
-"preferences_appearance_status_bar_title_dot_value" = "Punto (•)";
-"preferences_appearance_status_bar_title_hide_value" = "Ocultar";
 "preferences_appearance_status_bar_title_shorten_stepper" = "%d caracteres";
 "preferences_appearance_status_bar_time_title" = "Mostrar hora";
-"preferences_appearance_status_bar_time_show_value" = "Mostrar";
-"preferences_appearance_status_bar_time_show_under_title_value" = "Mostrar bajo título";
-"preferences_appearance_status_bar_time_hide_value" = "Ocultar";
 "preferences_appearance_status_bar_next_event_toggle" = "Mostrar solo eventos que comienzan pronto";
 "preferences_appearance_status_bar_next_event_stepper" = "%d minutos";
 "preferences_appearance_menu_time_format_title" = "Formato de hora:";
@@ -181,10 +170,6 @@
 
 // MARK: - Shared
 
-"shared_send_notification_no_alert_style_tip" = "⚠️ Tus configuraciones de notificación de macOS para Soon no están establecidas como alertas. Cámbialo si deseas notificaciones persistentes. Nota: Las notificaciones estan puestas en \"Banners\", Asi que aparecen brevemente antes de irse, para mantenerlas en la pantalla hasta que se vayan cambia a Alertas en la configuraciòn de notificaciones en tu MacOs.";
-"shared_send_notification_disabled_tip" = "⚠️ Tus configuraciones de notificación de macOS para Soon están desactivadas. Activa las notificaciones en la configuración del sistema de macOS para llevar un seguimiento de las reuniones.";
-"shared_automatic_event_join_toggle" = "Auto-unirse a la próxima reunión de evento";
-"shared_automatic_event_join_tip" = "Este ajuste automáticamente abrirá tu próxima reunión en la aplicación o navegador configurado";
 
 // MARK: - Constants
 
@@ -213,13 +198,10 @@
 "link_url_cant_open_title" = "¡Ups! No se puede abrir el enlace en %@";
 "link_url_cant_open_message" = "Asegúrate de tener %@ instalado o abre esos enlaces en un navegador web desde preferencias en su lugar.";
 "notifications_meetingbar_dismiss_event_action" = "Desactivar notificaciones";
-"preferences_appearance_status_bar_ongoing_title" = "Visibilidad el evento actual:";
-"preferences_appearance_status_bar_ongoing_time_immediate_value" = "Esconder despues de empezar";
-"preferences_appearance_status_bar_ongoing_time_ten_after_value" = "Esconder 10 min después de empezar";
-"preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "Esconder 10 min antes del próximo evento";
+"preferences_appearance_status_bar_ongoing_title" = "Mostrar evento en curso";
+"preferences_appearance_status_bar_ongoing_time_ten_after_value" = "Durante 10 min";
+"preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "Hasta 10 min antes del siguiente evento";
 "general_refresh" = "Recargar";
-"general_when_event_ends" = "Cuando termine el evento";
-"general_end_of_event_notification_toggle" = "Avisarme cuando termine un evento";
 "timeline_accessibility_label" = "Línea de tiempo con %d eventos";
 "message_clipboard_invalid_title" = "URL no válida";
 "message_clipboard_invalid_text" = "El portapapeles no contiene un enlace de reunión válido por lo que no se puede iniciar la reunión.";
@@ -232,14 +214,13 @@
 "message_google_account_connected_title" = "Cuenta de Google conectada";
 "message_google_account_connected_text" = "%@ está conectada";
 "preferences_tab_meeting_opening" = "Enlaces de reunión";
-"preferences_tab_menu_bar" = "Pantalla y eventos";
+"preferences_tab_menu_bar" = "Visualización";
 "preferences_tab_notifications" = "Notificaciones";
-"preferences_section_general_settings_title" = "Ajustes generales";
+"preferences_section_general_settings_title" = "Configuración";
 "preferences_section_shortcuts_title" = "Atajos de teclado";
 "preferences_section_apple_script_hooks_title" = "Ganchos de AppleScript";
 "preferences_section_regex_filters_title" = "Filtros de exreg";
 "preferences_calendar_source_title" = "Inicio del calendario";
-"preferences_notifications_automation_title" = "Unión automática";
 "preferences_status_state_ok" = "Actualizado";
 "preferences_status_state_error" = "No se pudieron cargar tus calendarios";
 "preferences_status_reconnect" = "Reconectar";
@@ -271,8 +252,6 @@
 "status_bar_control_refresh_failed" = "Falló la actualización del calendario";
 "status_bar_control_no_upcoming" = "No hay reuniones próximas";
 "fullscreen_notification_dismiss_action" = "Cerrar";
-"shared_fullscreen_notification_without_link_toggle" = "También para eventos sin enlace de reunión";
-"shared_fullscreen_notification_without_link_help" = "Los eventos sin enlace de reunión muestran un recordatorio en pantalla completa con solo la acción Cerrar.";
 "preferences_advanced_script_link_only_help" = "Se ejecuta solo para eventos con enlaces de reunión.";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Abre Google Meet a través del PWA de Chrome instalado cuando está disponible. Se redirige a su navegador.";
@@ -288,7 +267,7 @@
 "preferences_meeting_opening_mode_zoom_web_app_help" = "Abre los enlaces de reunión de Zoom compatibles en el cliente web de Zoom.";
 "status_bar_control_current_meeting" = "Reunión actual";
 "status_bar_control_next_meeting" = "Próxima reunión";
-"preferences_appearance_events_no_meeting_link_title" = "Eventos sin enlace de reunión";
+"preferences_appearance_events_no_meeting_link_title" = "Mostrar eventos sin enlace de reunión";
 "preferences_appearance_status_bar_title_generic_value" = "Título genérico (Encuentro)";
 "status_bar_popover_zoom_in" = "Acercar";
 "status_bar_popover_more" = "Más";
@@ -326,20 +305,32 @@
 "status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "Longitud máxima";
 "preferences_appearance_status_bar_next_event_window" = "Que comiencen en";
-"notifications_event_start_title" = "Inicio del evento";
-"notifications_event_start_toggle" = "Avisarme cuando empiece un evento";
-"notifications_event_end_title" = "Fin del evento";
 "notifications_alert_style_title" = "Tipo de aviso";
 "notifications_alert_style_system" = "Notificación del sistema";
-"notifications_alert_style_fullscreen" = "Pantalla completa";
-"notifications_alert_style_both" = "Ambos";
 "notifications_timing_title" = "Momento";
 "preferences_calendars_refresh_failed" = "No se pudo actualizar: se muestran las últimas reuniones conocidas";
 "preferences_calendars_all" = "Todos los calendarios";
 "preferences_calendars_google_no_account" = "Añade una cuenta de Google para elegir qué calendarios mostrar.";
-"preferences_calendars_source_title" = "Origen de datos";
+"preferences_calendars_source_title" = "Origen de datos del calendario";
 "preferences_calendars_source_label" = "Reuniones de";
 "preferences_calendars_show_title" = "Tus calendarios";
 "onboarding_welcome_menu_bar" = "Soon vive en tu barra de menús. Si no lo ves, puede que la barra esté llena. Cierra u oculta otras apps de la barra de menús para hacer sitio.";
 "onboarding_hint_add_google_account" = "Añade una cuenta de Google";
 "onboarding_hint_allow_calendar_access" = "Permite el acceso al calendario";
+"preferences_appearance_status_bar_icon_type_title" = "Icono";
+"preferences_appearance_status_bar_title_type_title" = "Título";
+"preferences_appearance_status_bar_time_position_title" = "Posición";
+"preferences_appearance_status_bar_ongoing_duration_title" = "Duración";
+"preferences_appearance_status_bar_time_next_to_title_value" = "Junto al título";
+"preferences_appearance_status_bar_time_under_title_value" = "Debajo del título";
+"notifications_alert_style_fullscreen" = "Notificación a pantalla completa";
+"notifications_section_event_start" = "Cuando empieza un evento";
+"notifications_section_event_end" = "Cuando termina un evento";
+"notifications_timing_at_start" = "a la hora de inicio";
+"notifications_timing_at_end" = "a la hora de fin";
+"notifications_include_without_link" = "Incluir eventos sin enlaces de reunión";
+"notifications_include_without_guests" = "Incluir eventos sin invitados";
+"notifications_disabled_warning" = "Las notificaciones de Soon están desactivadas en macOS, así que no aparecerán notificaciones del sistema.";
+"notifications_open_system_settings_button" = "Abrir ajustes de notificaciones";
+"notifications_add_button" = "Añadir notificación";
+"notifications_list_empty" = "No hay notificaciones";

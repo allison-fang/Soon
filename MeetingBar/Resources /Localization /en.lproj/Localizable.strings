@@ -13,12 +13,10 @@
 "general_save" = "Save";
 "general_meeting" = "Meeting";
 "general_when_event_starts" = "When event starts";
-"general_when_event_ends" = "When event ends";
 "general_one_minute_before" = "1 minute before";
 "general_three_minute_before" = "3 minutes before";
 "general_five_minute_before" = "5 minutes before";
 "general_refresh" = "Refresh";
-"general_end_of_event_notification_toggle" = "Alert me when an event ends";
 "timeline_accessibility_label" = "Timeline with %d events";
 "next_meeting_empty_title" = "There are no upcoming meetings today";
 "next_meeting_empty_message" = "Woohoo! It's time to make cocoa";
@@ -43,24 +41,23 @@
 "preferences_tab_general" = "General";
 "preferences_tab_calendars" = "Calendars";
 "preferences_tab_meeting_opening" = "Meeting Links";
-"preferences_tab_menu_bar" = "Display & Events";
+"preferences_tab_menu_bar" = "Display";
 "preferences_tab_notifications" = "Notifications";
 "preferences_tab_advanced" = "Advanced";
 
 // MARK: - Preferences section titles
 
-"preferences_section_general_settings_title" = "General settings";
+"preferences_section_general_settings_title" = "Setup";
 "preferences_section_shortcuts_title" = "Keyboard shortcuts";
 "preferences_section_apple_script_hooks_title" = "AppleScript hooks";
 "preferences_section_regex_filters_title" = "Regex filters";
-"preferences_notifications_automation_title" = "Automatic joining";
 
 // MARK: - Preferences Status
 
 "preferences_status_state_error" = "Couldn’t load your calendars";
 "preferences_status_reconnect" = "Reconnect";
 "preferences_status_open_calendar_settings" = "Open Calendar Settings";
-"preferences_status_copy_diagnostics" = "Copy diagnostics";
+"preferences_status_copy_diagnostics" = "Copy Diagnostics";
 
 // MARK: - Preferences General
 
@@ -100,42 +97,30 @@
 
 // MARK: - Preferences Appearance
 
-"preferences_appearance_events_title" = "Events";
+"preferences_appearance_events_title" = "Timeline";
 "preferences_appearance_events_show_events_for_title" = "Show events for";
 "preferences_appearance_events_show_events_for_today_value" = "Today";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "Today and tomorrow";
-"preferences_appearance_events_no_meeting_link_title" = "Events without a meeting link";
-"preferences_appearance_events_all_day_title" = "All-day events:";
-"preferences_appearance_events_without_guest_title" = "Events without guests:";
-"preferences_appearance_events_past_title" = "Past events:";
-"preferences_appearance_events_pending_title" = "Pending events";
-"preferences_appearance_events_declined_title" = "Declined events:";
-"preferences_appearance_events_tentative_title" = "Tentative events:";
-"preferences_appearance_events_value_show" = "Show";
-"preferences_appearance_events_value_hide" = "Hide";
-"preferences_appearance_events_value_as_inactive" = "Show as inactive";
-"preferences_appearance_events_value_as_underlined" = "Show as underlined";
-"preferences_appearance_events_value_only_with_link" = "Show only those with meeting links";
+"preferences_appearance_events_no_meeting_link_title" = "Show events without a meeting link";
+"preferences_appearance_events_all_day_title" = "Show all-day events";
+"preferences_appearance_events_without_guest_title" = "Show events without guests";
+"preferences_appearance_events_past_title" = "Show past events";
+"preferences_appearance_events_pending_title" = "Show pending events";
+"preferences_appearance_events_declined_title" = "Show declined events";
+"preferences_appearance_events_tentative_title" = "Show tentative events";
 "preferences_appearance_status_bar_title" = "Status bar";
-"preferences_appearance_status_bar_icon_title" = "Icon";
+"preferences_appearance_status_bar_icon_title" = "Show icon";
 "preferences_appearance_status_bar_icon_app_icon_value" = "\U00A0Soon";
 "preferences_appearance_status_bar_icon_calendar_icon_value" = "\U00A0Calendar";
 "preferences_appearance_status_bar_icon_specific_icon_value" = "\U00A0Event-specific icon (e.g. MS Teams)";
-"preferences_appearance_status_bar_icon_no_icon_value" = "\U00A0No icon";
-"preferences_appearance_status_bar_title_title" = "Title";
+"preferences_appearance_status_bar_title_title" = "Show title";
 "preferences_appearance_status_bar_title_event_title_value" = "Event title";
 "preferences_appearance_status_bar_title_generic_value" = "Generic title (Meeting)";
-"preferences_appearance_status_bar_title_dot_value" = "Dot (•)";
-"preferences_appearance_status_bar_title_hide_value" = "Hide";
 "preferences_appearance_status_bar_title_shorten_stepper" = "%d characters";
 "preferences_appearance_status_bar_time_title" = "Show time";
-"preferences_appearance_status_bar_time_show_value" = "Show";
-"preferences_appearance_status_bar_time_show_under_title_value" = "Show under title";
-"preferences_appearance_status_bar_time_hide_value" = "Hide";
-"preferences_appearance_status_bar_ongoing_title" = "Ongoing event visibility:";
-"preferences_appearance_status_bar_ongoing_time_immediate_value" = "Hide after start";
-"preferences_appearance_status_bar_ongoing_time_ten_after_value" = "Hide 10 min after start";
-"preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "Hide 10 min before next event";
+"preferences_appearance_status_bar_ongoing_title" = "Show ongoing event";
+"preferences_appearance_status_bar_ongoing_time_ten_after_value" = "For 10 min";
+"preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "Until 10 min before next event";
 "preferences_appearance_status_bar_next_event_toggle" = "Only show events starting soon";
 "preferences_appearance_status_bar_next_event_stepper" = "%d minutes";
 "preferences_appearance_menu_time_format_title" = "Time format:";
@@ -167,13 +152,13 @@
 
 // MARK: - Preferences Calendars
 
-"preferences_calendars_google_add_account" = "Add Google account";
+"preferences_calendars_google_add_account" = "Add Google Account";
 "preferences_calendars_google_account_reconnect_required" = "Needs to be reconnected";
 "preferences_calendars_refresh_failed" = "Couldn’t refresh — showing last known meetings";
 "preferences_calendars_google_account_remove" = "Remove";
 "preferences_calendars_all" = "All calendars";
 "preferences_calendars_google_no_account" = "Add a Google account to pick which calendars to show.";
-"preferences_calendars_source_title" = "Data source";
+"preferences_calendars_source_title" = "Calendar data source";
 "preferences_calendars_source_label" = "Get meetings from";
 "preferences_calendars_show_title" = "Your calendars";
 "preferences_calendars_google_account_remove_title" = "Remove %@?";
@@ -328,13 +313,7 @@
 
 // MARK: - Shared
 
-"shared_fullscreen_notification_without_link_toggle" = "Also for events without meeting links";
-"shared_fullscreen_notification_without_link_help" = "Events without meeting links show a fullscreen reminder with a Dismiss action only.";
 "fullscreen_notification_dismiss_action" = "Dismiss";
-"shared_send_notification_no_alert_style_tip" = "Note: Notifications are set to Banners, so they appear briefly before disappearing. To keep them onscreen until you dismiss them, switch to Alerts in your macOS notification settings.";
-"shared_send_notification_disabled_tip" = "⚠️ Your macOS notification settings for Soon are off. Turn on notifications in the macOS system settings to keep track of meetings.";
-"shared_automatic_event_join_toggle" = "Automatically join next event meeting";
-"shared_automatic_event_join_tip" = "This setting will automatically open your next meeting in your configured app or browser";
 
 // MARK: - Constants
 "constants_meeting_service_phone" = "Phone number";
@@ -369,14 +348,26 @@
 "preferences_meeting_opening_mode_tuple_app" = "Tuple app";
 
 // MARK: - What's New
+"preferences_appearance_status_bar_icon_type_title" = "Icon";
+"preferences_appearance_status_bar_title_type_title" = "Title";
+"preferences_appearance_status_bar_time_position_title" = "Position";
+"preferences_appearance_status_bar_ongoing_duration_title" = "Duration";
+"preferences_appearance_status_bar_time_next_to_title_value" = "Next to title";
+"preferences_appearance_status_bar_time_under_title_value" = "Under title";
 "preferences_appearance_status_bar_title_max_length" = "Maximum length";
 "preferences_appearance_status_bar_next_event_window" = "Starting within";
-"notifications_event_start_title" = "Event starts";
-"notifications_event_start_toggle" = "Alert me when an event starts";
-"notifications_event_end_title" = "Event ends";
 "notifications_alert_style_title" = "Alert type";
 "notifications_alert_style_system" = "System notification";
-"notifications_alert_style_fullscreen" = "Full screen";
-"notifications_alert_style_both" = "Both";
 "notifications_timing_title" = "Timing";
+"notifications_alert_style_fullscreen" = "Full screen notification";
+"notifications_section_event_start" = "When an event starts";
+"notifications_section_event_end" = "When an event ends";
+"notifications_timing_at_start" = "at start time";
+"notifications_timing_at_end" = "at end time";
+"notifications_include_without_link" = "Include events without meeting links";
+"notifications_include_without_guests" = "Include events without guests";
+"notifications_disabled_warning" = "Notifications for Soon are off in macOS, so system notifications won't appear.";
+"notifications_open_system_settings_button" = "Open Notification Settings";
+"notifications_add_button" = "Add Notification";
+"notifications_list_empty" = "No notifications";
 "status_bar_details_open_google_calendar" = "Google Calendar";

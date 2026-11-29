@@ -5,13 +5,120 @@
 
 import Foundation
 
+/// What a user-configured notification is timed against.
+enum NotificationTrigger: String, Codable, CaseIterable, Sendable {
+    case eventStart
+    case eventEnd
+}
+
+/// How long before the trigger a notification fires. Raw values are seconds;
+/// "at the time" fires 5 seconds early so the alert lands on the minute.
+enum NotificationTiming: Int, Codable, CaseIterable, Sendable {
+    case atTime = 5
+    case oneMinuteBefore = 60
+    case threeMinutesBefore = 180
+    case fiveMinutesBefore = 300
+}
+
+enum NotificationPresentation: String, Codable, CaseIterable, Sendable {
+    case system
+    case fullscreen
+}
+
+/// Which events a notification applies to. Events with a meeting link and
+/// guests always qualify; the others are opt-in.
+struct NotificationEventScope: Codable, Hashable, Sendable {
+    var includesEventsWithoutMeetingLink = true
+    var includesEventsWithoutGuests = true
+
+    static let allEvents = NotificationEventScope()
+    static let withMeetingLink = NotificationEventScope(includesEventsWithoutMeetingLink: false)
+    static let withGuests = NotificationEventScope(includesEventsWithoutGuests: false)
+
+    init(includesEventsWithoutMeetingLink: Bool = true, includesEventsWithoutGuests: Bool = true) {
+        self.includesEventsWithoutMeetingLink = includesEventsWithoutMeetingLink
+        self.includesEventsWithoutGuests = includesEventsWithoutGuests
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        includesEventsWithoutMeetingLink =
+            try container.decodeIfPresent(Bool.self, forKey: .includesEventsWithoutMeetingLink) ?? true
+        includesEventsWithoutGuests =
+            try container.decodeIfPresent(Bool.self, forKey: .includesEventsWithoutGuests) ?? true
+    }
+
+    func includes(hasMeetingLink: Bool, hasGuests: Bool) -> Bool {
+        (hasMeetingLink || includesEventsWithoutMeetingLink) && (hasGuests || includesEventsWithoutGuests)
+    }
+}
+
+/// One entry in the user's list of notifications.
+struct NotificationRule: Codable, Equatable, Hashable, Identifiable, Sendable {
+    var id: UUID
+    var trigger: NotificationTrigger
+    var timing: NotificationTiming
+    var presentation: NotificationPresentation
+    var scope: NotificationEventScope
+
+    init(
+        id: UUID = UUID(),
+        trigger: NotificationTrigger,
+        timing: NotificationTiming,
+        presentation: NotificationPresentation,
+        scope: NotificationEventScope = .allEvents
+    ) {
+        self.id = id
+        self.trigger = trigger
+        self.timing = timing
+        self.presentation = presentation
+        self.scope = scope
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        trigger = try container.decode(NotificationTrigger.self, forKey: .trigger)
+        timing = try container.decode(NotificationTiming.self, forKey: .timing)
+        presentation = try container.decode(NotificationPresentation.self, forKey: .presentation)
+        scope = (try? container.decodeIfPresent(NotificationEventScope.self, forKey: .scope)) ?? .allEvents
+    }
+
+    var kind: NotificationKind {
+        switch (trigger, presentation) {
+        case (.eventStart, .system): .eventStart
+        case (.eventEnd, .system): .eventEnd
+        case (.eventStart, .fullscreen): .fullscreenStart
+        case (.eventEnd, .fullscreen): .fullscreenEnd
+        }
+    }
+
+    var offset: TimeInterval { TimeInterval(timing.rawValue) }
+
+    static let defaults: [NotificationRule] = [
+        NotificationRule(trigger: .eventStart, timing: .atTime, presentation: .system),
+        NotificationRule(trigger: .eventEnd, timing: .atTime, presentation: .system)
+    ]
+}
+
 /// Categories of per-event reminders MeetingBar can produce.
 enum NotificationKind: String, CaseIterable, Equatable, Sendable {
     case eventStart  // system notification before the event begins
     case eventEnd  // system notification before the event ends
-    case fullscreen  // fullscreen overlay window
-    case autoJoin  // automatically open the meeting URL
+    case fullscreenStart = "fullscreen"  // fullscreen overlay before the event begins
+    case fullscreenEnd  // fullscreen overlay before the event ends
     case scriptOnStart  // run the user-configured AppleScript
+
+    var isSystemNotification: Bool {
+        self == .eventStart || self == .eventEnd
+    }
+
+    var trigger: NotificationTrigger {
+        switch self {
+        case .eventEnd, .fullscreenEnd: .eventEnd
+        case .eventStart, .fullscreenStart, .scriptOnStart: .eventStart
+        }
+    }
 }
 
 /// A single concrete reminder the scheduler should reconcile to the OS.
@@ -25,6 +132,9 @@ struct PlannedNotification: Equatable, Sendable {
     let kind: NotificationKind
     let fireDate: Date
     let identity: String
+    /// Seconds before the trigger moment. 0 = at the moment.
+    var offset: TimeInterval = 0
+    var scope: NotificationEventScope = .allEvents
 }
 
 struct NotificationPlanningEvent: Equatable, Sendable {
@@ -45,55 +155,61 @@ struct NotificationPlanningEvent: Equatable, Sendable {
     let participationStatus: ParticipationStatus
     let isAllDay: Bool
     let hasMeetingLink: Bool
+    var hasGuests = true
 }
 
 struct NotificationPlanningSettings: Equatable, Sendable {
     struct Action: Equatable, Sendable {
-        let enabled: Bool
+        let kind: NotificationKind
         /// Seconds before the reference moment (start or end). 0 = at the moment.
         let offset: TimeInterval
+        var scope: NotificationEventScope = .allEvents
 
-        static let disabled = Action(enabled: false, offset: 0)
+        /// Full screen never covers an all-day event without a link: it would
+        /// stay up all day with nothing to join.
+        func applies(hasMeetingLink: Bool, hasGuests: Bool, isAllDay: Bool) -> Bool {
+            guard scope.includes(hasMeetingLink: hasMeetingLink, hasGuests: hasGuests) else { return false }
+            guard kind == .fullscreenStart || kind == .fullscreenEnd else { return true }
+            return hasMeetingLink || !isAllDay
+        }
     }
 
-    let eventStart: Action
-    let eventEnd: Action
-    let fullscreen: Action
-    let autoJoin: Action
-    let scriptOnStart: Action
+    /// Distinct actions to plan for every eligible event.
+    let actions: [Action]
     let dismissedEventIDs: Set<String>
-    let fullscreenNotificationsForEventsWithoutMeetingLink: Bool
 
     /// Whether to hide the event title in notifications (replaced with a generic label).
     let hideMeetingTitle: Bool
-    /// Pre-computed body string for the event-start notification.
-    let eventStartBody: String
-    /// Pre-computed body string for the event-end notification.
-    let eventEndBody: String
 
     init(
-        eventStart: Action,
-        eventEnd: Action,
-        fullscreen: Action,
-        autoJoin: Action,
-        scriptOnStart: Action,
-        dismissedEventIDs: Set<String>,
-        fullscreenNotificationsForEventsWithoutMeetingLink: Bool = false,
-        hideMeetingTitle: Bool = false,
-        eventStartBody: String = "",
-        eventEndBody: String = ""
+        actions: [Action],
+        dismissedEventIDs: Set<String> = [],
+        hideMeetingTitle: Bool = false
     ) {
-        self.eventStart = eventStart
-        self.eventEnd = eventEnd
-        self.fullscreen = fullscreen
-        self.autoJoin = autoJoin
-        self.scriptOnStart = scriptOnStart
+        var unique: [Action] = []
+        for action in actions where !unique.contains(action) {
+            unique.append(action)
+        }
+        self.actions = unique
         self.dismissedEventIDs = dismissedEventIDs
-        self.fullscreenNotificationsForEventsWithoutMeetingLink =
-            fullscreenNotificationsForEventsWithoutMeetingLink
         self.hideMeetingTitle = hideMeetingTitle
-        self.eventStartBody = eventStartBody
-        self.eventEndBody = eventEndBody
+    }
+
+    init(
+        rules: [NotificationRule],
+        scriptOnStartOffset: TimeInterval? = nil,
+        dismissedEventIDs: Set<String> = [],
+        hideMeetingTitle: Bool = false
+    ) {
+        var actions = rules.map { Action(kind: $0.kind, offset: $0.offset, scope: $0.scope) }
+        if let scriptOnStartOffset {
+            actions.append(Action(kind: .scriptOnStart, offset: scriptOnStartOffset))
+        }
+        self.init(
+            actions: actions,
+            dismissedEventIDs: dismissedEventIDs,
+            hideMeetingTitle: hideMeetingTitle
+        )
     }
 }
 
@@ -103,7 +219,7 @@ enum NotificationPlanner {
     ///
     /// All-day events are deliberately not planned: timed system notifications
     /// at midnight are not useful, and the runtime is responsible for firing
-    /// fullscreen / auto-join / script for an all-day event while `now` lies
+    /// fullscreen / script for an all-day event while `now` lies
     /// inside the event range. The runtime layer can read the same `events`
     /// list directly for that case.
     static func plan(
@@ -115,34 +231,12 @@ enum NotificationPlanner {
 
         for event in events
         where shouldConsider(event: event, dismissed: settings.dismissedEventIDs) {
-            appendIfDue(
-                .eventStart, anchor: event.startDate, action: settings.eventStart, event: event,
-                now: now, into: &planned)
-            appendIfDue(
-                .eventEnd, anchor: event.endDate, action: settings.eventEnd, event: event, now: now,
-                into: &planned)
-            if FullscreenNotificationEligibilityPolicy.isEligible(
-                hasMeetingLink: event.hasMeetingLink,
-                isAllDay: event.isAllDay,
-                fullscreenNotificationsEnabled: settings.fullscreen.enabled,
-                includesEventsWithoutMeetingLink:
-                    settings.fullscreenNotificationsForEventsWithoutMeetingLink
+            for action in settings.actions
+            where action.applies(
+                hasMeetingLink: event.hasMeetingLink, hasGuests: event.hasGuests, isAllDay: event.isAllDay
             ) {
-                appendIfDue(
-                    .fullscreen, anchor: event.startDate, action: settings.fullscreen, event: event,
-                    now: now, into: &planned)
+                appendIfDue(action, event: event, now: now, into: &planned)
             }
-            appendIfDue(
-                .autoJoin, anchor: event.startDate, action: settings.autoJoin, event: event,
-                now: now, into: &planned)
-            appendIfDue(
-                .scriptOnStart,
-                anchor: event.startDate,
-                action: settings.scriptOnStart,
-                event: event,
-                now: now,
-                into: &planned
-            )
         }
 
         return planned.sorted { $0.fireDate < $1.fireDate }
@@ -157,24 +251,26 @@ enum NotificationPlanner {
         return true
     }
 
-    // swiftlint:disable:next function_parameter_count
     private static func appendIfDue(
-        _ kind: NotificationKind,
-        anchor: Date,
-        action: NotificationPlanningSettings.Action,
+        _ action: NotificationPlanningSettings.Action,
         event: NotificationPlanningEvent,
         now: Date,
         into planned: inout [PlannedNotification]
     ) {
-        guard action.enabled else { return }
+        let anchor = action.kind.trigger == .eventEnd ? event.endDate : event.startDate
         let fireDate = anchor.addingTimeInterval(-action.offset)
         guard fireDate > now else { return }
+        let identity = identity(eventID: event.id, anchor: anchor, kind: action.kind, offset: action.offset)
+        // Rules that differ only in scope collapse into one notification per event.
+        guard !planned.contains(where: { $0.identity == identity }) else { return }
         planned.append(
             PlannedNotification(
                 eventID: event.id,
-                kind: kind,
+                kind: action.kind,
                 fireDate: fireDate,
-                identity: identity(eventID: event.id, anchor: anchor, kind: kind, offset: action.offset)
+                identity: identity,
+                offset: action.offset,
+                scope: action.scope
             ))
     }
 

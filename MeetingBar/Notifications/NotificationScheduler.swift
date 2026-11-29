@@ -56,7 +56,7 @@ final class NotificationScheduler {
     private let sleepAction: @Sendable (TimeInterval) async throws -> Void
     private let actionDate: @MainActor () -> Date
 
-    /// Delayed `Task`s for in-app actions (fullscreen / autoJoin / scriptOnStart),
+    /// Delayed `Task`s for in-app actions (fullscreen / scriptOnStart),
     /// keyed by notification identifier. Reconciled on every refresh — stale
     /// tasks are cancelled, missing ones are scheduled.
     private var actionTasks: [String: Task<Void, Never>] = [:]
@@ -117,7 +117,7 @@ final class NotificationScheduler {
         let plans =
             NotificationPlanner
             .plan(events: planningEvents, settings: settings, now: now)
-        let systemPlans = plans.filter { $0.kind == .eventStart || $0.kind == .eventEnd }
+        let systemPlans = plans.filter(\.kind.isSystemNotification)
         let actionPlans = plans.filter(\.kind.isInAppAction)
 
         reconcileActions(events: events, plans: actionPlans, settings: settings, now: now)
@@ -267,8 +267,16 @@ extension NotificationPlanningEvent {
             status: event.status == .canceled ? .canceled : .active,
             participationStatus: event.participationStatus == .declined ? .declined : .active,
             isAllDay: event.isAllDay,
-            hasMeetingLink: event.meetingLink != nil
+            hasMeetingLink: event.meetingLink != nil,
+            hasGuests: event.hasGuests
         )
+    }
+}
+
+extension MBEvent {
+    /// Someone other than the user is invited.
+    var hasGuests: Bool {
+        attendees.contains { !$0.isCurrentUser }
     }
 }
 
@@ -290,13 +298,14 @@ private enum NotificationContent {
         content.userInfo = ["eventID": event.id]
         content.threadIdentifier = "soon"
 
+        let timing = NotificationTiming(rawValue: Int(plan.offset)) ?? .atTime
         switch plan.kind {
         case .eventStart:
             content.categoryIdentifier = EventNotificationIdentifiers.eventCategory
-            content.body = settings.eventStartBody
+            content.body = startBody(for: timing)
         case .eventEnd:
-            content.body = settings.eventEndBody
-        case .fullscreen, .autoJoin, .scriptOnStart:
+            content.body = endBody(for: timing)
+        case .fullscreenStart, .fullscreenEnd, .scriptOnStart:
             content.body = ""
         }
 
@@ -310,21 +319,21 @@ private enum NotificationContent {
         )
     }
 
-    static func startBody(for offset: TimeBeforeEvent) -> String {
-        switch offset {
-        case .atStart: return "notifications_event_start_soon_body".loco()
-        case .minuteBefore: return "notifications_event_start_one_minute_body".loco()
-        case .threeMinuteBefore: return "notifications_event_start_three_minutes_body".loco()
-        case .fiveMinuteBefore: return "notifications_event_start_five_minutes_body".loco()
+    static func startBody(for timing: NotificationTiming) -> String {
+        switch timing {
+        case .atTime: return "notifications_event_start_soon_body".loco()
+        case .oneMinuteBefore: return "notifications_event_start_one_minute_body".loco()
+        case .threeMinutesBefore: return "notifications_event_start_three_minutes_body".loco()
+        case .fiveMinutesBefore: return "notifications_event_start_five_minutes_body".loco()
         }
     }
 
-    static func endBody(for offset: TimeBeforeEventEnd) -> String {
-        switch offset {
-        case .atEnd: return "notifications_event_ends_soon_body".loco()
-        case .minuteBefore: return "notifications_event_ends_one_minute_body".loco()
-        case .threeMinuteBefore: return "notifications_event_ends_three_minutes_body".loco()
-        case .fiveMinuteBefore: return "notifications_event_ends_five_minutes_body".loco()
+    static func endBody(for timing: NotificationTiming) -> String {
+        switch timing {
+        case .atTime: return "notifications_event_ends_soon_body".loco()
+        case .oneMinuteBefore: return "notifications_event_ends_one_minute_body".loco()
+        case .threeMinutesBefore: return "notifications_event_ends_three_minutes_body".loco()
+        case .fiveMinutesBefore: return "notifications_event_ends_five_minutes_body".loco()
         }
     }
 }
@@ -338,31 +347,11 @@ extension NotificationPlanningSettings {
         let statusBar = AppSettings.current.statusBar
         let events = AppSettings.current.events
         return NotificationPlanningSettings(
-            eventStart: .init(
-                enabled: notif.joinEventNotification,
-                offset: TimeInterval(notif.joinEventNotificationTime.rawValue)),
-            eventEnd: .init(
-                enabled: notif.endOfEventNotification,
-                offset: TimeInterval(notif.endOfEventNotificationTime.rawValue)),
-            fullscreen: .init(
-                enabled: notif.fullscreenNotification,
-                offset: TimeInterval(notif.fullscreenNotificationTime.rawValue)
-            ),
-            autoJoin: .init(
-                enabled: adv.automaticEventJoin,
-                offset: TimeInterval(adv.automaticEventJoinTime.rawValue)
-            ),
-            scriptOnStart: .init(
-                enabled: adv.runEventStartScript && adv.eventStartScriptLocation != nil,
-                offset: TimeInterval(adv.eventStartScriptTime.rawValue)
-            ),
+            rules: notif.rules,
+            scriptOnStartOffset: adv.runEventStartScript && adv.eventStartScriptLocation != nil
+                ? TimeInterval(adv.eventStartScriptTime.rawValue) : nil,
             dismissedEventIDs: Set(events.dismissedEvents.map(\.id)),
-            fullscreenNotificationsForEventsWithoutMeetingLink:
-                notif.fullscreenNotificationsForEventsWithoutMeetingLink,
-            hideMeetingTitle: statusBar.hideMeetingTitle,
-            eventStartBody: NotificationContent.startBody(
-                for: notif.joinEventNotificationTime),
-            eventEndBody: NotificationContent.endBody(for: notif.endOfEventNotificationTime)
+            hideMeetingTitle: statusBar.hideMeetingTitle
         )
     }
 }

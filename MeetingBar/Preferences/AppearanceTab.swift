@@ -45,95 +45,37 @@ struct EventsSection: View {
         }
 
         Section {
-            Picker(
+            Toggle(
                 preferenceLabel("preferences_appearance_events_all_day_title"),
-                selection: $allDayEvents
-            ) {
-                Text("preferences_appearance_events_value_show".loco())
-                    .tag(AlldayEventsAppereance.show)
-                Text("preferences_appearance_events_value_only_with_link".loco())
-                    .tag(AlldayEventsAppereance.show_with_meeting_link_only)
-                Text("preferences_appearance_events_value_hide".loco())
-                    .tag(AlldayEventsAppereance.hide)
-            }
-
-            Picker(
+                isOn: isShown($allDayEvents, shown: .show, hidden: .hide)
+            )
+            Toggle(
                 preferenceLabel("preferences_appearance_events_no_meeting_link_title"),
-                selection: $nonAllDayEvents
-            ) {
-                Text("preferences_appearance_events_value_show".loco())
-                    .tag(NonAlldayEventsAppereance.show)
-                Text("preferences_appearance_events_value_as_inactive".loco())
-                    .tag(NonAlldayEventsAppereance.show_inactive_without_meeting_link)
-                Text("preferences_appearance_events_value_hide".loco())
-                    .tag(NonAlldayEventsAppereance.hide_without_meeting_link)
-            }
-            .pickerStyle(.radioGroup)
-
-            Picker(
+                isOn: isShown($nonAllDayEvents, shown: .show, hidden: .hide_without_meeting_link)
+            )
+            Toggle(
                 preferenceLabel("preferences_appearance_events_without_guest_title"),
-                selection: $personalEventsAppereance
-            ) {
-                Text("preferences_appearance_events_value_show".loco())
-                    .tag(PastEventsAppereance.show_active)
-                Text("preferences_appearance_events_value_as_inactive".loco())
-                    .tag(PastEventsAppereance.show_inactive)
-                Text("preferences_appearance_events_value_hide".loco())
-                    .tag(PastEventsAppereance.hide)
-            }
-            .pickerStyle(.radioGroup)
+                isOn: isShown($personalEventsAppereance, shown: .show_active, hidden: .hide)
+            )
         }
 
         Section {
-            Picker(
+            Toggle(
                 preferenceLabel("preferences_appearance_events_pending_title"),
-                selection: $showPendingEvents
-            ) {
-                Text("preferences_appearance_events_value_show".loco())
-                    .tag(PendingEventsAppereance.show)
-                Text("preferences_appearance_events_value_as_underlined".loco())
-                    .tag(PendingEventsAppereance.show_underlined)
-                Text("preferences_appearance_events_value_as_inactive".loco())
-                    .tag(PendingEventsAppereance.show_inactive)
-                Text("preferences_appearance_events_value_hide".loco())
-                    .tag(PendingEventsAppereance.hide)
-            }
-
-            Picker(
+                isOn: isShown($showPendingEvents, shown: .show, hidden: .hide)
+            )
+            Toggle(
                 preferenceLabel("preferences_appearance_events_tentative_title"),
-                selection: $showTentativeEvents
-            ) {
-                Text("preferences_appearance_events_value_show".loco())
-                    .tag(TentativeEventsAppereance.show)
-                Text("preferences_appearance_events_value_as_underlined".loco())
-                    .tag(TentativeEventsAppereance.show_underlined)
-                Text("preferences_appearance_events_value_as_inactive".loco())
-                    .tag(TentativeEventsAppereance.show_inactive)
-                Text("preferences_appearance_events_value_hide".loco())
-                    .tag(TentativeEventsAppereance.hide)
-            }
-
-            Picker(
+                isOn: isShown($showTentativeEvents, shown: .show, hidden: .hide)
+            )
+            Toggle(
                 preferenceLabel("preferences_appearance_events_declined_title"),
-                selection: $declinedEventsAppereance
-            ) {
-                Text("preferences_appearance_events_value_show".loco())
-                    .tag(DeclinedEventsAppereance.strikethrough)
-                Text("preferences_appearance_events_value_hide".loco())
-                    .tag(DeclinedEventsAppereance.hide)
-            }
-            .pickerStyle(.radioGroup)
-
-            Picker(
+                isOn: isShown($declinedEventsAppereance, shown: .strikethrough, hidden: .hide)
+            )
+            Toggle(
                 preferenceLabel("preferences_appearance_events_past_title"),
-                selection: $pastEventsAppereance
-            ) {
-                Text("preferences_appearance_events_value_show".loco())
-                    .tag(PastEventsAppereance.show_inactive)
-                Text("preferences_appearance_events_value_hide".loco())
-                    .tag(PastEventsAppereance.hide)
-            }
-            .pickerStyle(.radioGroup)
+                isOn: isShown($pastEventsAppereance, shown: .show_inactive, hidden: .hide)
+            )
         }
     }
 }
@@ -151,52 +93,37 @@ struct StatusBarSection: View {
 
     var body: some View {
         Section(header: Text("preferences_appearance_status_bar_title".loco())) {
-            Picker(
+            Toggle(
                 preferenceLabel("preferences_appearance_status_bar_icon_title"),
-                selection: $eventTitleIconFormat
+                isOn: isShown($eventTitleIconFormat, shown: .appicon, hidden: .none)
+            )
+            PreferencesChildPickerRow(
+                title: preferenceLabel("preferences_appearance_status_bar_icon_type_title"),
+                selection: shownValue($eventTitleIconFormat, hidden: .none, fallback: .appicon)
             ) {
-                HStack {
-                    Image(nsImage: getImage(iconName: EventTitleIconFormat.calendar.rawValue))
-                        .resizable()
-                        .frame(width: 16.0, height: 16.0)
-                    Text("preferences_appearance_status_bar_icon_calendar_icon_value".loco())
-                }.tag(EventTitleIconFormat.calendar)
-
-                HStack {
-                    Image(nsImage: getImage(iconName: MenuStyleConstants.appIconName))
-                        .resizable()
-                        .frame(width: 16.0, height: 16.0)
-                    Text("preferences_appearance_status_bar_icon_app_icon_value".loco())
-                }.tag(EventTitleIconFormat.appicon)
-
-                HStack {
-                    Image(nsImage: getImage(iconName: EventTitleIconFormat.eventtype.rawValue))
-                        .resizable()
-                        .frame(width: 16.0, height: 16.0)
-                    Text("preferences_appearance_status_bar_icon_specific_icon_value".loco())
-                }.tag(EventTitleIconFormat.eventtype)
-
-                HStack {
-                    Image(nsImage: getImage(iconName: EventTitleIconFormat.none.rawValue))
-                        .resizable()
-                        .frame(width: 16.0, height: 16.0)
-                    Text("preferences_appearance_status_bar_icon_no_icon_value".loco())
-                }.tag(EventTitleIconFormat.none)
+                iconOption(.appicon, iconName: MenuStyleConstants.appIconName,
+                           titleKey: "preferences_appearance_status_bar_icon_app_icon_value")
+                iconOption(.calendar, iconName: EventTitleIconFormat.calendar.rawValue,
+                           titleKey: "preferences_appearance_status_bar_icon_calendar_icon_value")
+                iconOption(.eventtype, iconName: EventTitleIconFormat.eventtype.rawValue,
+                           titleKey: "preferences_appearance_status_bar_icon_specific_icon_value")
             }
+            .disabled(eventTitleIconFormat == .none)
 
-            Picker(
+            Toggle(
                 preferenceLabel("preferences_appearance_status_bar_title_title"),
-                selection: $eventTitleFormat
+                isOn: isShown($eventTitleFormat, shown: .show, hidden: .none)
+            )
+            PreferencesChildPickerRow(
+                title: preferenceLabel("preferences_appearance_status_bar_title_type_title"),
+                selection: shownValue($eventTitleFormat, hidden: .none, fallback: .show)
             ) {
                 Text("preferences_appearance_status_bar_title_event_title_value".loco())
                     .tag(EventTitleFormat.show)
                 Text("preferences_appearance_status_bar_title_generic_value".loco())
                     .tag(EventTitleFormat.generic)
-                Text("preferences_appearance_status_bar_title_dot_value".loco())
-                    .tag(EventTitleFormat.dot)
-                Text("preferences_appearance_status_bar_title_hide_value".loco())
-                    .tag(EventTitleFormat.none)
             }
+            .disabled(eventTitleFormat == .none)
 
             PreferencesChildStepperRow(
                 title: "preferences_appearance_status_bar_title_max_length".loco(),
@@ -207,15 +134,19 @@ struct StatusBarSection: View {
             )
             .disabled(eventTitleFormat != .show)
 
-            Picker(
+            Toggle(
                 preferenceLabel("preferences_appearance_status_bar_time_title"),
-                selection: $eventTimeFormat
+                isOn: isShown($eventTimeFormat, shown: .show, hidden: .hide)
+            )
+            PreferencesChildPickerRow(
+                title: preferenceLabel("preferences_appearance_status_bar_time_position_title"),
+                selection: shownValue($eventTimeFormat, hidden: .hide, fallback: .show)
             ) {
-                ForEach(PreferencesStatusBarTimeOption.allCases, id: \.format) { option in
+                ForEach(PreferencesStatusBarTimePosition.allCases, id: \.format) { option in
                     Text(option.titleKey.loco()).tag(option.format)
                 }
             }
-            .pickerStyle(.radioGroup)
+            .disabled(eventTimeFormat == .hide)
         }
 
         Section {
@@ -234,18 +165,32 @@ struct StatusBarSection: View {
             )
             .disabled(!showEventMaxTimeUntilEventEnabled)
 
-            Picker(
+            Toggle(
                 preferenceLabel("preferences_appearance_status_bar_ongoing_title"),
-                selection: $ongoingEventVisibility
+                isOn: isShown($ongoingEventVisibility, shown: .showTenMinBeforeNext, hidden: .hideImmediateAfter)
+            )
+            PreferencesChildPickerRow(
+                title: preferenceLabel("preferences_appearance_status_bar_ongoing_duration_title"),
+                selection: shownValue(
+                    $ongoingEventVisibility, hidden: .hideImmediateAfter, fallback: .showTenMinBeforeNext)
             ) {
-                Text("preferences_appearance_status_bar_ongoing_time_immediate_value".loco())
-                    .tag(OngoingEventVisibility.hideImmediateAfter)
                 Text("preferences_appearance_status_bar_ongoing_time_ten_after_value".loco())
                     .tag(OngoingEventVisibility.showTenMinAfter)
                 Text("preferences_appearance_status_bar_ongoing_time_ten_before_next_value".loco())
                     .tag(OngoingEventVisibility.showTenMinBeforeNext)
             }
+            .disabled(ongoingEventVisibility == .hideImmediateAfter)
         }
+    }
+
+    private func iconOption(_ format: EventTitleIconFormat, iconName: String, titleKey: String) -> some View {
+        HStack {
+            Image(nsImage: getImage(iconName: iconName))
+                .resizable()
+                .frame(width: 16.0, height: 16.0)
+            Text(titleKey.loco())
+        }
+        .tag(format)
     }
 
     func getImage(iconName: String) -> NSImage {
@@ -253,6 +198,25 @@ struct StatusBarSection: View {
         icon!.size = NSSize(width: 16, height: 16)
         return icon!
     }
+}
+
+// MARK: - Bindings
+
+/// Maps a stored setting to an on/off switch. Turning it on writes `shown`.
+private func isShown<Value: Equatable>(_ value: Binding<Value>, shown: Value, hidden: Value) -> Binding<Bool> {
+    Binding(
+        get: { value.wrappedValue != hidden },
+        set: { value.wrappedValue = $0 ? shown : hidden }
+    )
+}
+
+/// The child picker's selection while its parent switch is off shows `fallback`
+/// instead of the hidden value, which has no option of its own.
+private func shownValue<Value: Equatable>(_ value: Binding<Value>, hidden: Value, fallback: Value) -> Binding<Value> {
+    Binding(
+        get: { value.wrappedValue == hidden ? fallback : value.wrappedValue },
+        set: { value.wrappedValue = $0 }
+    )
 }
 
 #Preview {
