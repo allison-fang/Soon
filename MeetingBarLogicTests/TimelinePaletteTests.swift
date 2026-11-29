@@ -133,4 +133,13 @@ final class TimelinePaletteTests: XCTestCase {
             live.background.contrastRatio(with: palette.surface)
         )
     }
+
+    func testAccentStandsOutFromThePopoverOnEveryCalendar() {
+        for calendar in calendars {
+            for scheme in schemes {
+                let palette = TimelinePalette(calendar: calendar, scheme: scheme)
+                XCTAssertGreaterThanOrEqual(palette.accent.contrastRatio(with: palette.surface), 3)
+            }
+        }
+    }
 }
