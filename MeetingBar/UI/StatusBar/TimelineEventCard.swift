@@ -201,9 +201,9 @@ struct TimelineEventCard: View {
     let event: TimelineEventPresentation
     let size: CGSize
     let metrics: TimelineMetrics
-    /// Under the pointer: the card lifts and grows.
+    /// Under the pointer: the card takes a tint and a shadow.
     let isHovered: Bool
-    /// Clicked, so its details stay open: it stays lifted and takes a tint.
+    /// Clicked, so its details stay open: the card grows and takes a shadow.
     let isSelected: Bool
     let onJoin: () -> Void
     let onClick: () -> Void
@@ -251,7 +251,8 @@ struct TimelineEventCard: View {
                 alignment: fit.rows == 1 ? .leading : .topLeading
             )
             .background(raisedBackground)
-            .animation(raiseAnimation, value: isRaised)
+            .animation(growAnimation, value: isSelected)
+            .animation(.easeOut(duration: 0.15), value: isRaised)
             .contentShape(RoundedRectangle(cornerRadius: metrics.cardCornerRadius))
             .onTapGesture(perform: onClick)
             .background(TimelineAnchor(onHover: onHover, cursor: .pointingHand, register: registerAnchor))
@@ -333,17 +334,17 @@ struct TimelineEventCard: View {
 
     /// Grows the fill rather than scaling the card, which would stretch its text.
     private var growth: CGFloat {
-        isRaised && !reduceMotion ? metrics.cardHoverGrowth : 0
+        isSelected && !reduceMotion ? metrics.cardSelectedGrowth : 0
     }
 
-    private var raiseAnimation: Animation {
-        isRaised && !reduceMotion ? metrics.hoverSpring : .easeOut(duration: 0.15)
+    private var growAnimation: Animation {
+        isSelected && !reduceMotion ? metrics.selectedSpring : .easeOut(duration: 0.15)
     }
 
     private var raisedBackground: some View {
         let radius = metrics.cardCornerRadius + growth
         return TimelineCardBackground(colors: colors, cornerRadius: radius)
-            .overlay(selectionTint(cornerRadius: radius))
+            .overlay(hoverTint(cornerRadius: radius))
             .padding(-growth)
             .shadow(
                 color: .black.opacity(isRaised ? 0.28 : 0),
@@ -352,11 +353,11 @@ struct TimelineEventCard: View {
             )
     }
 
-    private func selectionTint(cornerRadius: CGFloat) -> some View {
+    private func hoverTint(cornerRadius: CGFloat) -> some View {
         RoundedRectangle(cornerRadius: cornerRadius)
             .fill(colorScheme == .dark ? Color.white : Color.black)
-            .opacity(isSelected ? (colorScheme == .dark ? metrics.selectedLightening : metrics.selectedDarkening) : 0)
-            .animation(metrics.selectedTintAnimation, value: isSelected)
+            .opacity(isHovered ? (colorScheme == .dark ? metrics.hoverLightening : metrics.hoverDarkening) : 0)
+            .animation(metrics.hoverTintAnimation, value: isHovered)
     }
 }
 

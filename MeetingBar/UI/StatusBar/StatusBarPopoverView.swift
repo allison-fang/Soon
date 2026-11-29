@@ -80,13 +80,13 @@ struct TimelineMetrics {
     let edgeInset: CGFloat = 12
     let cardGap: CGFloat = 1
     let cardCornerRadius: CGFloat = 5
-    let cardHoverGrowth: CGFloat = 1
-    let hoverSpring = Animation.spring(response: 0.25, dampingFraction: 0.6)
+    let cardSelectedGrowth: CGFloat = 1
+    let selectedSpring = Animation.spring(response: 0.25, dampingFraction: 0.6)
     let detailsOutlineWidth: CGFloat = 2
-    /// Selection darkens a card in light mode and lightens it in dark mode.
-    let selectedDarkening: Double = 0.05
-    let selectedLightening: Double = 0.1
-    let selectedTintAnimation: Animation = .easeOut(duration: 0.3)
+    /// Hover darkens a card in light mode and lightens it in dark mode.
+    let hoverDarkening: Double = 0.05
+    let hoverLightening: Double = 0.1
+    let hoverTintAnimation: Animation = .easeOut(duration: 0.3)
     let cardHorizontalPadding: CGFloat = 6
     let cardVerticalPadding: CGFloat = 3
     let cardRowHeight: CGFloat = 16
@@ -482,7 +482,7 @@ struct StatusBarPopoverView: View {
         )
     }
 
-    /// A raised card draws past its slot, so it sits above its neighbors.
+    /// A selected card grows past its slot, so it sits above its neighbors.
     private func card(_ event: TimelineEventPresentation, size: CGSize) -> some View {
         let isHovered = model.hoveredEventID == event.id
         let isSelected = model.pinnedEventID == event.id
@@ -497,7 +497,7 @@ struct StatusBarPopoverView: View {
             onHover: { model.onEventHover(event.id, $0) },
             registerAnchor: { model.registerAnchor($0, id: event.id) }
         )
-        .zIndex(isHovered ? 2 : isSelected ? 1 : 0)
+        .zIndex(isSelected ? 2 : isHovered ? 1 : 0)
     }
 
     private var footer: some View {
