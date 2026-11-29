@@ -137,4 +137,78 @@ final class ProviderBrowserMigrationTests: BaseTestCase {
         Defaults[.providerBrowsers] = ["Zoom": zoomApp]
         XCTAssertEqual(AppSettings.current.meetings.providerBrowsers["Zoom"], zoomApp)
     }
+
+    // MARK: - Per-service list
+
+    private var meet: MeetingProvider { MeetingProvider.provider(for: .meet)! }
+    private var zoom: MeetingProvider { MeetingProvider.provider(for: .zoom)! }
+    private var teams: MeetingProvider { MeetingProvider.provider(for: .teams)! }
+    private var slack: MeetingProvider { MeetingProvider.provider(for: .slack)! }
+    private var jitsi: MeetingProvider { MeetingProvider.provider(for: .jitsi)! }
+    private let legacyDefaultBrowser = Defaults.Key<Browser>("defaultBrowser", default: systemDefaultBrowser)
+
+    func testPerServicePreferencesCopiesCustomDefaultToUnsetFixedServices() {
+        let safari = Browser(name: "Safari", path: "/Applications/Safari.app")
+        let result = MeetingOpenPreferencesMigration.perServicePreferences(
+            providerBrowsers: [zoom.id: chrome],
+            providerOpeningModes: [meet.id: MeetingOpeningMode.googleMeetPWA.rawValue],
+            defaultBrowser: safari
+        )
+
+        XCTAssertEqual(
+            result.providerBrowsers,
+            [meet.id: safari, zoom.id: chrome, teams.id: safari, slack.id: safari]
+        )
+        XCTAssertEqual(result.providerOpeningModes, [meet.id: MeetingOpeningMode.googleMeetPWA.rawValue])
+    }
+
+    func testPerServicePreferencesLeavesSystemDefaultUnset() {
+        let result = MeetingOpenPreferencesMigration.perServicePreferences(
+            providerBrowsers: [:],
+            providerOpeningModes: [:],
+            defaultBrowser: defaultBrowser
+        )
+
+        XCTAssertTrue(result.providerBrowsers.isEmpty)
+        XCTAssertTrue(result.providerOpeningModes.isEmpty)
+    }
+
+    func testPerServicePreferencesTurnsNativeAppSentinelsIntoModes() {
+        let result = MeetingOpenPreferencesMigration.perServicePreferences(
+            providerBrowsers: [zoom.id: zoomApp, jitsi.id: jitsiAppBrowser],
+            providerOpeningModes: [:],
+            defaultBrowser: defaultBrowser
+        )
+
+        XCTAssertEqual(result.providerOpeningModes, [
+            zoom.id: MeetingOpeningMode.zoomApp.rawValue,
+            jitsi.id: MeetingOpeningMode.jitsiApp.rawValue
+        ])
+        XCTAssertTrue(result.providerBrowsers.isEmpty)
+        XCTAssertTrue(MeetingProviderOpeningSelectionPolicy.hasRule(
+            provider: jitsi,
+            providerBrowsers: result.providerBrowsers,
+            providerOpeningModes: result.providerOpeningModes
+        ))
+    }
+
+    func testMigrateToPerServiceListPreservesOpeningAndRunsOnce() {
+        let other = Browser(name: "Arc", path: "/Applications/Arc.app")
+        Defaults[legacyDefaultBrowser] = chrome
+        Defaults[.providerBrowsers] = [:]
+        Defaults[.meetingLinksPerServiceMigrated] = false
+
+        MeetingOpenPreferencesMigration.migrateToPerServiceListIfNeeded()
+
+        XCTAssertEqual(
+            MeetingOpenSettings.current.resolvedOpening(for: .teams, explicit: nil),
+            ResolvedMeetingOpening(mode: nil, browser: chrome)
+        )
+        XCTAssertEqual(Defaults[legacyDefaultBrowser], systemDefaultBrowser)
+        XCTAssertTrue(Defaults[.meetingLinksPerServiceMigrated])
+
+        Defaults[legacyDefaultBrowser] = other
+        MeetingOpenPreferencesMigration.migrateToPerServiceListIfNeeded()
+        XCTAssertEqual(Defaults[.providerBrowsers][MeetingServices.teams.rawValue], chrome)
+    }
 }

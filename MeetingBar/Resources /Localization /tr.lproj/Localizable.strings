@@ -11,7 +11,6 @@
 "status_bar_submenu_status_title" = "Durum: %@";
 "status_bar_submenu_status_accepted" = " 👍 Kabul edildi";
 "status_bar_submenu_notes_title" = "Notlar:";
-"preferences_configure_browsers_delete_alert_title" = "Tarayıcı konfigurasyonunu sil?";
 "general_ok" = "Tamam";
 "general_cancel" = "Vazgeç";
 "general_close" = "Kapat";
@@ -55,14 +54,8 @@
 
 // MARK: - Preferences Services
 
-"preferences_services_link_meeting_title" = "Tüm toplantıları şununla aç";
 "preferences_services_link_service_title" = "%@ bağlantıyı şurada aç";
 "preferences_services_create_meeting_custom_url_placeholder" = "Lütfen geçerli bir bağlantı girin (http:// veya https://)";
-"preferences_configure_browsers_delete_alert_message" = "%@ tarayıcı konfigurasyonunu sil?";
-"preferences_configure_browsers_modal_edit_browser_title" = "Tarayıcı düzenle";
-"preferences_configure_browsers_choose_browser_panel_title" = "Bir tarayıcı uygulaması seç";
-"preferences_configure_browsers_choose_browser_panel_prompt" = "Tarayıcı seç";
-"preferences_configure_browsers_choose_browser_panel_message" = "Web tarayıcısının nereden çalıştırılacağını seçin.";
 
 
 "preferences_calendars_provider_gcalendar_change_account" = "Google Hesabını Değiştir";
@@ -147,15 +140,9 @@
 
 // MARK: - Preferences Services Browsers Configuration
 
-"preferences_configure_browsers_button" = "Tarayıcı konfigurasyonu";
 "preferences_services_link_default_browser_value" = "Varsayılan tarayıcı";
-"preferences_configure_browsers_add_button_all_system_title" = "Tüm sistem tarayıcıları";
-"preferences_configure_browsers_modal_add_browser_name" = "Adı";
-"preferences_configure_browsers_modal_alert_title" = "Tarayıcı konfigurasyonu eklenemez";
-"preferences_configure_browsers_add_button_browser_title" = "Tarayıcı";
-"preferences_configure_browsers_modal_add_browser_title" = "Tarayıcı ekle";
-"preferences_configure_browsers_modal_add_browser_path" = "Dosya yolu";
-"preferences_configure_browsers_modal_add_browser_choose_browser_button_title" = "Tarayıcı seç";
+"preferences_services_link_add_rule" = "Toplantı Bağlantısı Kuralı Ekle";
+"preferences_services_link_default_browser_named" = "Varsayılan tarayıcı (%@)";
 
 // MARK: - Preferences Advanced
 
@@ -240,14 +227,10 @@
 "preferences_advanced_regex_test_placeholder" = "Örnek etkinlik metni yapıştırın";
 "preferences_advanced_regex_test_title" = "Toplantı bağlantısı regex'ini test et";
 "preferences_calendar_source_title" = "Takvim Kaynağı";
-"preferences_configure_browsers_help" = "Toplantı bağlantılarını açmak için özel tarayıcı, profil veya uygulama ekleyin.";
-"preferences_meeting_opening_behavior_title" = "Toplantı bağlantılarını aç";
 "preferences_section_apple_script_hooks_title" = "AppleScript Kancaları";
 "preferences_section_general_settings_title" = "Kurulum";
 "preferences_section_regex_filters_title" = "Regex Filtreleri";
 "preferences_section_shortcuts_title" = "Klavye Kısayolları";
-"preferences_services_link_default_help" = "Sağlayıcıya özgü geçersiz kılma ayarlanmadığında bu tarayıcı kullanılır.";
-"preferences_services_link_overrides_title" = "Sağlayıcı geçersiz kılmaları";
 "preferences_status_copy_diagnostics" = "Tanılamayı kopyala";
 "preferences_status_open_calendar_settings" = "Takvim Ayarlarını Aç";
 "preferences_status_reconnect" = "Yeniden bağlan";

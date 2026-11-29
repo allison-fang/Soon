@@ -67,27 +67,14 @@
 
 // MARK: - Preferences Services
 
-"preferences_services_link_meeting_title" = "Otvori sve poveznice sastanaka u";
 "preferences_services_link_service_title" = "Otvori %@ poveznice u";
 "preferences_services_link_default_browser_value" = "Standardni web-preglednik";
+"preferences_services_link_add_rule" = "Dodaj pravilo za poveznice sastanaka";
+"preferences_services_link_default_browser_named" = "Zadani preglednik (%@)";
 "preferences_services_create_meeting_custom_url_placeholder" = "Upiši valjani URL (http:// ili https://)";
 
 // MARK: - Preferences Services Browsers Configuration
 
-"preferences_configure_browsers_button" = "Konfiguriraj web-preglednik";
-"preferences_configure_browsers_delete_alert_title" = "Izbrisati konfiguraciju web-preglednika?";
-"preferences_configure_browsers_delete_alert_message" = "Izbrisati konfiguraciju preglednika %@?";
-"preferences_configure_browsers_add_button_browser_title" = "Web-preglednik";
-"preferences_configure_browsers_add_button_all_system_title" = "Svi web-preglednici sustava";
-"preferences_configure_browsers_modal_add_browser_title" = "Dodaj web-preglednik";
-"preferences_configure_browsers_modal_edit_browser_title" = "Uredi web-preglednik";
-"preferences_configure_browsers_modal_add_browser_name" = "Ime";
-"preferences_configure_browsers_modal_add_browser_path" = "Staza";
-"preferences_configure_browsers_modal_add_browser_choose_browser_button_title" = "Odaberi web-preglednik";
-"preferences_configure_browsers_modal_alert_title" = "Nije moguće dodati konfiguraciju preglednika";
-"preferences_configure_browsers_choose_browser_panel_title" = "Odaberi program web-preglednika";
-"preferences_configure_browsers_choose_browser_panel_prompt" = "Odaberi web-preglednik";
-"preferences_configure_browsers_choose_browser_panel_message" = "Odaberi otkuda pokrenuti web-preglednik.";
 
 
 
@@ -239,14 +226,10 @@
 "preferences_advanced_regex_test_placeholder" = "Zalijepite primjer teksta događaja";
 "preferences_advanced_regex_test_title" = "Testiraj regex veze sastanka";
 "preferences_calendar_source_title" = "Izvor kalendara";
-"preferences_configure_browsers_help" = "Dodajte prilagođene preglednike, profile ili aplikacije za otvaranje veza sastanaka.";
-"preferences_meeting_opening_behavior_title" = "Otvori veze sastanka";
 "preferences_section_apple_script_hooks_title" = "AppleScript kuke";
 "preferences_section_general_settings_title" = "Postavljanje";
 "preferences_section_regex_filters_title" = "Regex filtri";
 "preferences_section_shortcuts_title" = "Tipkovnički prečaci";
-"preferences_services_link_default_help" = "Ovaj preglednik se koristi osim ako nije postavljeno nadjačavanje za određenog pružatelja.";
-"preferences_services_link_overrides_title" = "Nadjačavanja po pružatelju";
 "preferences_status_copy_diagnostics" = "Kopiraj dijagnostiku";
 "preferences_status_open_calendar_settings" = "Otvori postavke kalendara";
 "preferences_status_reconnect" = "Ponovno poveži";

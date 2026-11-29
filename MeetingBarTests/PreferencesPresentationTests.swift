@@ -616,7 +616,7 @@ final class PreferencesPresentationTests: XCTestCase {
         XCTAssertNil(updated.providerOpeningModes[provider.id])
     }
 
-    func testMeetingProviderOpeningSelectionDefaultClearsOverrides() {
+    func testMeetingProviderOpeningSelectionDefaultBrowserIsSaved() {
         let provider = MeetingProvider.provider(for: .zoom)!
 
         let updated = MeetingProviderOpeningSelectionPolicy.updating(
@@ -628,8 +628,82 @@ final class PreferencesPresentationTests: XCTestCase {
             ]
         )
 
-        XCTAssertNil(updated.providerBrowsers[provider.id])
+        XCTAssertEqual(updated.providerBrowsers[provider.id], systemDefaultBrowser)
         XCTAssertNil(updated.providerOpeningModes[provider.id])
+        XCTAssertEqual(
+            MeetingProviderOpeningSelectionPolicy.selected(
+                provider: provider,
+                providerBrowsers: updated.providerBrowsers,
+                providerOpeningModes: updated.providerOpeningModes,
+                installedApps: [.zoomApp]
+            ),
+            .browser(systemDefaultBrowser)
+        )
+    }
+
+    func testFixedServicesAreMeetZoomTeamsAndSlack() {
+        XCTAssertEqual(
+            MeetingProvider.fixedInPreferences.map(\.id),
+            [MeetingServices.meet, .zoom, .teams, .slack].map(\.rawValue)
+        )
+        let addable = MeetingProvider.addableInPreferences.map(\.id)
+        XCTAssertTrue(addable.contains(MeetingServices.jitsi.rawValue))
+        XCTAssertTrue(addable.contains(MeetingServices.webex.rawValue))
+        XCTAssertFalse(addable.contains(MeetingServices.zoom.rawValue))
+        XCTAssertFalse(addable.contains(MeetingServices.zoom_native.rawValue))
+        XCTAssertFalse(addable.contains(MeetingServices.facetime.rawValue))
+    }
+
+    func testAddingRuleStartsOnInstalledAppThenRemovingClearsIt() {
+        let jitsi = MeetingProvider.provider(for: .jitsi)!
+        let withApp = MeetingProviderOpeningSelectionPolicy.addingRule(
+            provider: jitsi, installedApps: [.jitsiApp], providerBrowsers: [:], providerOpeningModes: [:]
+        )
+        XCTAssertEqual(withApp.providerOpeningModes[jitsi.id], MeetingOpeningMode.jitsiApp.rawValue)
+
+        let withoutApp = MeetingProviderOpeningSelectionPolicy.addingRule(
+            provider: jitsi, installedApps: [], providerBrowsers: [:], providerOpeningModes: [:]
+        )
+        XCTAssertEqual(withoutApp.providerBrowsers[jitsi.id], systemDefaultBrowser)
+        XCTAssertTrue(MeetingProviderOpeningSelectionPolicy.hasRule(
+            provider: jitsi,
+            providerBrowsers: withoutApp.providerBrowsers,
+            providerOpeningModes: withoutApp.providerOpeningModes
+        ))
+
+        let removed = MeetingProviderOpeningSelectionPolicy.removingRule(
+            provider: jitsi,
+            providerBrowsers: withApp.providerBrowsers,
+            providerOpeningModes: withApp.providerOpeningModes
+        )
+        XCTAssertFalse(MeetingProviderOpeningSelectionPolicy.hasRule(
+            provider: jitsi,
+            providerBrowsers: removed.providerBrowsers,
+            providerOpeningModes: removed.providerOpeningModes
+        ))
+    }
+
+    func testMeetingProviderOpeningSelectionDefaultsToInstalledApp() {
+        let provider = MeetingProvider.provider(for: .zoom)!
+
+        XCTAssertEqual(
+            MeetingProviderOpeningSelectionPolicy.selected(
+                provider: provider,
+                providerBrowsers: [:],
+                providerOpeningModes: [:],
+                installedApps: [.zoomApp]
+            ),
+            .mode(.zoomApp)
+        )
+        XCTAssertEqual(
+            MeetingProviderOpeningSelectionPolicy.selected(
+                provider: provider,
+                providerBrowsers: [:],
+                providerOpeningModes: [:],
+                installedApps: []
+            ),
+            .browser(systemDefaultBrowser)
+        )
     }
 
     func testMeetingProviderOpeningSelectionIgnoresUnknownStoredMode() {

@@ -51,7 +51,6 @@
 "preferences_section_shortcuts_title" = "Keyboard shortcuts";
 "preferences_section_apple_script_hooks_title" = "AppleScript hooks";
 "preferences_section_regex_filters_title" = "Regex filters";
-"preferences_meeting_opening_behavior_title" = "Open meeting links";
 
 // MARK: - Preferences Status
 
@@ -130,42 +129,26 @@
 
 // MARK: - Preferences Services
 
-"preferences_services_link_meeting_title" = "Default browser for meeting links";
 "preferences_services_link_service_title" = "%@";
-"preferences_services_link_default_browser_value" = "Default web browser";
-"preferences_services_link_default_help" = "Used unless a service-specific override is set.";
-"preferences_services_link_overrides_title" = "Service-specific overrides";
+"preferences_services_link_default_browser_value" = "Default browser";
+"preferences_services_link_add_rule" = "Add Meeting Link Rule";
+"preferences_services_link_default_browser_named" = "Default browser (%@)";
 "preferences_meeting_opening_mode_meetinone" = "MeetInOne";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Opens Google Meet through the installed Chrome PWA when available. Falls back to your browser.";
-"preferences_meeting_opening_mode_zoom_app" = "Zoom App";
-"preferences_meeting_opening_mode_zoom_web_app" = "Zoom Web App";
+"preferences_meeting_opening_mode_zoom_app" = "Zoom app";
+"preferences_meeting_opening_mode_zoom_web_app" = "Zoom web app";
 "preferences_meeting_opening_mode_zoom_web_app_help" = "Opens supported Zoom meeting links in Zoom’s web client.";
-"preferences_meeting_opening_mode_teams_app" = "Teams App";
-"preferences_meeting_opening_mode_workplace_app" = "Workplace App";
+"preferences_meeting_opening_mode_teams_app" = "Teams app";
+"preferences_meeting_opening_mode_workplace_app" = "Workplace app";
 "preferences_meeting_opening_mode_workplace_app_help" = "Opens supported Workplace calls in the native Workchat app when available.";
-"preferences_meeting_opening_mode_jitsi_app" = "Jitsi App";
-"preferences_meeting_opening_mode_slack_app" = "Slack App";
-"preferences_meeting_opening_mode_riverside_app" = "Riverside App";
+"preferences_meeting_opening_mode_jitsi_app" = "Jitsi app";
+"preferences_meeting_opening_mode_slack_app" = "Slack app";
+"preferences_meeting_opening_mode_riverside_app" = "Riverside app";
 "preferences_services_create_meeting_custom_url_placeholder" = "Please enter a valid URL (with http:// or https://)";
 
 // MARK: - Preferences Services Browsers Configuration
 
-"preferences_configure_browsers_button" = "Configure Browsers…";
-"preferences_configure_browsers_help" = "Add custom browsers, profiles, or apps for opening meeting links.";
-"preferences_configure_browsers_delete_alert_title" = "Delete web browser configuration?";
-"preferences_configure_browsers_delete_alert_message" = "Delete the %@ browser configuration?";
-"preferences_configure_browsers_add_button_browser_title" = "Web browser";
-"preferences_configure_browsers_add_button_all_system_title" = "All system web browsers";
-"preferences_configure_browsers_modal_add_browser_title" = "Add web browser";
-"preferences_configure_browsers_modal_edit_browser_title" = "Edit web browser";
-"preferences_configure_browsers_modal_add_browser_name" = "Name";
-"preferences_configure_browsers_modal_add_browser_path" = "Path";
-"preferences_configure_browsers_modal_add_browser_choose_browser_button_title" = "Choose web browser";
-"preferences_configure_browsers_modal_alert_title" = "Can't add browser config";
-"preferences_configure_browsers_choose_browser_panel_title" = "Select a web browser app";
-"preferences_configure_browsers_choose_browser_panel_prompt" = "Choose web browser";
-"preferences_configure_browsers_choose_browser_panel_message" = "Select where to run the web browser from.";
 
 // MARK: - Preferences Calendars
 
@@ -362,7 +345,7 @@
 
 "preferences_advanced_script_hooks_help" = "Event-start scripts also run for events without meeting links. Join scripts run only when joining a meeting.";
 
-"preferences_meeting_opening_mode_tuple_app" = "Tuple App";
+"preferences_meeting_opening_mode_tuple_app" = "Tuple app";
 
 // MARK: - What's New
 "preferences_appearance_status_bar_icon_type_title" = "Icon";

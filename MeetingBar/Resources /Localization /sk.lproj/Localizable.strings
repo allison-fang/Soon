@@ -27,11 +27,12 @@
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "Dnes a zajtra";
 "preferences_appearance_events_all_day_title" = "Zobraziť celodenné udalosti";
 "preferences_services_link_default_browser_value" = "Predvolený webový prehliadač";
+"preferences_services_link_add_rule" = "Pridať pravidlo pre odkazy na stretnutia";
+"preferences_services_link_default_browser_named" = "Predvolený prehliadač (%@)";
 "preferences_services_link_service_title" = "Otvoriť %@ odkazy v";
 
 // MARK: - Preferences Services
 
-"preferences_services_link_meeting_title" = "Otvoriť všetky odkazy na stretnutia v";
 
 // MARK: - Preferences Calendars
 
@@ -102,20 +103,6 @@
 
 // MARK: - Preferences Services Browsers Configuration
 
-"preferences_configure_browsers_button" = "Konfigurovať webové prehliadače";
-"preferences_configure_browsers_delete_alert_title" = "Odstrániť konfiguráciu webového prehliadača?";
-"preferences_configure_browsers_delete_alert_message" = "Odstrániť konfiguráciu prehliadača %@?";
-"preferences_configure_browsers_add_button_browser_title" = "Webový prehliadač";
-"preferences_configure_browsers_add_button_all_system_title" = "Všetky systémové webové prehliadače";
-"preferences_configure_browsers_modal_add_browser_title" = "Pridať webový prehliadač";
-"preferences_configure_browsers_modal_edit_browser_title" = "Upraviť webový prehliadač";
-"preferences_configure_browsers_modal_add_browser_name" = "Názov";
-"preferences_configure_browsers_modal_add_browser_path" = "Cesta";
-"preferences_configure_browsers_modal_add_browser_choose_browser_button_title" = "Vybrať webový prehliadač";
-"preferences_configure_browsers_modal_alert_title" = "Nie je možné pridať konfiguráciu prehliadača";
-"preferences_configure_browsers_choose_browser_panel_title" = "Vyberte aplikáciu webového prehliadača";
-"preferences_configure_browsers_choose_browser_panel_prompt" = "Vyberte aplikáciu webového prehliadača";
-"preferences_configure_browsers_choose_browser_panel_message" = "Vyberte, odkiaľ sa má spustiť webový prehliadač.";
 
 
 
@@ -238,14 +225,10 @@
 "preferences_advanced_regex_test_placeholder" = "Vložte vzorový text udalosti";
 "preferences_advanced_regex_test_title" = "Testovať regex odkazu na stretnutie";
 "preferences_calendar_source_title" = "Zdroj kalendára";
-"preferences_configure_browsers_help" = "Pridajte vlastné prehliadače, profily alebo aplikácie na otváranie odkazov na stretnutia.";
-"preferences_meeting_opening_behavior_title" = "Otvárať odkazy na stretnutia";
 "preferences_section_apple_script_hooks_title" = "Háčiky AppleScript";
 "preferences_section_general_settings_title" = "Úvodné nastavenie";
 "preferences_section_regex_filters_title" = "Filtre regex";
 "preferences_section_shortcuts_title" = "Klávesové skratky";
-"preferences_services_link_default_help" = "Tento prehliadač sa používa, pokiaľ nie je nastavené prepísanie pre konkrétneho poskytovateľa.";
-"preferences_services_link_overrides_title" = "Prepísania podľa poskytovateľa";
 "preferences_status_copy_diagnostics" = "Kopírovať diagnostiku";
 "preferences_status_open_calendar_settings" = "Otvoriť nastavenia kalendára";
 "preferences_status_reconnect" = "Znova pripojiť";

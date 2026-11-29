@@ -95,11 +95,8 @@ extension Defaults.Keys {
     static let timeFormat = Key<TimeFormat>("timeFormat", default: .military)
 
 
-    // all browser configurations
-    static let browsers = Key<[Browser]>("browsers", default: [])
-
-    // default browser for meeting links
-    static let defaultBrowser = Key<Browser>("defaultBrowser", default: systemDefaultBrowser)
+    static let meetingLinksPerServiceMigrated = Key<Bool>(
+        "meetingLinksPerServiceMigrated", default: false)
 
     // show all day events - by default true
     static let allDayEvents = Key<AlldayEventsAppereance>(

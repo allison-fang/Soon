@@ -49,4 +49,54 @@ enum MeetingOpenPreferencesMigration {
             Defaults[.providerBrowsers] = migrated
         }
     }
+
+    // MARK: - Per-service list
+
+    private static let legacyBrowserList = Defaults.Key<[Browser]>("browsers", default: [])
+    private static let legacyDefaultBrowser = Defaults.Key<Browser>("defaultBrowser", default: systemDefaultBrowser)
+
+    /// Meeting Links dropped its app-wide default browser. The fixed services
+    /// keep a custom default so they open where they did, and a legacy
+    /// native-app sentinel becomes an explicit opening mode so its browser
+    /// fallback can hold the old default. Any other service with a saved
+    /// choice shows as an added rule.
+    static func perServicePreferences(
+        providerBrowsers: [String: Browser],
+        providerOpeningModes: [String: String],
+        defaultBrowser: Browser
+    ) -> MeetingProviderOpeningPreferences {
+        var browsers = providerBrowsers
+        var modes = providerOpeningModes
+        let customDefault = defaultBrowser.path.isEmpty ? nil : defaultBrowser
+
+        for provider in MeetingProvider.all where !provider.openingModes.isEmpty {
+            if let saved = browsers[provider.id],
+               let mode = legacyOpeningMode(for: provider, browser: saved) {
+                if modes[provider.id] == nil {
+                    modes[provider.id] = mode.rawValue
+                }
+                browsers[provider.id] = customDefault
+            }
+        }
+        for provider in MeetingProvider.fixedInPreferences where browsers[provider.id] == nil {
+            browsers[provider.id] = customDefault
+        }
+        return MeetingProviderOpeningPreferences(
+            providerBrowsers: browsers,
+            providerOpeningModes: modes
+        )
+    }
+
+    static func migrateToPerServiceListIfNeeded() {
+        guard !Defaults[.meetingLinksPerServiceMigrated] else { return }
+        let migrated = perServicePreferences(
+            providerBrowsers: Defaults[.providerBrowsers],
+            providerOpeningModes: Defaults[.providerOpeningModes],
+            defaultBrowser: Defaults[legacyDefaultBrowser]
+        )
+        Defaults[.providerBrowsers] = migrated.providerBrowsers
+        Defaults[.providerOpeningModes] = migrated.providerOpeningModes
+        Defaults.reset(legacyBrowserList, legacyDefaultBrowser)
+        Defaults[.meetingLinksPerServiceMigrated] = true
+    }
 }

@@ -41,21 +41,11 @@
 "preferences_appearance_menu_time_format_title" = "תבנית השעה:";
 "preferences_services_link_service_title" = "%@";
 "preferences_services_link_default_browser_value" = "דפדפן ברירת המחדל";
+"preferences_services_link_add_rule" = "הוספת כלל לקישורי פגישות";
+"preferences_services_link_default_browser_named" = "דפדפן ברירת מחדל (%@)";
 
 // MARK: - Preferences Services Browsers Configuration
 
-"preferences_configure_browsers_button" = "הגדרת דפדפנים";
-"preferences_configure_browsers_delete_alert_title" = "למחוק הגדרות דפדפן?";
-"preferences_configure_browsers_add_button_browser_title" = "דפדפן";
-"preferences_configure_browsers_add_button_all_system_title" = "כל דפדפני המערכת";
-"preferences_configure_browsers_modal_edit_browser_title" = "עריכת דפדפן";
-"preferences_configure_browsers_modal_add_browser_name" = "שם";
-"preferences_configure_browsers_modal_add_browser_path" = "נתיב";
-"preferences_configure_browsers_modal_add_browser_choose_browser_button_title" = "בחירת דפדפן";
-"preferences_configure_browsers_modal_alert_title" = "לא ניתן להוסיף הגדרות דפדפן";
-"preferences_configure_browsers_choose_browser_panel_title" = "נא לבחור ביישום דפדפן";
-"preferences_configure_browsers_choose_browser_panel_prompt" = "נא לבחור דפדפן";
-"preferences_configure_browsers_choose_browser_panel_message" = "נא לבחור מאיפה להריץ את הדפדפן.";
 
 
 "preferences_advanced_apple_script_checkmark" = "להפעיל AppleScript בעת הצטרפות לפגישה";
@@ -154,11 +144,8 @@
 
 // MARK: - Preferences Services
 
-"preferences_services_link_meeting_title" = "דפדפן ברירת מחדל לקישורי פגישות";
 "preferences_appearance_status_bar_next_event_toggle" = "להציג רק אירועים שמתחילים בקרוב";
 "preferences_services_create_meeting_custom_url_placeholder" = "לא למלא כתובת תקפה (http://‎ או https://‎)";
-"preferences_configure_browsers_delete_alert_message" = "למחוק את הגדרות הדפדפן %@?";
-"preferences_configure_browsers_modal_add_browser_title" = "הוספת דפדפן";
 
 // MARK: - Preferences Calendars
 
@@ -235,14 +222,10 @@
 "preferences_advanced_regex_test_placeholder" = "הדבק טקסט אירוע לדוגמה";
 "preferences_advanced_regex_test_title" = "בדוק regex של קישור פגישה";
 "preferences_calendar_source_title" = "מקור לוח שנה";
-"preferences_configure_browsers_help" = "הוסף דפדפנים, פרופילים או יישומים מותאמים אישית לפתיחת קישורי פגישות.";
-"preferences_meeting_opening_behavior_title" = "פתח קישורי פגישות";
 "preferences_section_apple_script_hooks_title" = "קישורי AppleScript";
 "preferences_section_general_settings_title" = "הגדרה ראשונית";
 "preferences_section_regex_filters_title" = "מסנני Regex";
 "preferences_section_shortcuts_title" = "קיצורי מקלדת";
-"preferences_services_link_default_help" = "הדפדפן הזה משמש אלא אם כן הוגדרה עקיפה נקודתית לספק.";
-"preferences_services_link_overrides_title" = "עקיפות לפי ספק";
 "preferences_status_copy_diagnostics" = "העתק אבחון";
 "preferences_status_open_calendar_settings" = "פתח הגדרות לוח שנה";
 "preferences_status_reconnect" = "התחבר מחדש";

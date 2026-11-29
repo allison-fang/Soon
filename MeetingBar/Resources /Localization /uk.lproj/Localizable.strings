@@ -70,27 +70,14 @@
 
 // MARK: - Preferences Services
 
-"preferences_services_link_meeting_title" = "Відкривати усі посилання в";
 "preferences_services_link_service_title" = "Відкривати посилання %@ у";
 "preferences_services_link_default_browser_value" = "основному браузері";
+"preferences_services_link_add_rule" = "Додати правило для посилань на зустрічі";
+"preferences_services_link_default_browser_named" = "Типовий браузер (%@)";
 "preferences_services_create_meeting_custom_url_placeholder" = "Будь ласка, введіть коректне посилання (з url-схемою, напр. https://)";
 
 // MARK: - Preferences Services Browsers Configuration
 
-"preferences_configure_browsers_button" = "Налаштувати браузери";
-"preferences_configure_browsers_delete_alert_title" = "Видалити налаштування браузера?";
-"preferences_configure_browsers_delete_alert_message" = "Ви точно хочете видалити налаштування браузера %@?";
-"preferences_configure_browsers_add_button_browser_title" = "Браузер";
-"preferences_configure_browsers_add_button_all_system_title" = "Усі системні браузери";
-"preferences_configure_browsers_modal_add_browser_title" = "Додати браузер";
-"preferences_configure_browsers_modal_edit_browser_title" = "Редагувати браузер";
-"preferences_configure_browsers_modal_add_browser_name" = "Назва";
-"preferences_configure_browsers_modal_add_browser_path" = "Шлях";
-"preferences_configure_browsers_modal_add_browser_choose_browser_button_title" = "Виберіть браузер";
-"preferences_configure_browsers_modal_alert_title" = "Ой леле! Не вдалось додати браузер";
-"preferences_configure_browsers_choose_browser_panel_title" = "Виберіть програму веб-браузера";
-"preferences_configure_browsers_choose_browser_panel_prompt" = "Виберіть веббраузер";
-"preferences_configure_browsers_choose_browser_panel_message" = "Виберіть, звідки запускати веббраузер.";
 
 
 
@@ -240,15 +227,11 @@
 "preferences_section_apple_script_hooks_title" = "AppleScript хуки";
 "preferences_section_regex_filters_title" = "Regex фільтри";
 "preferences_calendar_source_title" = "Джерело календаря";
-"preferences_meeting_opening_behavior_title" = "Відкривати посилання на зустрічі";
 "preferences_status_state_ok" = "Актуально";
 "preferences_status_state_error" = "Не вдалося завантажити ваші календарі";
 "preferences_status_reconnect" = "Перепідключитись";
 "preferences_status_open_calendar_settings" = "Відкрити налаштування Календаря";
 "preferences_status_copy_diagnostics" = "Скопіювати діагностику";
-"preferences_services_link_default_help" = "Цей браузер використовується, якщо не встановлено окреме правило для постачальника.";
-"preferences_services_link_overrides_title" = "Правила для постачальників";
-"preferences_configure_browsers_help" = "Додайте власні браузери, профілі або програми для відкриття посилань на зустрічі.";
 "preferences_advanced_regex_duplicate_error" = "Цей regex вже існує.";
 "preferences_advanced_regex_test_title" = "Тестувати regex для посилань на зустрічі";
 "preferences_advanced_regex_test_placeholder" = "Вставте текст події для перевірки";

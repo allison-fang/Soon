@@ -63,6 +63,29 @@ enum MeetingOpeningMode: String, CaseIterable, Codable, Sendable {
         }
     }
 
+    /// The scheme the service's own Mac app registers. A service whose app is
+    /// installed opens in it until the user picks something else.
+    var appURLScheme: String? {
+        switch self {
+        case .zoomApp:
+            "zoommtg"
+        case .teamsApp:
+            "msteams"
+        case .workplaceApp:
+            "workchat"
+        case .jitsiApp:
+            "jitsi-meet"
+        case .slackApp:
+            "slack"
+        case .riversideApp:
+            "riversidefm"
+        case .tupleApp:
+            "tuple"
+        case .meetInOne, .googleMeetPWA, .zoomWebApp:
+            nil
+        }
+    }
+
     var legacyBrowserName: String? {
         switch self {
         case .meetInOne:
@@ -144,6 +167,32 @@ extension MeetingProvider {
             result[service] = pattern
         }
         return result
+    }
+
+    private static let fixedInPreferencesServices: [MeetingServices] = [.meet, .zoom, .teams, .slack]
+
+    /// Services with a fixed row in Meeting Links preferences.
+    static var fixedInPreferences: [MeetingProvider] {
+        fixedInPreferencesServices.compactMap { provider(for: $0) }
+    }
+
+    var isFixedInPreferences: Bool {
+        Self.fixedInPreferencesServices.contains { $0.rawValue == id }
+    }
+
+    /// Services a meeting link rule can be added for, by name. FaceTime and
+    /// Zoom's app links never open in a browser, so a rule would do nothing.
+    static var addableInPreferences: [MeetingProvider] {
+        let excluded: Set<String> = [MeetingServices.zoom_native.rawValue, MeetingServices.facetime.rawValue]
+        return all
+            .filter { $0.regexPattern != nil && !$0.isFixedInPreferences && !excluded.contains($0.id) }
+            .sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+    }
+
+    /// How links open when nothing is chosen: the service's app if it is
+    /// installed, otherwise the default browser (nil).
+    func defaultOpeningMode(installedApps: Set<MeetingOpeningMode>) -> MeetingOpeningMode? {
+        openingModes.first { $0.appURLScheme != nil && installedApps.contains($0) }
     }
 
     private static let byID: [String: MeetingProvider] = {

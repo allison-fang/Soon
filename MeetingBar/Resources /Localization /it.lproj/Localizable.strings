@@ -67,27 +67,14 @@
 
 // MARK: - Preferences Services
 
-"preferences_services_link_meeting_title" = "Apri tutti i link delle riunioni in";
 "preferences_services_link_service_title" = "Apri i link %@ in";
 "preferences_services_link_default_browser_value" = "Browser di default";
+"preferences_services_link_add_rule" = "Aggiungi regola per i link delle riunioni";
+"preferences_services_link_default_browser_named" = "Browser predefinito (%@)";
 "preferences_services_create_meeting_custom_url_placeholder" = "Per favore, inserisci un URL valido (con http:// o https://)";
 
 // MARK: - Preferences Services Browsers Configuration
 
-"preferences_configure_browsers_button" = "Configura i browser";
-"preferences_configure_browsers_delete_alert_title" = "Eliminare la configurazione del browser?";
-"preferences_configure_browsers_delete_alert_message" = "Eliminare la configurazione del browser %@?";
-"preferences_configure_browsers_add_button_browser_title" = "Browser";
-"preferences_configure_browsers_add_button_all_system_title" = "Tutti i browser di sistema";
-"preferences_configure_browsers_modal_add_browser_title" = "Aggiungi browser";
-"preferences_configure_browsers_modal_edit_browser_title" = "Modifica browser";
-"preferences_configure_browsers_modal_add_browser_name" = "Nome";
-"preferences_configure_browsers_modal_add_browser_path" = "Percorso";
-"preferences_configure_browsers_modal_add_browser_choose_browser_button_title" = "Scegli il browser";
-"preferences_configure_browsers_modal_alert_title" = "Non posso aggiungere la configurazione del browser";
-"preferences_configure_browsers_choose_browser_panel_title" = "Seleziona un'app del browser web";
-"preferences_configure_browsers_choose_browser_panel_prompt" = "Scegli il browser web";
-"preferences_configure_browsers_choose_browser_panel_message" = "Seleziona da dove eseguire il browser web.";
 
 
 
@@ -239,14 +226,10 @@
 "preferences_advanced_regex_test_placeholder" = "Incolla il testo di un evento di esempio";
 "preferences_advanced_regex_test_title" = "Testa regex per link riunione";
 "preferences_calendar_source_title" = "Fonte calendario";
-"preferences_configure_browsers_help" = "Aggiungi browser, profili o app personalizzate per aprire i link delle riunioni.";
-"preferences_meeting_opening_behavior_title" = "Apri i link delle riunioni";
 "preferences_section_apple_script_hooks_title" = "Hook AppleScript";
 "preferences_section_general_settings_title" = "Configurazione";
 "preferences_section_regex_filters_title" = "Filtri regex";
 "preferences_section_shortcuts_title" = "Scorciatoie da tastiera";
-"preferences_services_link_default_help" = "Questo browser viene usato se non è impostato un override specifico per il provider.";
-"preferences_services_link_overrides_title" = "Override per provider";
 "preferences_status_copy_diagnostics" = "Copia diagnostica";
 "preferences_status_open_calendar_settings" = "Apri impostazioni calendario";
 "preferences_status_reconnect" = "Riconnetti";

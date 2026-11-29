@@ -111,29 +111,16 @@
 
 
 
-"preferences_configure_browsers_choose_browser_panel_message" = "Sélectionnez l'endroit duquel exécuter le navigateur web.";
-"preferences_configure_browsers_choose_browser_panel_prompt" = "Choisir le navigateur web";
-"preferences_configure_browsers_choose_browser_panel_title" = "Sélectionner une appli de navigateur web";
-"preferences_configure_browsers_modal_alert_title" = "Impossible d'ajouter la configuration du navigateur";
-"preferences_configure_browsers_modal_add_browser_choose_browser_button_title" = "Choisir le navigateur web";
-"preferences_configure_browsers_modal_add_browser_path" = "Chemin";
-"preferences_configure_browsers_modal_add_browser_name" = "Nom";
-"preferences_configure_browsers_modal_edit_browser_title" = "Modifier le navigateur web";
-"preferences_configure_browsers_modal_add_browser_title" = "Ajouter un navigateur web";
-"preferences_configure_browsers_add_button_all_system_title" = "Tous les navigateurs du système";
-"preferences_configure_browsers_add_button_browser_title" = "Navigateur web";
-"preferences_configure_browsers_delete_alert_message" = "Supprimer la configuration du navigateur %@ ?";
-"preferences_configure_browsers_delete_alert_title" = "Supprimer la configuration du navigateur ?";
 
 // MARK: - Preferences Services Browsers Configuration
 
-"preferences_configure_browsers_button" = "Configurer les navigateurs";
 "preferences_services_link_default_browser_value" = "Navigateur par défaut";
+"preferences_services_link_add_rule" = "Ajouter une règle de lien de réunion";
+"preferences_services_link_default_browser_named" = "Navigateur par défaut (%@)";
 "preferences_services_link_service_title" = "Ouvrir les liens %@ dans";
 
 // MARK: - Preferences Services
 
-"preferences_services_link_meeting_title" = "Ouvrir tous les liens de réunion dans";
 "preferences_appearance_menu_time_format_24_hour_value" = "24 heures";
 "preferences_appearance_menu_time_format_12_hour_value" = "12 heures";
 "preferences_appearance_menu_time_format_title" = "Format de l'heure :";
@@ -234,14 +221,10 @@
 "preferences_advanced_regex_test_placeholder" = "Collez un exemple de texte d'événement";
 "preferences_advanced_regex_test_title" = "Tester l'expression régulière de lien de réunion";
 "preferences_calendar_source_title" = "Source de calendrier";
-"preferences_configure_browsers_help" = "Ajoutez des navigateurs, profils ou applications personnalisés pour ouvrir les liens de réunion.";
-"preferences_meeting_opening_behavior_title" = "Ouvrir les liens de réunion";
 "preferences_section_apple_script_hooks_title" = "Hooks AppleScript";
 "preferences_section_general_settings_title" = "Configuration";
 "preferences_section_regex_filters_title" = "Filtres regex";
 "preferences_section_shortcuts_title" = "Raccourcis clavier";
-"preferences_services_link_default_help" = "Ce navigateur est utilisé sauf si un remplacement spécifique au fournisseur est défini.";
-"preferences_services_link_overrides_title" = "Remplacements par fournisseur";
 "preferences_status_copy_diagnostics" = "Copier les diagnostics";
 "preferences_status_open_calendar_settings" = "Ouvrir les réglages du calendrier";
 "preferences_status_reconnect" = "Reconnecter";

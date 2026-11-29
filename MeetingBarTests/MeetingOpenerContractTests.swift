@@ -15,7 +15,6 @@ final class MeetingOpenerContractTests: XCTestCase {
         script: Bool = false, modes: [String: String] = [:]
     ) -> MeetingOpenSettings {
         MeetingOpenSettings(
-            defaultBrowser: defaultBrowser,
             providerBrowsers: [:],
             providerOpeningModes: modes,
             runJoinEventScript: script,
@@ -223,7 +222,6 @@ final class MeetingOpenerContractTests: XCTestCase {
 
     func testProviderOpeningModeKeepsSelectedBrowserForFallback() {
         let selected = MeetingOpenSettings(
-            defaultBrowser: defaultBrowser,
             providerBrowsers: [MeetingServices.meet.rawValue: alternateBrowser],
             providerOpeningModes: [
                 MeetingServices.meet.rawValue: MeetingOpeningMode.googleMeetPWA.rawValue

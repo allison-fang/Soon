@@ -71,27 +71,14 @@
 
 // MARK: - Preferences Services
 
-"preferences_services_link_meeting_title" = "Navegador por defecto para enlaces de reunión";
 "preferences_services_link_service_title" = "%@";
 "preferences_services_link_default_browser_value" = "Navegador web por defecto";
+"preferences_services_link_add_rule" = "Añadir regla de enlaces de reunión";
+"preferences_services_link_default_browser_named" = "Navegador predeterminado (%@)";
 "preferences_services_create_meeting_custom_url_placeholder" = "Por favor, proporciona una URL válida (con http:// o https://)";
 
 // MARK: - Preferences Services Browsers Configuration
 
-"preferences_configure_browsers_button" = "Configurar navegadores web";
-"preferences_configure_browsers_delete_alert_title" = "¿Eliminar la configuración del navegador web?";
-"preferences_configure_browsers_delete_alert_message" = "¿Eliminar la configuración del navegador %@?";
-"preferences_configure_browsers_add_button_browser_title" = "Navegador web";
-"preferences_configure_browsers_add_button_all_system_title" = "Todos los navegadores web del sistema";
-"preferences_configure_browsers_modal_add_browser_title" = "Añadir navegador web";
-"preferences_configure_browsers_modal_edit_browser_title" = "Editar navegador web";
-"preferences_configure_browsers_modal_add_browser_name" = "Nombre";
-"preferences_configure_browsers_modal_add_browser_path" = "Ruta";
-"preferences_configure_browsers_modal_add_browser_choose_browser_button_title" = "Seleccionar navegador web";
-"preferences_configure_browsers_modal_alert_title" = "No se puede añadir la configuración del navegador";
-"preferences_configure_browsers_choose_browser_panel_title" = "Seleccionar aplicación de navegador web";
-"preferences_configure_browsers_choose_browser_panel_prompt" = "Seleccionar navegador web";
-"preferences_configure_browsers_choose_browser_panel_message" = "Seleccionar desde dónde ejecutar el navegador web.";
 
 
 
@@ -234,15 +221,11 @@
 "preferences_section_apple_script_hooks_title" = "Ganchos de AppleScript";
 "preferences_section_regex_filters_title" = "Filtros de exreg";
 "preferences_calendar_source_title" = "Inicio del calendario";
-"preferences_meeting_opening_behavior_title" = "Abrir enlaces de reunión";
 "preferences_status_state_ok" = "Actualizado";
 "preferences_status_state_error" = "No se pudieron cargar tus calendarios";
 "preferences_status_reconnect" = "Reconectar";
 "preferences_status_open_calendar_settings" = "Abrir ajustes del calendario";
 "preferences_status_copy_diagnostics" = "Copiar diagnóstico";
-"preferences_services_link_default_help" = "Este navegador se usa a menos que se establezca una anulación específica del proveedor.";
-"preferences_services_link_overrides_title" = "Apertura específica del servicio";
-"preferences_configure_browsers_help" = "Agrega navegadores, perfiles o aplicaciones personalizados para abrir enlaces de reunión.";
 "preferences_advanced_regex_duplicate_error" = "Esta expresión regular ya existe.";
 "preferences_advanced_regex_test_title" = "Probar regex de enlace de reunión";
 "preferences_advanced_regex_test_placeholder" = "Pega texto de evento de ejemplo";
