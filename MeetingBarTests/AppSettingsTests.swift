@@ -208,8 +208,8 @@ final class AppSettingsTests: BaseTestCase {
     }
 
     func testStatusBarSettings_eventTitleFormat() {
-        Defaults[.eventTitleFormat] = .dot
-        XCTAssertEqual(AppSettings.current.statusBar.eventTitleFormat, .dot)
+        Defaults[.eventTitleFormat] = .generic
+        XCTAssertEqual(AppSettings.current.statusBar.eventTitleFormat, .generic)
     }
 
     func testLegacyHiddenMeetingTitleMigratesToGenericTitleFormat() {
@@ -224,32 +224,60 @@ final class AppSettingsTests: BaseTestCase {
 
     func testLegacyHiddenMeetingTitleMigrationPreservesExplicitNonTitleFormatsAndClearsLegacyKey() {
         Defaults[.hideMeetingTitle] = true
-        Defaults[.eventTitleFormat] = .dot
+        Defaults[.eventTitleFormat] = .none
 
         StatusBarTitleFormatMigration.migrateDefaultsIfNeeded()
 
-        XCTAssertEqual(Defaults[.eventTitleFormat], .dot)
+        XCTAssertEqual(Defaults[.eventTitleFormat], .none)
         XCTAssertFalse(Defaults[.hideMeetingTitle])
     }
 
     func testEventAppearanceMigrationMapsDroppedOptionsToShow() {
         Defaults[.declinedEventsAppereance] = .show_inactive
         Defaults[.pastEventsAppereance] = .show_active
+        Defaults[.personalEventsAppereance] = .show_inactive
+        Defaults[.allDayEvents] = .show_with_meeting_link_only
+        Defaults[.nonAllDayEvents] = .show_inactive_without_meeting_link
+        Defaults[.showPendingEvents] = .show_underlined
+        Defaults[.showTentativeEvents] = .show_inactive
 
         EventAppearanceMigration.migrateDefaultsIfNeeded()
 
         XCTAssertEqual(Defaults[.declinedEventsAppereance], .strikethrough)
         XCTAssertEqual(Defaults[.pastEventsAppereance], .show_inactive)
+        XCTAssertEqual(Defaults[.personalEventsAppereance], .show_active)
+        XCTAssertEqual(Defaults[.allDayEvents], .show)
+        XCTAssertEqual(Defaults[.nonAllDayEvents], .show)
+        XCTAssertEqual(Defaults[.showPendingEvents], .show)
+        XCTAssertEqual(Defaults[.showTentativeEvents], .show)
     }
 
     func testEventAppearanceMigrationKeepsHide() {
         Defaults[.declinedEventsAppereance] = .hide
         Defaults[.pastEventsAppereance] = .hide
+        Defaults[.personalEventsAppereance] = .hide
+        Defaults[.allDayEvents] = .hide
+        Defaults[.nonAllDayEvents] = .hide_without_meeting_link
+        Defaults[.showPendingEvents] = .hide
+        Defaults[.showTentativeEvents] = .hide
 
         EventAppearanceMigration.migrateDefaultsIfNeeded()
 
         XCTAssertEqual(Defaults[.declinedEventsAppereance], .hide)
         XCTAssertEqual(Defaults[.pastEventsAppereance], .hide)
+        XCTAssertEqual(Defaults[.personalEventsAppereance], .hide)
+        XCTAssertEqual(Defaults[.allDayEvents], .hide)
+        XCTAssertEqual(Defaults[.nonAllDayEvents], .hide_without_meeting_link)
+        XCTAssertEqual(Defaults[.showPendingEvents], .hide)
+        XCTAssertEqual(Defaults[.showTentativeEvents], .hide)
+    }
+
+    func testEventAppearanceMigrationTurnsDotTitleOff() {
+        Defaults[.eventTitleFormat] = .dot
+
+        EventAppearanceMigration.migrateDefaultsIfNeeded()
+
+        XCTAssertEqual(Defaults[.eventTitleFormat], .none)
     }
 
     func testEventStartAlertMigrationKeepsBothAlertTypesOnWithTheSystemTiming() {

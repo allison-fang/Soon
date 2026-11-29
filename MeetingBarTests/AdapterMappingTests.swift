@@ -32,9 +32,9 @@ final class EventFilterSettingsAdapterTests: BaseTestCase {
         XCTAssertEqual(EventFilterSettings.current.allDayEvents, .show)
     }
 
-    func test_allDayEvents_showWithLinkOnly_mapsToShowWithMeetingLinkOnly() {
+    func test_allDayEvents_legacyShowWithLinkOnly_mapsToShow() {
         Defaults[.allDayEvents] = .show_with_meeting_link_only
-        XCTAssertEqual(EventFilterSettings.current.allDayEvents, .showWithMeetingLinkOnly)
+        XCTAssertEqual(EventFilterSettings.current.allDayEvents, .show)
     }
 
     func test_allDayEvents_hide_mapsToHide() {
@@ -46,19 +46,19 @@ final class EventFilterSettingsAdapterTests: BaseTestCase {
 
     func test_nonAllDayEvents_show_mapsToShow() {
         Defaults[.nonAllDayEvents] = .show
-        XCTAssertEqual(EventFilterSettings.current.nonAllDayEvents, .show)
+        XCTAssertEqual(EventFilterSettings.current.eventsWithoutMeetingLink, .show)
     }
 
     func test_nonAllDayEvents_showInactiveWithoutLink_mapsToShow() {
         // show_inactive_without_meeting_link is a visual hint only —
         // the event is still shown, so the filter mode stays .show.
         Defaults[.nonAllDayEvents] = .show_inactive_without_meeting_link
-        XCTAssertEqual(EventFilterSettings.current.nonAllDayEvents, .show)
+        XCTAssertEqual(EventFilterSettings.current.eventsWithoutMeetingLink, .show)
     }
 
     func test_nonAllDayEvents_hideWithoutLink_mapsToHideWithoutMeetingLink() {
         Defaults[.nonAllDayEvents] = .hide_without_meeting_link
-        XCTAssertEqual(EventFilterSettings.current.nonAllDayEvents, .hideWithoutMeetingLink)
+        XCTAssertEqual(EventFilterSettings.current.eventsWithoutMeetingLink, .hideWithoutMeetingLink)
     }
 
     // MARK: pending events

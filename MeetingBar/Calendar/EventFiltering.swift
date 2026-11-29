@@ -7,11 +7,11 @@ import Foundation
 
 enum EventFilterAllDayMode {
     case show
-    case showWithMeetingLinkOnly
     case hide
 }
 
-enum EventFilterNonAllDayMode {
+/// Applies to all-day and timed events alike.
+enum EventFilterMeetingLinkMode {
     case show
     case hideWithoutMeetingLink
 }
@@ -19,7 +19,7 @@ enum EventFilterNonAllDayMode {
 struct EventFilterSettings {
     let filterEventRegexes: [String]
     let allDayEvents: EventFilterAllDayMode
-    let nonAllDayEvents: EventFilterNonAllDayMode
+    let eventsWithoutMeetingLink: EventFilterMeetingLinkMode
     let hidesPendingEvents: Bool
     let hidesTentativeEvents: Bool
     let hidesDeclinedEvents: Bool
@@ -54,26 +54,12 @@ enum EventFiltering {
                 }
             }
 
-            if event.isAllDay {
-                switch settings.allDayEvents {
-                case .show:
-                    break
-                case .showWithMeetingLinkOnly:
-                    if !event.hasMeetingLink {
-                        continue
-                    }
-                case .hide:
-                    continue
-                }
-            } else {
-                switch settings.nonAllDayEvents {
-                case .show:
-                    break
-                case .hideWithoutMeetingLink:
-                    if !event.hasMeetingLink {
-                        continue
-                    }
-                }
+            if event.isAllDay, settings.allDayEvents == .hide {
+                continue
+            }
+
+            if settings.eventsWithoutMeetingLink == .hideWithoutMeetingLink, !event.hasMeetingLink {
+                continue
             }
 
             if settings.hidesPendingEvents, event.participationStatus == .pending {

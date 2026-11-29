@@ -43,13 +43,13 @@
 "preferences_tab_general" = "General";
 "preferences_tab_calendars" = "Calendars";
 "preferences_tab_meeting_opening" = "Meeting Links";
-"preferences_tab_menu_bar" = "Display & Events";
+"preferences_tab_menu_bar" = "Display";
 "preferences_tab_notifications" = "Notifications";
 "preferences_tab_advanced" = "Advanced";
 
 // MARK: - Preferences section titles
 
-"preferences_section_general_settings_title" = "General settings";
+"preferences_section_general_settings_title" = "Setup";
 "preferences_section_shortcuts_title" = "Keyboard shortcuts";
 "preferences_section_apple_script_hooks_title" = "AppleScript hooks";
 "preferences_section_regex_filters_title" = "Regex filters";
@@ -61,7 +61,7 @@
 "preferences_status_state_error" = "Couldn’t load your calendars";
 "preferences_status_reconnect" = "Reconnect";
 "preferences_status_open_calendar_settings" = "Open Calendar Settings";
-"preferences_status_copy_diagnostics" = "Copy diagnostics";
+"preferences_status_copy_diagnostics" = "Copy Diagnostics";
 
 // MARK: - Preferences General
 
@@ -101,42 +101,30 @@
 
 // MARK: - Preferences Appearance
 
-"preferences_appearance_events_title" = "Events";
+"preferences_appearance_events_title" = "Timeline";
 "preferences_appearance_events_show_events_for_title" = "Show events for";
 "preferences_appearance_events_show_events_for_today_value" = "Today";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "Today and tomorrow";
-"preferences_appearance_events_no_meeting_link_title" = "Events without a meeting link";
-"preferences_appearance_events_all_day_title" = "All-day events:";
-"preferences_appearance_events_without_guest_title" = "Events without guests:";
-"preferences_appearance_events_past_title" = "Past events:";
-"preferences_appearance_events_pending_title" = "Pending events";
-"preferences_appearance_events_declined_title" = "Declined events:";
-"preferences_appearance_events_tentative_title" = "Tentative events:";
-"preferences_appearance_events_value_show" = "Show";
-"preferences_appearance_events_value_hide" = "Hide";
-"preferences_appearance_events_value_as_inactive" = "Show as inactive";
-"preferences_appearance_events_value_as_underlined" = "Show as underlined";
-"preferences_appearance_events_value_only_with_link" = "Show only those with meeting links";
+"preferences_appearance_events_no_meeting_link_title" = "Show events without a meeting link";
+"preferences_appearance_events_all_day_title" = "Show all-day events";
+"preferences_appearance_events_without_guest_title" = "Show events without guests";
+"preferences_appearance_events_past_title" = "Show past events";
+"preferences_appearance_events_pending_title" = "Show pending events";
+"preferences_appearance_events_declined_title" = "Show declined events";
+"preferences_appearance_events_tentative_title" = "Show tentative events";
 "preferences_appearance_status_bar_title" = "Status bar";
-"preferences_appearance_status_bar_icon_title" = "Icon";
+"preferences_appearance_status_bar_icon_title" = "Show icon";
 "preferences_appearance_status_bar_icon_app_icon_value" = "\U00A0Soon";
 "preferences_appearance_status_bar_icon_calendar_icon_value" = "\U00A0Calendar";
 "preferences_appearance_status_bar_icon_specific_icon_value" = "\U00A0Event-specific icon (e.g. MS Teams)";
-"preferences_appearance_status_bar_icon_no_icon_value" = "\U00A0No icon";
-"preferences_appearance_status_bar_title_title" = "Title";
+"preferences_appearance_status_bar_title_title" = "Show title";
 "preferences_appearance_status_bar_title_event_title_value" = "Event title";
 "preferences_appearance_status_bar_title_generic_value" = "Generic title (Meeting)";
-"preferences_appearance_status_bar_title_dot_value" = "Dot (•)";
-"preferences_appearance_status_bar_title_hide_value" = "Hide";
 "preferences_appearance_status_bar_title_shorten_stepper" = "%d characters";
 "preferences_appearance_status_bar_time_title" = "Show time";
-"preferences_appearance_status_bar_time_show_value" = "Show";
-"preferences_appearance_status_bar_time_show_under_title_value" = "Show under title";
-"preferences_appearance_status_bar_time_hide_value" = "Hide";
-"preferences_appearance_status_bar_ongoing_title" = "Ongoing event visibility:";
-"preferences_appearance_status_bar_ongoing_time_immediate_value" = "Hide after start";
-"preferences_appearance_status_bar_ongoing_time_ten_after_value" = "Hide 10 min after start";
-"preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "Hide 10 min before next event";
+"preferences_appearance_status_bar_ongoing_title" = "Show ongoing event";
+"preferences_appearance_status_bar_ongoing_time_ten_after_value" = "For 10 min";
+"preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "Until 10 min before next event";
 "preferences_appearance_status_bar_next_event_toggle" = "Only show events starting soon";
 "preferences_appearance_status_bar_next_event_stepper" = "%d minutes";
 "preferences_appearance_menu_time_format_title" = "Time format:";
@@ -184,13 +172,13 @@
 
 // MARK: - Preferences Calendars
 
-"preferences_calendars_google_add_account" = "Add Google account";
+"preferences_calendars_google_add_account" = "Add Google Account";
 "preferences_calendars_google_account_reconnect_required" = "Needs to be reconnected";
 "preferences_calendars_refresh_failed" = "Couldn’t refresh — showing last known meetings";
 "preferences_calendars_google_account_remove" = "Remove";
 "preferences_calendars_all" = "All calendars";
 "preferences_calendars_google_no_account" = "Add a Google account to pick which calendars to show.";
-"preferences_calendars_source_title" = "Data source";
+"preferences_calendars_source_title" = "Calendar data source";
 "preferences_calendars_source_label" = "Get meetings from";
 "preferences_calendars_show_title" = "Your calendars";
 "preferences_calendars_google_account_remove_title" = "Remove %@?";
@@ -386,6 +374,12 @@
 "preferences_meeting_opening_mode_tuple_app" = "Tuple App";
 
 // MARK: - What's New
+"preferences_appearance_status_bar_icon_type_title" = "Icon";
+"preferences_appearance_status_bar_title_type_title" = "Title";
+"preferences_appearance_status_bar_time_position_title" = "Position";
+"preferences_appearance_status_bar_ongoing_duration_title" = "Duration";
+"preferences_appearance_status_bar_time_next_to_title_value" = "Next to title";
+"preferences_appearance_status_bar_time_under_title_value" = "Under title";
 "preferences_appearance_status_bar_title_max_length" = "Maximum length";
 "preferences_appearance_status_bar_next_event_window" = "Starting within";
 "notifications_event_start_title" = "Event starts";

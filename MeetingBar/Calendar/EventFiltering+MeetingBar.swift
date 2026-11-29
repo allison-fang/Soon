@@ -11,7 +11,7 @@ extension EventFilterSettings {
         EventFilterSettings(
             filterEventRegexes: Defaults[.filterEventRegexes],
             allDayEvents: EventFilterAllDayMode(Defaults[.allDayEvents]),
-            nonAllDayEvents: EventFilterNonAllDayMode(Defaults[.nonAllDayEvents]),
+            eventsWithoutMeetingLink: EventFilterMeetingLinkMode(Defaults[.nonAllDayEvents]),
             hidesPendingEvents: Defaults[.showPendingEvents] == .hide,
             hidesTentativeEvents: Defaults[.showTentativeEvents] == .hide,
             hidesDeclinedEvents: Defaults[.declinedEventsAppereance] == .hide
@@ -35,17 +35,15 @@ extension EventFilterEvent {
 private extension EventFilterAllDayMode {
     init(_ mode: AlldayEventsAppereance) {
         switch mode {
-        case .show:
+        case .show, .show_with_meeting_link_only:
             self = .show
-        case .show_with_meeting_link_only:
-            self = .showWithMeetingLinkOnly
         case .hide:
             self = .hide
         }
     }
 }
 
-private extension EventFilterNonAllDayMode {
+private extension EventFilterMeetingLinkMode {
     init(_ mode: NonAlldayEventsAppereance) {
         switch mode {
         case .show, .show_inactive_without_meeting_link:

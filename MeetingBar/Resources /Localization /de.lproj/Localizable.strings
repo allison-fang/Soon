@@ -45,37 +45,27 @@
 "preferences_appearance_status_bar_title_event_title_value" = "Ereignistitel";
 "preferences_appearance_status_bar_next_event_toggle" = "Nur bald beginnende Ereignisse anzeigen";
 "preferences_appearance_status_bar_next_event_stepper" = "%d Minuten";
-"preferences_appearance_status_bar_time_hide_value" = "Ausblenden";
-"preferences_appearance_status_bar_time_show_under_title_value" = "Unter Titel anzeigen";
-"preferences_appearance_status_bar_time_show_value" = "Anzeigen";
 "preferences_appearance_status_bar_time_title" = "Zeige Uhrzeit";
 "preferences_appearance_status_bar_title_shorten_stepper" = "%d Zeichen";
-"preferences_appearance_status_bar_title_hide_value" = "Ausblenden";
-"preferences_appearance_status_bar_title_dot_value" = "Punkt (•)";
-"preferences_appearance_status_bar_title_title" = "Titel";
-"preferences_appearance_status_bar_icon_no_icon_value" = " Kein Symbol";
+"preferences_appearance_status_bar_title_title" = "Titel anzeigen";
 "preferences_appearance_status_bar_icon_specific_icon_value" = " Meeting-Symbol (z.B. MS Teams)";
 "preferences_appearance_status_bar_icon_calendar_icon_value" = " Kalender";
 "preferences_appearance_status_bar_icon_app_icon_value" = " Soon";
-"preferences_appearance_status_bar_icon_title" = "Icon";
+"preferences_appearance_status_bar_icon_title" = "Symbol anzeigen";
 "preferences_appearance_status_bar_title" = "Menüleiste";
-"preferences_appearance_events_value_as_underlined" = "Unterstrichen anzeigen";
-"preferences_appearance_events_value_as_inactive" = "Abdunkeln";
-"preferences_appearance_events_value_hide" = "Ausblenden";
-"preferences_appearance_events_tentative_title" = "Vorläufige Veranstaltungen:";
-"preferences_appearance_events_value_show" = "Anzeigen";
-"preferences_appearance_events_declined_title" = "Abgelehnte Ereignisse:";
-"preferences_appearance_events_pending_title" = "Anstehende Ereignisse";
-"preferences_appearance_events_past_title" = "Vergangene Ereignisse:";
-"preferences_appearance_events_without_guest_title" = "Ereignisse ohne Gäste:";
-"preferences_appearance_events_all_day_title" = "Ganztägige Ereignisse:";
+"preferences_appearance_events_tentative_title" = "Vorläufige Ereignisse anzeigen";
+"preferences_appearance_events_declined_title" = "Abgelehnte Ereignisse anzeigen";
+"preferences_appearance_events_pending_title" = "Ausstehende Ereignisse anzeigen";
+"preferences_appearance_events_past_title" = "Vergangene Ereignisse anzeigen";
+"preferences_appearance_events_without_guest_title" = "Ereignisse ohne Gäste anzeigen";
+"preferences_appearance_events_all_day_title" = "Ganztägige Ereignisse anzeigen";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "Heute und morgen";
 "preferences_appearance_events_show_events_for_today_value" = "Heute";
 "preferences_appearance_events_show_events_for_title" = "Ereignisse anzeigen für";
 
 // MARK: - Preferences Appearance
 
-"preferences_appearance_events_title" = "Ereignisse";
+"preferences_appearance_events_title" = "Zeitleiste";
 "preferences_general_shortcut_open_menu" = "Menü öffnen:";
 "preferences_general_option_preferred_language_system_value" = "System";
 "preferences_general_option_preferred_language_title" = "Sprache:";
@@ -175,7 +165,6 @@
 "preferences_appearance_menu_time_format_24_hour_value" = "24-Stunden";
 "preferences_appearance_menu_time_format_12_hour_value" = "12-Stunden";
 "preferences_appearance_menu_time_format_title" = "Zeitformat:";
-"preferences_appearance_events_value_only_with_link" = "Mit Meeting-Link anzeigen";
 "preferences_general_shortcut_toggle_meeting_name_visibility" = "Meeting-Titel in der Menüleiste ein-/ausblenden:";
 "preferences_general_shortcut_join_from_clipboard" = "An Meeting in Zwischenablage teilnehmen:";
 "preferences_general_shortcut_join_next" = "Am nächsten Meeting teilnehmen:";
@@ -222,10 +211,9 @@
 "notification_all_dismissals_removed_title" = "Alle verworfenen entfernt";
 "notification_all_dismissals_removed_message" = "Alle verworfenen Meetings sind wieder in Aktion";
 "notifications_event_started_body" = "Die Veranstaltung hat begonnen";
-"preferences_appearance_status_bar_ongoing_title" = "Sichtbarkeit aktiver Ereignisse:";
-"preferences_appearance_status_bar_ongoing_time_immediate_value" = "Nach Beginn ausblenden";
-"preferences_appearance_status_bar_ongoing_time_ten_after_value" = "10 min nach Beginn ausblenden";
-"preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "10 min vor dem nächsten Ereignis ausblenden";
+"preferences_appearance_status_bar_ongoing_title" = "Laufendes Ereignis anzeigen";
+"preferences_appearance_status_bar_ongoing_time_ten_after_value" = "10 Min. lang";
+"preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "Bis 10 Min. vor dem nächsten Ereignis";
 
 "general_refresh" = "Aktualisieren";
 "general_when_event_ends" = "Ende des Ereignisses";
@@ -242,9 +230,9 @@
 "message_google_account_connected_title" = "Google-Konto verbunden";
 "message_google_account_connected_text" = "%@ ist verbunden";
 "preferences_tab_meeting_opening" = "Meeting-Links";
-"preferences_tab_menu_bar" = "Anzeige & Ereignisse";
+"preferences_tab_menu_bar" = "Anzeige";
 "preferences_tab_notifications" = "Benachrichtigungen";
-"preferences_section_general_settings_title" = "Allgemeine Einstellungen";
+"preferences_section_general_settings_title" = "Einrichtung";
 "preferences_section_shortcuts_title" = "Tastaturkürzel";
 "preferences_section_apple_script_hooks_title" = "AppleScript-Hooks";
 "preferences_section_regex_filters_title" = "Regex-Filter";
@@ -302,7 +290,7 @@
 "preferences_meeting_opening_mode_zoom_web_app_help" = "Öffnet unterstützte Zoom-Meeting-Links im Web-Client von Zoom.";
 "status_bar_control_current_meeting" = "Aktuelles Meeting";
 "status_bar_control_next_meeting" = "Nächstes Meeting";
-"preferences_appearance_events_no_meeting_link_title" = "Ereignisse ohne Meeting-Link";
+"preferences_appearance_events_no_meeting_link_title" = "Ereignisse ohne Meeting-Link anzeigen";
 "preferences_appearance_status_bar_title_generic_value" = "Generischer Titel (Meeting)";
 "onboarding_setup_title" = "Soon Einrichtung";
 "onboarding_back" = "Zurück";
@@ -353,9 +341,15 @@
 "preferences_calendars_refresh_failed" = "Aktualisierung fehlgeschlagen – zuletzt bekannte Termine werden angezeigt";
 "preferences_calendars_all" = "Alle Kalender";
 "preferences_calendars_google_no_account" = "Füge ein Google-Konto hinzu, um auszuwählen, welche Kalender angezeigt werden.";
-"preferences_calendars_source_title" = "Datenquelle";
+"preferences_calendars_source_title" = "Kalender-Datenquelle";
 "preferences_calendars_source_label" = "Termine aus";
 "preferences_calendars_show_title" = "Deine Kalender";
 "onboarding_welcome_menu_bar" = "Soon befindet sich in deiner Menüleiste. Wenn du es nicht siehst, ist die Menüleiste vielleicht voll. Beende oder blende andere Menüleisten-Apps aus, um Platz zu schaffen.";
 "onboarding_hint_add_google_account" = "Füge ein Google-Konto hinzu";
 "onboarding_hint_allow_calendar_access" = "Erlaube den Kalenderzugriff";
+"preferences_appearance_status_bar_icon_type_title" = "Symbol";
+"preferences_appearance_status_bar_title_type_title" = "Titel";
+"preferences_appearance_status_bar_time_position_title" = "Position";
+"preferences_appearance_status_bar_ongoing_duration_title" = "Dauer";
+"preferences_appearance_status_bar_time_next_to_title_value" = "Neben dem Titel";
+"preferences_appearance_status_bar_time_under_title_value" = "Unter dem Titel";
