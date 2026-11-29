@@ -30,23 +30,19 @@ final class NotificationPlannerTests: XCTestCase {
         )
     }
 
+    private static let allRules = [
+        NotificationRule(trigger: .eventStart, timing: .oneMinuteBefore, presentation: .system),
+        NotificationRule(trigger: .eventEnd, timing: .fiveMinutesBefore, presentation: .system),
+        NotificationRule(trigger: .eventStart, timing: .atTime, presentation: .fullscreen),
+        NotificationRule(trigger: .eventEnd, timing: .atTime, presentation: .fullscreen)
+    ]
+
     private let allEnabled = NotificationPlanningSettings(
-        eventStart: .init(enabled: true, offset: 60),
-        eventEnd: .init(enabled: true, offset: 300),
-        fullscreen: .init(enabled: true, offset: 5),
-        autoJoin: .init(enabled: true, offset: 5),
-        scriptOnStart: .init(enabled: true, offset: 60),
-        dismissedEventIDs: []
+        rules: allRules,
+        scriptOnStartOffset: 60
     )
 
-    private let allDisabled = NotificationPlanningSettings(
-        eventStart: .disabled,
-        eventEnd: .disabled,
-        fullscreen: .disabled,
-        autoJoin: .disabled,
-        scriptOnStart: .disabled,
-        dismissedEventIDs: []
-    )
+    private let allDisabled = NotificationPlanningSettings(rules: [])
 
     func testPlanMembershipDoesNotDependOnProviderEventOrdering() {
         let inputs = [
@@ -94,7 +90,7 @@ final class NotificationPlannerTests: XCTestCase {
         XCTAssertEqual(plans, [])
     }
 
-    func testAllFiveKindsForOneFutureEvent() {
+    func testAllKindsForOneFutureEvent() {
         let plans = NotificationPlanner.plan(
             events: [event(startsIn: 600)],
             settings: allEnabled,
@@ -103,25 +99,21 @@ final class NotificationPlannerTests: XCTestCase {
         XCTAssertEqual(Set(plans.map(\.kind)), Set(NotificationKind.allCases))
     }
 
-    func testNoLinkEventDoesNotPlanFullscreenNotificationByDefault() {
+    func testNoLinkEventSkipsFullscreenScopedToMeetingLinks() {
+        let settings = NotificationPlanningSettings(rules: [NotificationRule(
+            trigger: .eventStart, timing: .atTime, presentation: .fullscreen, scope: .withMeetingLink)])
         let plans = NotificationPlanner.plan(
             events: [event(startsIn: 600, hasMeetingLink: false)],
-            settings: allEnabled,
+            settings: settings,
             now: now
         )
 
-        XCTAssertFalse(plans.map(\.kind).contains(.fullscreen))
+        XCTAssertFalse(plans.map(\.kind).contains { $0 == .fullscreenStart || $0 == .fullscreenEnd })
     }
 
-    func testNoLinkEventPlansFullscreenNotificationWhenEnabled() {
+    func testNoLinkEventPlansFullscreenForAllEvents() {
         let settings = NotificationPlanningSettings(
-            eventStart: .disabled,
-            eventEnd: .disabled,
-            fullscreen: .init(enabled: true, offset: 5),
-            autoJoin: .disabled,
-            scriptOnStart: .disabled,
-            dismissedEventIDs: [],
-            fullscreenNotificationsForEventsWithoutMeetingLink: true
+            rules: [NotificationRule(trigger: .eventStart, timing: .atTime, presentation: .fullscreen)]
         )
 
         let plans = NotificationPlanner.plan(
@@ -130,17 +122,13 @@ final class NotificationPlannerTests: XCTestCase {
             now: now
         )
 
-        XCTAssertEqual(plans.map(\.kind), [.fullscreen])
+        XCTAssertEqual(plans.map(\.kind), [.fullscreenStart])
     }
 
     func testNoLinkEventPlansScriptOnStart() {
         let settings = NotificationPlanningSettings(
-            eventStart: .disabled,
-            eventEnd: .disabled,
-            fullscreen: .disabled,
-            autoJoin: .disabled,
-            scriptOnStart: .init(enabled: true, offset: 60),
-            dismissedEventIDs: []
+            rules: [],
+            scriptOnStartOffset: 60
         )
 
         let plans = NotificationPlanner.plan(
@@ -155,8 +143,8 @@ final class NotificationPlannerTests: XCTestCase {
 
     func testNoLinkScriptStillRespectsEventFilters() {
         let settings = NotificationPlanningSettings(
-            eventStart: .disabled, eventEnd: .disabled, fullscreen: .disabled,
-            autoJoin: .disabled, scriptOnStart: .init(enabled: true, offset: 60),
+            rules: [],
+            scriptOnStartOffset: 60,
             dismissedEventIDs: ["dismissed"]
         )
         let events = [
@@ -170,12 +158,8 @@ final class NotificationPlannerTests: XCTestCase {
 
     func testJoinableEventPlansScriptOnStart() {
         let settings = NotificationPlanningSettings(
-            eventStart: .disabled,
-            eventEnd: .disabled,
-            fullscreen: .disabled,
-            autoJoin: .disabled,
-            scriptOnStart: .init(enabled: true, offset: 60),
-            dismissedEventIDs: []
+            rules: [],
+            scriptOnStartOffset: 60
         )
 
         let plans = NotificationPlanner.plan(
@@ -194,8 +178,8 @@ final class NotificationPlannerTests: XCTestCase {
         let plansByKind = Dictionary(uniqueKeysWithValues: plans.map { ($0.kind, $0) })
         XCTAssertEqual(plansByKind[.eventStart]?.fireDate, evt.startDate.addingTimeInterval(-60))
         XCTAssertEqual(plansByKind[.eventEnd]?.fireDate, evt.endDate.addingTimeInterval(-300))
-        XCTAssertEqual(plansByKind[.fullscreen]?.fireDate, evt.startDate.addingTimeInterval(-5))
-        XCTAssertEqual(plansByKind[.autoJoin]?.fireDate, evt.startDate.addingTimeInterval(-5))
+        XCTAssertEqual(plansByKind[.fullscreenStart]?.fireDate, evt.startDate.addingTimeInterval(-5))
+        XCTAssertEqual(plansByKind[.fullscreenEnd]?.fireDate, evt.endDate.addingTimeInterval(-5))
         XCTAssertEqual(plansByKind[.scriptOnStart]?.fireDate, evt.startDate.addingTimeInterval(-60))
     }
 
@@ -218,13 +202,9 @@ final class NotificationPlannerTests: XCTestCase {
     }
 
     func testDismissedEventProducesNothing() {
-        var settings = allEnabled
-        settings = NotificationPlanningSettings(
-            eventStart: settings.eventStart,
-            eventEnd: settings.eventEnd,
-            fullscreen: settings.fullscreen,
-            autoJoin: settings.autoJoin,
-            scriptOnStart: settings.scriptOnStart,
+        let settings = NotificationPlanningSettings(
+            rules: Self.allRules,
+            scriptOnStartOffset: 60,
             dismissedEventIDs: ["evt"]
         )
         let plans = NotificationPlanner.plan(
@@ -251,7 +231,7 @@ final class NotificationPlannerTests: XCTestCase {
             now: now
         )
 
-        XCTAssertEqual(plans.map(\.kind), [.eventEnd])
+        XCTAssertEqual(plans.map(\.kind), [.eventEnd, .fullscreenEnd])
     }
 
     func testBackToBackEventsBothPlanned() {
@@ -324,5 +304,68 @@ final class NotificationPlannerTests: XCTestCase {
         let plans = NotificationPlanner.plan(events: [evt], settings: allEnabled, now: now)
         let identities = plans.map(\.identity)
         XCTAssertEqual(Set(identities).count, identities.count)
+    }
+
+    func testDuplicateRulesPlanOnce() {
+        let rule = NotificationRule(trigger: .eventStart, timing: .oneMinuteBefore, presentation: .system)
+        let settings = NotificationPlanningSettings(rules: [rule, NotificationRule(
+            trigger: rule.trigger, timing: rule.timing, presentation: rule.presentation)])
+
+        let plans = NotificationPlanner.plan(events: [event(startsIn: 600)], settings: settings, now: now)
+
+        XCTAssertEqual(plans.map(\.kind), [.eventStart])
+    }
+
+    func testSameTriggerAtDifferentTimingsPlansEach() {
+        let settings = NotificationPlanningSettings(rules: [
+            NotificationRule(trigger: .eventStart, timing: .fiveMinutesBefore, presentation: .fullscreen),
+            NotificationRule(trigger: .eventStart, timing: .atTime, presentation: .fullscreen)
+        ])
+        let evt = event(startsIn: 600)
+
+        let plans = NotificationPlanner.plan(events: [evt], settings: settings, now: now)
+
+        XCTAssertEqual(plans.map(\.fireDate), [
+            evt.startDate.addingTimeInterval(-300), evt.startDate.addingTimeInterval(-5)
+        ])
+        XCTAssertEqual(plans.map(\.offset), [300, 5])
+        XCTAssertEqual(Set(plans.map(\.identity)).count, 2)
+    }
+
+    func testRuleOrderDoesNotChangeIdentities() {
+        let evt = event(startsIn: 600)
+        let forward = NotificationPlanner.plan(events: [evt], settings: allEnabled, now: now)
+        let reversed = NotificationPlanner.plan(
+            events: [evt],
+            settings: NotificationPlanningSettings(
+                rules: Self.allRules.reversed(), scriptOnStartOffset: 60),
+            now: now
+        )
+
+        XCTAssertEqual(Set(forward.map(\.identity)), Set(reversed.map(\.identity)))
+    }
+
+    func testScopedRulesOnlyPlanForMatchingEvents() {
+        let settings = NotificationPlanningSettings(rules: [
+            NotificationRule(trigger: .eventStart, timing: .atTime, presentation: .system, scope: .withGuests)
+        ])
+        var solo = event(id: "solo", startsIn: 600)
+        solo.hasGuests = false
+        let meeting = event(id: "meeting", startsIn: 600)
+
+        let plans = NotificationPlanner.plan(events: [solo, meeting], settings: settings, now: now)
+
+        XCTAssertEqual(plans.map(\.eventID), ["meeting"])
+    }
+
+    func testRulesDifferingOnlyInScopePlanOnce() {
+        let settings = NotificationPlanningSettings(rules: [
+            NotificationRule(trigger: .eventStart, timing: .atTime, presentation: .system),
+            NotificationRule(trigger: .eventStart, timing: .atTime, presentation: .system, scope: .withGuests)
+        ])
+
+        let plans = NotificationPlanner.plan(events: [event(startsIn: 600)], settings: settings, now: now)
+
+        XCTAssertEqual(plans.count, 1)
     }
 }

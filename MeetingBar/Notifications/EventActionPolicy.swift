@@ -6,22 +6,23 @@
 import Foundation
 
 /// Configures the time window and link requirement for a per-event action
-/// (fullscreen notification, auto-join, on-start script).
+/// (fullscreen notification, on-start script).
 struct EventActionConfig {
-    /// Upper bound of the firing window in seconds before `event.startDate`.
-    /// Read from the user-configured Defaults key for the action.
+    /// Upper bound of the firing window in seconds before the trigger moment.
     let actionTime: TimeInterval
 
     /// `true` if the action may still fire in the first 15 seconds after the
-    /// event has started (fullscreen, auto-join). `false` if the action only
-    /// runs strictly before the event starts (on-start script).
+    /// trigger moment (fullscreen). `false` if the action only runs strictly
+    /// before it (on-start script).
     let allowsRecentlyStarted: Bool
 
     /// `true` if the side-effect should be skipped when the event has no
     /// meeting link, while still updating the processed-events list to
-    /// dedup retries. Used by auto-join; fullscreen eligibility is handled by
-    /// `FullscreenNotificationEligibilityPolicy`.
+    /// dedup retries. Which events a notification covers is decided by
+    /// `NotificationPlanningSettings.Action.applies`.
     let requiresMeetingLink: Bool
+
+    var trigger: NotificationTrigger = .eventStart
 }
 
 struct EventActionEvent: Equatable {
@@ -39,19 +40,6 @@ struct EventActionProcessedEvent: Equatable {
     let eventEndDate: Date
 }
 
-enum FullscreenNotificationEligibilityPolicy {
-    static func isEligible(
-        hasMeetingLink: Bool,
-        isAllDay: Bool,
-        fullscreenNotificationsEnabled: Bool,
-        includesEventsWithoutMeetingLink: Bool
-    ) -> Bool {
-        guard fullscreenNotificationsEnabled else { return false }
-        if hasMeetingLink { return true }
-        return includesEventsWithoutMeetingLink && !isAllDay
-    }
-}
-
 enum EventActionPolicy {
     struct Decision: Equatable {
         let updatedProcessed: [EventActionProcessedEvent]
@@ -67,13 +55,15 @@ enum EventActionPolicy {
         processed: [EventActionProcessedEvent],
         now: Date
     ) -> Decision? {
-        let timeInterval = event.startDate.timeIntervalSince(now)
+        let anchor = config.trigger == .eventEnd ? event.endDate : event.startDate
+        let timeInterval = anchor.timeIntervalSince(now)
         let lowerBound = config.allowsRecentlyStarted ? -15.0 : 0.0
         let withinWindow = timeInterval > lowerBound && timeInterval <= config.actionTime
         // All-day events carry an EXCLUSIVE endDate (midnight of the next day
         // per EventKit / Google Calendar), so treat the range as half-open —
         // matching cleanupExpired, which drops entries once now >= endDate.
-        let allDayActive = event.isAllDay && event.startDate <= now && now < event.endDate
+        let allDayActive = config.trigger == .eventStart
+            && event.isAllDay && event.startDate <= now && now < event.endDate
         guard withinWindow || allDayActive else { return nil }
 
         let matched = processed.first { $0.id == event.id }

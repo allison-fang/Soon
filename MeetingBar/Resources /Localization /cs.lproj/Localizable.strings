@@ -32,8 +32,6 @@
 "constants_meeting_service_phone" = "Telefonní číslo";
 
 // MARK: - Constants
-"shared_send_notification_disabled_tip" = "⚠️ Oznámení Soon jsou v macOS vypnutá. Abyste měli přehled o schůzkách, povolte oznámení v Nastavení systému.";
-"shared_send_notification_no_alert_style_tip" = "Poznámka: Oznámení mají nastavený styl Bannery, takže se po chvíli skryjí. Chcete-li, aby zůstávala na obrazovce až do zavření, přepněte v nastavení oznámení macOS styl na Upozornění.";
 "general_five_minute_before" = "5 minut předem";
 "general_three_minute_before" = "3 minuty předem";
 "general_one_minute_before" = "1 minutu předem";
@@ -43,8 +41,6 @@
 "access_screen_access_denied_relaunch_title" = "Pak spusťte aplikaci ručně a pokračujte v nastavení.";
 "access_screen_access_screen_access_denied_go_to_title" = "Přejděte na";
 "access_screen_access_denied_system_preferences_button" = "Předvolby systému";
-"shared_automatic_event_join_toggle" = "Automaticky se připojit k příští schůzce";
-"shared_automatic_event_join_tip" = "Tato volba automaticky otevře příští schůzku v nastavené aplikaci nebo prohlížeči.";
 "access_screen_provider_gcalendar_number_of_accounts" = "Vždy jeden účet Google";
 
 // MARK: - Calendars screen
@@ -211,9 +207,7 @@
 "notification_all_dismissals_removed_title" = "Všechny schůzky byly znovu zobrazeny";
 "notification_all_dismissals_removed_message" = "Všechny skryté schůzky jsou opět v nabídce.";
 "status_bar_section_refresh_sources" = "Obnovit zdroje";
-"general_end_of_event_notification_toggle" = "Upozornit mě, když událost končí";
 "general_refresh" = "Obnovit";
-"general_when_event_ends" = "Při skončení události";
 "message_clipboard_empty_text" = "Schránka je prázdná, takže schůzku nelze zahájit.";
 "message_clipboard_empty_title" = "Schránka je prázdná";
 "message_clipboard_invalid_text" = "Schránka neobsahuje odkaz na schůzku, takže schůzku nelze zahájit.";
@@ -241,7 +235,6 @@
 "preferences_calendar_source_title" = "Zdroj kalendářů";
 "preferences_configure_browsers_help" = "Přidejte vlastní prohlížeče, profily nebo aplikace pro otevírání odkazů na schůzky.";
 "preferences_meeting_opening_behavior_title" = "Otevírání odkazů na schůzky";
-"preferences_notifications_automation_title" = "Automatické připojování";
 "preferences_section_apple_script_hooks_title" = "Automatizace pomocí AppleScriptu";
 "preferences_section_general_settings_title" = "Úvodní nastavení";
 "preferences_section_regex_filters_title" = "Filtry s regulárními výrazy";
@@ -269,8 +262,6 @@
 "status_bar_join_with_other_link" = "Připojit se pomocí jiného odkazu";
 "timeline_accessibility_label" = "Počet událostí na časové ose: %d";
 "fullscreen_notification_dismiss_action" = "Zavřít";
-"shared_fullscreen_notification_without_link_toggle" = "Také pro události bez odkazu na schůzku";
-"shared_fullscreen_notification_without_link_help" = "U událostí bez odkazu na schůzku obsahuje celoobrazovkové připomenutí pouze tlačítko Zavřít.";
 "notifications_meetingbar_dismiss_event_action" = "Vypnout upozornění";
 "preferences_appearance_status_bar_ongoing_time_ten_after_value" = "10 min";
 "preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "Do 10 min před další událostí";
@@ -338,13 +329,8 @@
 "status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "Maximální délka";
 "preferences_appearance_status_bar_next_event_window" = "Začínající do";
-"notifications_event_start_title" = "Začátek události";
-"notifications_event_start_toggle" = "Upozornit mě, když událost začíná";
-"notifications_event_end_title" = "Konec události";
 "notifications_alert_style_title" = "Typ upozornění";
 "notifications_alert_style_system" = "Systémové oznámení";
-"notifications_alert_style_fullscreen" = "Celá obrazovka";
-"notifications_alert_style_both" = "Obojí";
 "notifications_timing_title" = "Načasování";
 "preferences_calendars_refresh_failed" = "Nepodařilo se obnovit — zobrazují se poslední známé schůzky";
 "preferences_calendars_all" = "Všechny kalendáře";
@@ -361,3 +347,14 @@
 "preferences_appearance_status_bar_ongoing_duration_title" = "Doba";
 "preferences_appearance_status_bar_time_next_to_title_value" = "Vedle názvu";
 "preferences_appearance_status_bar_time_under_title_value" = "Pod názvem";
+"notifications_alert_style_fullscreen" = "Oznámení na celou obrazovku";
+"notifications_section_event_start" = "Když událost začíná";
+"notifications_section_event_end" = "Když událost končí";
+"notifications_timing_at_start" = "v čase začátku";
+"notifications_timing_at_end" = "v čase konce";
+"notifications_include_without_link" = "Zahrnout události bez odkazů na schůzku";
+"notifications_include_without_guests" = "Zahrnout události bez hostů";
+"notifications_disabled_warning" = "Oznámení pro Soon jsou v macOS vypnutá, takže se systémová oznámení nezobrazí.";
+"notifications_open_system_settings_button" = "Otevřít nastavení oznámení";
+"notifications_add_button" = "Přidat oznámení";
+"notifications_list_empty" = "Žádná oznámení";

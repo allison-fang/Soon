@@ -186,10 +186,6 @@
 
 // MARK: - Shared
 
-"shared_send_notification_no_alert_style_tip" = "Забележка: Известията са настроени като банери и изчезват след кратко време. За да останат на екрана, смени стила им на предупреждения в настройките на macOS.";
-"shared_send_notification_disabled_tip" = "⚠️ Известията за Soon са изключени в настройките на macOS. Включи ги, за да следиш срещите.";
-"shared_automatic_event_join_toggle" = "Автоматично влизай в следващата среща";
-"shared_automatic_event_join_tip" = "Следващата среща ще се отваря автоматично в избраното приложение или браузър";
 
 // MARK: - Constants
 "constants_meeting_service_phone" = "Телефонен номер";
@@ -217,9 +213,7 @@
 
 "link_url_cant_open_title" = "Връзката не може да се отвори в %@";
 "link_url_cant_open_message" = "Провери дали %@ е инсталиран, или отвори такива връзки в браузър от настройките.";
-"general_end_of_event_notification_toggle" = "Известявай ме, когато събитие приключва";
 "general_refresh" = "Обнови";
-"general_when_event_ends" = "Когато събитието приключи";
 "message_clipboard_empty_text" = "Клипбордът не съдържа нищо, затова срещата не може да бъде стартирана.";
 "message_clipboard_empty_title" = "Клипбордът е празен";
 "message_clipboard_invalid_text" = "Клипбордът не съдържа връзка към среща, затова срещата не може да бъде стартирана.";
@@ -247,7 +241,6 @@
 "preferences_calendar_source_title" = "Източник на календар";
 "preferences_configure_browsers_help" = "Добавете персонализирани браузъри, профили или приложения за отваряне на връзки към срещи.";
 "preferences_meeting_opening_behavior_title" = "Отвори връзки към срещи";
-"preferences_notifications_automation_title" = "Автоматично присъединяване";
 "preferences_section_apple_script_hooks_title" = "AppleScript куки";
 "preferences_section_general_settings_title" = "Настройване";
 "preferences_section_regex_filters_title" = "Regex филтри";
@@ -275,8 +268,6 @@
 "status_bar_join_with_other_link" = "Присъедини се с друга връзка";
 "timeline_accessibility_label" = "Времева линия с %d събития";
 "fullscreen_notification_dismiss_action" = "Отхвърли";
-"shared_fullscreen_notification_without_link_toggle" = "Също за събития без линк за среща";
-"shared_fullscreen_notification_without_link_help" = "Събитията без връзка към среща показват пълноекранно напомняне само с действието Отхвърли.";
 "preferences_advanced_script_link_only_help" = "Изпълнява се само за събития с линкове за срещи.";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Отваря Google Meet чрез инсталирания Chrome PWA, когато е налично. При неналичност се използва браузърът.";
@@ -329,13 +320,8 @@
 "status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "Максимална дължина";
 "preferences_appearance_status_bar_next_event_window" = "Започващи до";
-"notifications_event_start_title" = "Начало на събитие";
-"notifications_event_start_toggle" = "Известявай ме, когато събитие започва";
-"notifications_event_end_title" = "Край на събитие";
 "notifications_alert_style_title" = "Тип известие";
 "notifications_alert_style_system" = "Системно известие";
-"notifications_alert_style_fullscreen" = "На цял екран";
-"notifications_alert_style_both" = "И двете";
 "notifications_timing_title" = "Време";
 "preferences_calendars_refresh_failed" = "Не можа да се обнови — показват се последните известни срещи";
 "preferences_calendars_all" = "Всички календари";
@@ -352,3 +338,14 @@
 "preferences_appearance_status_bar_ongoing_duration_title" = "Продължителност";
 "preferences_appearance_status_bar_time_next_to_title_value" = "До заглавието";
 "preferences_appearance_status_bar_time_under_title_value" = "Под заглавието";
+"notifications_alert_style_fullscreen" = "Известие на цял екран";
+"notifications_section_event_start" = "Когато събитие започва";
+"notifications_section_event_end" = "Когато събитие приключва";
+"notifications_timing_at_start" = "в началния час";
+"notifications_timing_at_end" = "в крайния час";
+"notifications_include_without_link" = "Включване на събития без връзки за среща";
+"notifications_include_without_guests" = "Включване на събития без гости";
+"notifications_disabled_warning" = "Известията за Soon са изключени в macOS, така че системните известия няма да се показват.";
+"notifications_open_system_settings_button" = "Отвори настройките за известия";
+"notifications_add_button" = "Добави известие";
+"notifications_list_empty" = "Няма известия";

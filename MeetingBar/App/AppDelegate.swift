@@ -46,7 +46,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         MeetingOpenPreferencesMigration.migrateDefaultsIfNeeded()
         StatusBarTitleFormatMigration.migrateDefaultsIfNeeded()
         EventAppearanceMigration.migrateDefaultsIfNeeded()
-        EventStartAlertPreferences.migrateDefaultsIfNeeded()
+        NotificationRuleMigration.migrateDefaultsIfNeeded()
 
         // Handle windows closing closing
         NotificationCenter.default.addObserver(
@@ -160,9 +160,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         let actionHandler = NotificationActionHandler(
             isScreenLocked: { [weak model] in model?.state.screenIsLocked ?? false },
-            send: { [weak model] action in model?.send(action) },
-            showFullscreen: { [weak self] event in
-                self?.windowCoordinator.openFullscreenNotificationWindow(event: event)
+            showFullscreen: { [weak self] event, trigger in
+                self?.windowCoordinator.openFullscreenNotificationWindow(event: event, trigger: trigger)
             },
             runEventStartScript: { event in
                 runMeetingStartsScript(event: event, type: .meetingStart)

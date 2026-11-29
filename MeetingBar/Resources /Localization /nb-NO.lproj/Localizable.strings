@@ -4,8 +4,6 @@
 "status_bar_submenu_status_default_extended" = " ❔ (%@)";
 "preferences_appearance_events_pending_title" = "Vis ventende begivenheter";
 "constants_meeting_service_zoom_native" = "Zoom-programmet";
-"shared_send_notification_disabled_tip" = "⚠️ Merknadsinnstillingene dine i macOS for Soon er avslått. Skru på merknader i macOS-systeminnstillingene for å ikke gå glipp av møter.";
-"shared_send_notification_no_alert_style_tip" = "⚠️ Merknadsinnstillingene dine i macOS for Soon er ikke satt til varsling. Aktiver dette hvis du ønsker vedvarende merknader.";
 "status_bar_submenu_attendees_no_name" = "Deltager uten navn";
 
 // MARK: - Notifications
@@ -31,8 +29,6 @@
 // MARK: - Shared
 
 "access_screen_access_denied_relaunch_title" = "Så må du kjøre programmet manuelt for å fortsette oppsettet.";
-"shared_automatic_event_join_toggle" = "Automatically join next event meeting";
-"shared_automatic_event_join_tip" = "This setting will automatically open your next meeting in your configured app or browser";
 "access_screen_provider_gcalendar_number_of_accounts" = "Only one Google account";
 "status_bar_error_app_link_title" = "Oida. Kunne ikke åpne lenken i  %@-programmet";
 "status_bar_error_app_link_message" = "Forsikre deg om at du har %@-programmet installert, eller endre programmet i innstillingene.";
@@ -212,9 +208,7 @@
 "notification_all_dismissals_removed_title" = "Removed all dismissals";
 "notification_all_dismissals_removed_message" = "All dismissed meetings are back in action";
 "notifications_event_started_body" = "Begivenheten har begynt";
-"general_end_of_event_notification_toggle" = "Varsle meg når en hendelse slutter";
 "general_refresh" = "Oppdater";
-"general_when_event_ends" = "Når hendelsen avsluttes";
 "message_clipboard_empty_text" = "Utklippstavlen inneholder ingenting, så møtet kan ikke startes.";
 "message_clipboard_empty_title" = "Utklippstavlen er tom";
 "message_clipboard_invalid_text" = "Utklippstavlen inneholder ingen møtekobling, så møtet kan ikke startes.";
@@ -242,7 +236,6 @@
 "preferences_calendar_source_title" = "Kalenderkilde";
 "preferences_configure_browsers_help" = "Legg til egendefinerte nettlesere, profiler eller apper for å åpne møtekoblinger.";
 "preferences_meeting_opening_behavior_title" = "Åpne møtekoblinger";
-"preferences_notifications_automation_title" = "Automatisk deltakelse";
 "preferences_section_apple_script_hooks_title" = "AppleScript-kroker";
 "preferences_section_general_settings_title" = "Oppsett";
 "preferences_section_regex_filters_title" = "Regex-filtre";
@@ -270,8 +263,6 @@
 "status_bar_join_with_other_link" = "Bli med med annen kobling";
 "timeline_accessibility_label" = "Tidslinje med %d hendelser";
 "fullscreen_notification_dismiss_action" = "Lukk";
-"shared_fullscreen_notification_without_link_toggle" = "Også for hendelser uten møtelenke";
-"shared_fullscreen_notification_without_link_help" = "Hendelser uten møtekobling viser en fullskjermpåminnelse med bare Lukk-handlingen.";
 "notifications_meetingbar_dismiss_event_action" = "Slå av varsler";
 "preferences_appearance_status_bar_ongoing_time_ten_after_value" = "I 10 min";
 "preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "Til 10 min før neste begivenhet";
@@ -328,13 +319,8 @@
 "status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "Maksimal lengde";
 "preferences_appearance_status_bar_next_event_window" = "Starter innen";
-"notifications_event_start_title" = "Hendelsen starter";
-"notifications_event_start_toggle" = "Varsle meg når en hendelse starter";
-"notifications_event_end_title" = "Hendelsen slutter";
 "notifications_alert_style_title" = "Varseltype";
 "notifications_alert_style_system" = "Systemvarsel";
-"notifications_alert_style_fullscreen" = "Fullskjerm";
-"notifications_alert_style_both" = "Begge";
 "notifications_timing_title" = "Tidspunkt";
 "preferences_calendars_refresh_failed" = "Kunne ikke oppdatere — viser siste kjente møter";
 "preferences_calendars_all" = "Alle kalendere";
@@ -351,3 +337,14 @@
 "preferences_appearance_status_bar_ongoing_duration_title" = "Varighet";
 "preferences_appearance_status_bar_time_next_to_title_value" = "Ved siden av tittelen";
 "preferences_appearance_status_bar_time_under_title_value" = "Under tittelen";
+"notifications_alert_style_fullscreen" = "Fullskjermvarsel";
+"notifications_section_event_start" = "Når en hendelse starter";
+"notifications_section_event_end" = "Når en hendelse slutter";
+"notifications_timing_at_start" = "ved starttidspunktet";
+"notifications_timing_at_end" = "ved sluttidspunktet";
+"notifications_include_without_link" = "Inkluder hendelser uten møtelenker";
+"notifications_include_without_guests" = "Inkluder hendelser uten gjester";
+"notifications_disabled_warning" = "Varsler for Soon er slått av i macOS, så systemvarsler vises ikke.";
+"notifications_open_system_settings_button" = "Åpne varslingsinnstillinger";
+"notifications_add_button" = "Legg til varsel";
+"notifications_list_empty" = "Ingen varsler";

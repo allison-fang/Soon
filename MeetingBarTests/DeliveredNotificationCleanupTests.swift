@@ -134,7 +134,7 @@ final class DeliveredNotificationCleanupTests: BaseTestCase {
         let event = makeFakeEvent(
             id: "future", start: now.addingTimeInterval(600), end: now.addingTimeInterval(1800)
         )
-        Defaults[.joinEventNotification] = true
+        Defaults[.notificationRules] = NotificationRule.defaults
         await scheduler.reconcile(events: [event], settings: .currentForScheduler, now: now)
         let pending = sink.currentPendingIdentifiers()
         XCTAssertFalse(pending.isEmpty)

@@ -28,16 +28,16 @@ extension Defaults.Keys {
 
     static let showEventsForPeriod = Key<ShowEventsForPeriod>(
         "showEventsForPeriod", default: .today)
+    // nil until NotificationRuleMigration has converted the legacy keys below.
+    static let notificationRules = Key<[NotificationRule]?>("notificationRules", default: nil)
+
+    // Legacy: read only by NotificationRuleMigration.
     static let joinEventNotification = Key<Bool>("joinEventNotification", default: true)
     static let joinEventNotificationTime = Key<TimeBeforeEvent>(
         "joinEventNotificationTime", default: .atStart)
-
     static let endOfEventNotification = Key<Bool>("endOfEventNotification", default: true)
     static let endOfEventNotificationTime = Key<TimeBeforeEventEnd>(
         "endOfEventNotificationTime", default: .atEnd)
-
-    // Remembers the alert type while event-start alerts are off; nil until migrated.
-    static let eventStartAlertStyle = Key<EventStartAlertStyle?>("eventStartAlertStyle", default: nil)
     static let fullscreenNotification = Key<Bool>("fullscreenNotification", default: false)
     static let fullscreenNotificationTime = Key<TimeBeforeEvent>(
         "fullscreenNotificationTime", default: .atStart)
@@ -45,6 +45,7 @@ extension Defaults.Keys {
         "fullscreenNotificationsForEventsWithoutMeetingLink",
         default: false
     )
+
     static let processedEventsForFullscreenNotification = Key<[ProcessedEvent]>(
         "processedEventsForFullscreenNotification", default: [])
 
@@ -125,12 +126,6 @@ extension Defaults.Keys {
     static let providerOpeningModes = Key<[String: String]>("providerOpeningModes", default: [:])
 
     // Advanced
-    static let automaticEventJoin = Key<Bool>("automaticEventJoin", default: false)
-    static let automaticEventJoinTime = Key<TimeBeforeEvent>(
-        "automaticEventJoinTime", default: .atStart)
-    static let processedEventsForAutoJoin = Key<[ProcessedEvent]>(
-        "processedEventsForAutoJoin", default: [])
-
     static let joinEventScriptLocation = Key<URL?>("joinEventScriptLocation", default: nil)
     static let runJoinEventScript = Key<Bool>("runAppleScriptWhenJoiningEvent", default: false)
     static let joinEventScript = Key<String>(
@@ -147,4 +142,15 @@ extension Defaults.Keys {
 
     static let customRegexes = Key<[String]>("customRegexes", default: [])
     static let filterEventRegexes = Key<[String]>("filterEventRegexes", default: [])
+}
+
+extension NotificationRule: Defaults.Serializable {}
+
+extension Defaults {
+    /// Automatic joining was removed; drop its stored values.
+    static func removeLegacyAutoJoinKeys() {
+        for key in ["automaticEventJoin", "automaticEventJoinTime", "processedEventsForAutoJoin", "eventStartAlertStyle"] {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+    }
 }

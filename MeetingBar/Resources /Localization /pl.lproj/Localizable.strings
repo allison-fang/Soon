@@ -171,10 +171,6 @@
 "general_one_minute_before" = "1 minutę przed";
 "general_three_minute_before" = "3 minuty przed";
 "general_five_minute_before" = "5 minut przed";
-"shared_send_notification_no_alert_style_tip" = "Uwaga: Powiadomienia są ustawione jako banery, więc pojawiają się na krótko przed zniknięciem. Żeby były widoczne na ekranie, dopóki ich nie zamkniesz, wybierz opcję Alerty w ustawieniach powiadomień systemu macOS.";
-"shared_send_notification_disabled_tip" = "⚠️ Twoje ustawienia powiadomień macOS dla Soon są wyłączone. Włącz powiadomienia w ustawieniach systemowych macOS, aby śledzić spotkania.";
-"shared_automatic_event_join_toggle" = "Automatycznie dołącz do następnego spotkania";
-"shared_automatic_event_join_tip" = "To ustawienie automatycznie otworzy następne spotkanie w skonfigurowanej aplikacji lub przeglądarce";
 
 // MARK: - Constants
 "constants_meeting_service_phone" = "Numer telefonu";
@@ -218,9 +214,7 @@
 "preferences_appearance_status_bar_ongoing_title" = "Pokaż trwające wydarzenie";
 "preferences_appearance_status_bar_ongoing_time_ten_after_value" = "Przez 10 min";
 "preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "Do 10 min przed następnym wydarzeniem";
-"general_end_of_event_notification_toggle" = "Powiadom mnie, gdy wydarzenie się kończy";
 "general_refresh" = "Odśwież";
-"general_when_event_ends" = "Gdy wydarzenie się kończy";
 "message_clipboard_empty_text" = "Schowek nie zawiera żadnej treści, więc spotkanie nie może zostać uruchomione.";
 "message_clipboard_empty_title" = "Schowek jest pusty";
 "message_clipboard_invalid_text" = "Schowek nie zawiera linku do spotkania, więc spotkanie nie może zostać uruchomione.";
@@ -248,7 +242,6 @@
 "preferences_calendar_source_title" = "Źródło kalendarza";
 "preferences_configure_browsers_help" = "Dodaj niestandardowe przeglądarki, profile lub aplikacje do otwierania linków spotkań.";
 "preferences_meeting_opening_behavior_title" = "Otwórz linki do spotkań";
-"preferences_notifications_automation_title" = "Automatyczne dołączanie";
 "preferences_section_apple_script_hooks_title" = "Hooki AppleScript";
 "preferences_section_general_settings_title" = "Konfiguracja";
 "preferences_section_regex_filters_title" = "Filtry regex";
@@ -276,8 +269,6 @@
 "status_bar_join_with_other_link" = "Dołącz z innym linkiem";
 "timeline_accessibility_label" = "Oś czasu z %d wydarzeniami";
 "fullscreen_notification_dismiss_action" = "Odrzuć";
-"shared_fullscreen_notification_without_link_toggle" = "Także dla wydarzeń bez linku do spotkania";
-"shared_fullscreen_notification_without_link_help" = "Wydarzenia bez linku do spotkania wyświetlają pełnoekranowe przypomnienie tylko z akcją Odrzuć.";
 "preferences_advanced_script_link_only_help" = "Uruchamiany tylko dla wydarzeń z linkami do spotkań.";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Otwiera Google Meet przez zainstalowany Chrome PWA, gdy jest dostępny. W przeciwnym razie przełącza się na przeglądarkę.";
@@ -330,13 +321,8 @@
 "status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "Maksymalna długość";
 "preferences_appearance_status_bar_next_event_window" = "Rozpoczynające się w ciągu";
-"notifications_event_start_title" = "Początek wydarzenia";
-"notifications_event_start_toggle" = "Powiadom mnie, gdy wydarzenie się zaczyna";
-"notifications_event_end_title" = "Koniec wydarzenia";
 "notifications_alert_style_title" = "Rodzaj powiadomienia";
 "notifications_alert_style_system" = "Powiadomienie systemowe";
-"notifications_alert_style_fullscreen" = "Pełny ekran";
-"notifications_alert_style_both" = "Oba";
 "notifications_timing_title" = "Czas";
 "preferences_calendars_refresh_failed" = "Nie udało się odświeżyć — wyświetlane są ostatnio znane spotkania";
 "preferences_calendars_all" = "Wszystkie kalendarze";
@@ -353,3 +339,14 @@
 "preferences_appearance_status_bar_ongoing_duration_title" = "Czas trwania";
 "preferences_appearance_status_bar_time_next_to_title_value" = "Obok tytułu";
 "preferences_appearance_status_bar_time_under_title_value" = "Pod tytułem";
+"notifications_alert_style_fullscreen" = "Powiadomienie pełnoekranowe";
+"notifications_section_event_start" = "Gdy wydarzenie się zaczyna";
+"notifications_section_event_end" = "Gdy wydarzenie się kończy";
+"notifications_timing_at_start" = "o godzinie rozpoczęcia";
+"notifications_timing_at_end" = "o godzinie zakończenia";
+"notifications_include_without_link" = "Uwzględniaj wydarzenia bez linków do spotkania";
+"notifications_include_without_guests" = "Uwzględniaj wydarzenia bez gości";
+"notifications_disabled_warning" = "Powiadomienia Soon są wyłączone w macOS, więc powiadomienia systemowe nie będą się pojawiać.";
+"notifications_open_system_settings_button" = "Otwórz ustawienia powiadomień";
+"notifications_add_button" = "Dodaj powiadomienie";
+"notifications_list_empty" = "Brak powiadomień";

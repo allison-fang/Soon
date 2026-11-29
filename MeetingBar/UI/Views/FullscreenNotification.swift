@@ -17,21 +17,25 @@ enum FullscreenNotificationAction: Equatable {
 struct FullscreenNotificationPresentation: Equatable {
     let actions: [FullscreenNotificationAction]
 
-    static func make(for event: MBEvent) -> FullscreenNotificationPresentation {
+    static func make(
+        for event: MBEvent,
+        trigger: NotificationTrigger = .eventStart
+    ) -> FullscreenNotificationPresentation {
         FullscreenNotificationPresentation(
-            actions: event.meetingLink == nil ? [.dismiss] : [.dismiss, .join]
+            actions: event.meetingLink == nil || trigger == .eventEnd ? [.dismiss] : [.dismiss, .join]
         )
     }
 }
 
 struct FullscreenNotification: View {
     var event: MBEvent
+    var trigger: NotificationTrigger = .eventStart
     /// Weak: the window owns this view through its NSHostingView, so a strong
     /// back-reference kept every closed alert (and its backing store) alive.
     weak var window: NSWindow?
 
     var body: some View {
-        let presentation = FullscreenNotificationPresentation.make(for: event)
+        let presentation = FullscreenNotificationPresentation.make(for: event, trigger: trigger)
 
         ZStack {
             Rectangle.semiOpaqueWindow()

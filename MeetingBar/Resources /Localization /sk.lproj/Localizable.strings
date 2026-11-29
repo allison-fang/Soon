@@ -22,9 +22,6 @@
 
 // MARK: - Shared
 
-"shared_send_notification_disabled_tip" = "⚠️ Tvoje MacOS nastavenia hlásení pre Soon sú vypnuté. Zapni upozornenia v Systémových nastaveniach macOS pre prehľad o stretnutiach.";
-"shared_automatic_event_join_toggle" = "Automaticky sa pripojiť k ďalšiemu stretnutiu";
-"shared_send_notification_no_alert_style_tip" = "Poznámka: Upozornenia sú nastavené ako bannery, takže sa krátko zobrazia a potom zmiznú. Ak chcete, aby zostali na obrazovke, kým ich nezrušíte, prepnite v nastaveniach upozornení v systéme macOS na možnosť Upozornenia.";
 "next_meeting_empty_title" = "Dnes nie sú žiadne naplánované stretnutia";
 "preferences_appearance_events_show_events_for_today_value" = "Dnes";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "Dnes a zajtra";
@@ -132,7 +129,6 @@
 "status_bar_whats_new" = "Čo je nové?";
 "status_bar_rate_app" = "Ohodnotiť aplikáciu";
 "status_bar_quit" = "Ukončiť Soon";
-"shared_automatic_event_join_tip" = "Toto nastavenie automaticky otvorí nasledujúce stretnutie v nastavenej aplikácii alebo prehliadači";
 "preferences_general_meeting_bar_description" = "Aplikácia na stretnutia v lište ponúk Macu. Pozrite si ďalšie stretnutie, odpočítavanie naživo a svoj rozvrh.";
 "preferences_general_version" = "Verzia %@";
 "preferences_services_create_meeting_custom_url_placeholder" = "Zadaj platnú URL adresu (s http:// alebo https://)";
@@ -216,9 +212,7 @@
 "preferences_appearance_status_bar_ongoing_title" = "Zobraziť prebiehajúcu udalosť";
 "preferences_appearance_status_bar_ongoing_time_ten_after_value" = "10 min";
 "preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "Do 10 min pred ďalšou udalosťou";
-"general_end_of_event_notification_toggle" = "Upozorniť ma, keď sa udalosť končí";
 "general_refresh" = "Obnoviť";
-"general_when_event_ends" = "Keď sa udalosť skončí";
 "message_clipboard_empty_text" = "Schránka neobsahuje žiadny obsah, preto nie je možné spustiť stretnutie.";
 "message_clipboard_empty_title" = "Schránka je prázdna";
 "message_clipboard_invalid_text" = "Schránka neobsahuje odkaz na stretnutie, preto nie je možné spustiť stretnutie.";
@@ -246,7 +240,6 @@
 "preferences_calendar_source_title" = "Zdroj kalendára";
 "preferences_configure_browsers_help" = "Pridajte vlastné prehliadače, profily alebo aplikácie na otváranie odkazov na stretnutia.";
 "preferences_meeting_opening_behavior_title" = "Otvárať odkazy na stretnutia";
-"preferences_notifications_automation_title" = "Automatické pripojenie";
 "preferences_section_apple_script_hooks_title" = "Háčiky AppleScript";
 "preferences_section_general_settings_title" = "Úvodné nastavenie";
 "preferences_section_regex_filters_title" = "Filtre regex";
@@ -274,8 +267,6 @@
 "status_bar_join_with_other_link" = "Pripojiť sa iným odkazom";
 "timeline_accessibility_label" = "Časová os s %d udalosťami";
 "fullscreen_notification_dismiss_action" = "Zamietnuť";
-"shared_fullscreen_notification_without_link_toggle" = "Aj pre udalosti bez odkazu na stretnutie";
-"shared_fullscreen_notification_without_link_help" = "Udalosti bez odkazu na stretnutie zobrazujú celoobrazkové pripomenutie iba s akciou Zamietnuť.";
 "preferences_advanced_script_link_only_help" = "Spustí sa iba pre udalosti s odkazmi na stretnutia.";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Otvorí Google Meet cez nainštalovaný Chrome PWA, keď je dostupný. Inak sa vráti k prehliadaču.";
@@ -328,13 +319,8 @@
 "status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "Maximálna dĺžka";
 "preferences_appearance_status_bar_next_event_window" = "Začínajúce do";
-"notifications_event_start_title" = "Začiatok udalosti";
-"notifications_event_start_toggle" = "Upozorniť ma, keď sa udalosť začína";
-"notifications_event_end_title" = "Koniec udalosti";
 "notifications_alert_style_title" = "Typ upozornenia";
 "notifications_alert_style_system" = "Systémové upozornenie";
-"notifications_alert_style_fullscreen" = "Celá obrazovka";
-"notifications_alert_style_both" = "Oboje";
 "notifications_timing_title" = "Načasovanie";
 "preferences_calendars_refresh_failed" = "Nepodarilo sa obnoviť — zobrazujú sa posledné známe stretnutia";
 "preferences_calendars_all" = "Všetky kalendáre";
@@ -351,3 +337,14 @@
 "preferences_appearance_status_bar_ongoing_duration_title" = "Trvanie";
 "preferences_appearance_status_bar_time_next_to_title_value" = "Vedľa názvu";
 "preferences_appearance_status_bar_time_under_title_value" = "Pod názvom";
+"notifications_alert_style_fullscreen" = "Upozornenie na celú obrazovku";
+"notifications_section_event_start" = "Keď udalosť začína";
+"notifications_section_event_end" = "Keď udalosť končí";
+"notifications_timing_at_start" = "v čase začiatku";
+"notifications_timing_at_end" = "v čase konca";
+"notifications_include_without_link" = "Zahrnúť udalosti bez odkazov na stretnutie";
+"notifications_include_without_guests" = "Zahrnúť udalosti bez hostí";
+"notifications_disabled_warning" = "Upozornenia pre Soon sú v macOS vypnuté, takže systémové upozornenia sa nezobrazia.";
+"notifications_open_system_settings_button" = "Otvoriť nastavenia upozornení";
+"notifications_add_button" = "Pridať upozornenie";
+"notifications_list_empty" = "Žiadne upozornenia";

@@ -59,17 +59,19 @@ final class NotificationSettingsFlowTests: BaseTestCase {
         }
     }
 
+    private func startRule(_ timing: NotificationTiming) -> NotificationRule {
+        NotificationRule(trigger: .eventStart, timing: timing, presentation: .system)
+    }
+
     func testSettingsReplaceAndDisablePendingRequestsWithoutStatusBarOrRefresh() async throws {
-        Defaults[.joinEventNotification] = true
-        Defaults[.joinEventNotificationTime] = .minuteBefore
-        Defaults[.endOfEventNotification] = false
+        Defaults[.notificationRules] = [startRule(.oneMinuteBefore)]
         let harness = NotificationSettingsHarness()
         defer { harness.stop() }
         try await waitUntil { harness.sink.currentPendingRequests().count == 1 }
         let originalID = try XCTUnwrap(harness.sink.currentPendingIdentifiers().first)
         let fetchCount = harness.store.fetchCallCount
 
-        Defaults[.joinEventNotificationTime] = .threeMinuteBefore
+        Defaults[.notificationRules] = [startRule(.threeMinutesBefore)]
         try await waitUntil {
             let ids = harness.sink.currentPendingIdentifiers()
             return ids.count == 1 && !ids.contains(originalID)
@@ -80,12 +82,12 @@ final class NotificationSettingsFlowTests: BaseTestCase {
             harness.sink.currentPendingRequests().first?.content.title == "general_meeting".loco()
         }
 
-        Defaults[.joinEventNotification] = false
+        Defaults[.notificationRules] = []
         try await waitUntil { harness.sink.currentPendingRequests().isEmpty }
-        Defaults[.joinEventNotification] = true
-        Defaults[.joinEventNotificationTime] = .fiveMinuteBefore
-        Defaults[.joinEventNotification] = false
-        Defaults[.joinEventNotification] = true
+        Defaults[.notificationRules] = [startRule(.oneMinuteBefore)]
+        Defaults[.notificationRules] = [startRule(.fiveMinutesBefore)]
+        Defaults[.notificationRules] = []
+        Defaults[.notificationRules] = [startRule(.fiveMinutesBefore)]
         try await waitUntil {
             let requests = harness.sink.currentPendingRequests()
             return requests.count == 1 && requests[0].content.body == "notifications_event_start_five_minutes_body".loco()
@@ -94,8 +96,7 @@ final class NotificationSettingsFlowTests: BaseTestCase {
     }
 
     func testDismissAndRestoreFromNonMenuActionsAutomaticallyReconcile() async throws {
-        Defaults[.joinEventNotification] = true
-        Defaults[.endOfEventNotification] = false
+        Defaults[.notificationRules] = [startRule(.atTime)]
         let harness = NotificationSettingsHarness()
         defer { harness.stop() }
         try await waitUntil { harness.sink.currentPendingRequests().count == 1 }
@@ -114,13 +115,10 @@ final class NotificationSettingsFlowTests: BaseTestCase {
     }
 
     func testDisablingActionsCancelsAlreadyScheduledWorkWithoutStatusBar() async throws {
-        Defaults[.joinEventNotification] = true
-        Defaults[.joinEventNotificationTime] = .atStart
-        Defaults[.endOfEventNotification] = false
-        Defaults[.fullscreenNotification] = true
-        Defaults[.fullscreenNotificationTime] = .atStart
-        Defaults[.automaticEventJoin] = true
-        Defaults[.automaticEventJoinTime] = .atStart
+        Defaults[.notificationRules] = [
+            NotificationRule(trigger: .eventStart, timing: .atTime, presentation: .system),
+            NotificationRule(trigger: .eventStart, timing: .atTime, presentation: .fullscreen)
+        ]
         Defaults[.runEventStartScript] = true
         Defaults[.eventStartScriptTime] = .atStart
         Defaults[.eventStartScriptLocation] = URL(fileURLWithPath: "/tmp/meetingbar-settings-test.scpt")
@@ -129,10 +127,8 @@ final class NotificationSettingsFlowTests: BaseTestCase {
         // A system request is added after the same reconcile schedules the in-app tasks.
         try await waitUntil { harness.sink.currentPendingRequests().count == 1 }
 
-        Defaults[.fullscreenNotification] = false
-        Defaults[.automaticEventJoin] = false
+        Defaults[.notificationRules] = []
         Defaults[.eventStartScriptLocation] = nil
-        Defaults[.joinEventNotification] = false
         try await waitUntil { harness.sink.currentPendingRequests().isEmpty }
         let delay = max(harness.event.startDate.timeIntervalSinceNow + 0.2, 0)
         try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
@@ -144,9 +140,7 @@ final class NotificationSettingsFlowTests: BaseTestCase {
         let oldLanguage = Defaults[.preferredLanguage]
         defer { I18N.instance.changeLanguage(to: oldLanguage) }
         Defaults[.preferredLanguage] = .english
-        Defaults[.joinEventNotification] = true
-        Defaults[.joinEventNotificationTime] = .minuteBefore
-        Defaults[.endOfEventNotification] = false
+        Defaults[.notificationRules] = [startRule(.oneMinuteBefore)]
         let harness = NotificationSettingsHarness()
         defer { harness.stop() }
         try await waitUntil { harness.sink.currentPendingRequests().count == 1 }
@@ -161,8 +155,7 @@ final class NotificationSettingsFlowTests: BaseTestCase {
     }
 
     func testDismissalClearsDeliveredNotificationsThroughLiveWiring() async throws {
-        Defaults[.joinEventNotification] = true
-        Defaults[.endOfEventNotification] = false
+        Defaults[.notificationRules] = [startRule(.atTime)]
         let harness = NotificationSettingsHarness()
         defer { harness.stop() }
         try await waitUntil { harness.sink.currentPendingRequests().count == 1 }
@@ -174,8 +167,7 @@ final class NotificationSettingsFlowTests: BaseTestCase {
     }
 
     func testLatestSettingsWinWhenCancelledRequestFinishesLate() async throws {
-        Defaults[.joinEventNotification] = true
-        Defaults[.endOfEventNotification] = false
+        Defaults[.notificationRules] = [startRule(.atTime)]
         let sink = PausingNotificationSink()
         let harness = NotificationSettingsHarness(sinkOverride: sink)
         defer {
@@ -185,7 +177,7 @@ final class NotificationSettingsFlowTests: BaseTestCase {
         try await waitUntil { sink.isAddPaused }
 
         // An OS write already in progress need not respond to task cancellation.
-        Defaults[.joinEventNotification] = false
+        Defaults[.notificationRules] = []
         try await Task.sleep(nanoseconds: 30_000_000)
         sink.resumeAdd()
         try await waitUntil { sink.finishedAdds > 0 }
@@ -193,13 +185,10 @@ final class NotificationSettingsFlowTests: BaseTestCase {
     }
 
     func testDisablingActionsDoesNotWaitForSuspendedSystemWrite() async throws {
-        Defaults[.joinEventNotification] = true
-        Defaults[.joinEventNotificationTime] = .atStart
-        Defaults[.endOfEventNotification] = false
-        Defaults[.fullscreenNotification] = true
-        Defaults[.fullscreenNotificationTime] = .atStart
-        Defaults[.automaticEventJoin] = true
-        Defaults[.automaticEventJoinTime] = .atStart
+        Defaults[.notificationRules] = [
+            NotificationRule(trigger: .eventStart, timing: .atTime, presentation: .system),
+            NotificationRule(trigger: .eventStart, timing: .atTime, presentation: .fullscreen)
+        ]
         let sink = PausingNotificationSink()
         let harness = NotificationSettingsHarness(startsIn: 8, sinkOverride: sink)
         defer {
@@ -208,9 +197,7 @@ final class NotificationSettingsFlowTests: BaseTestCase {
         }
         try await waitUntil { sink.isAddPaused }
 
-        Defaults[.fullscreenNotification] = false
-        Defaults[.automaticEventJoin] = false
-        Defaults[.joinEventNotification] = false
+        Defaults[.notificationRules] = []
         let delay = max(harness.event.startDate.timeIntervalSinceNow + 0.2, 0)
         try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
 
