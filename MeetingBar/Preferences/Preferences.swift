@@ -142,6 +142,21 @@ struct PreferencesChildStepperRow: View {
     }
 }
 
+/// An indented picker that refines the toggle above it, such as which icon
+/// to show once the icon is turned on.
+struct PreferencesChildPickerRow<SelectionValue: Hashable, Content: View>: View {
+    let title: String
+    @Binding var selection: SelectionValue
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        Picker(title, selection: $selection) {
+            content
+        }
+        .padding(.leading, 16)
+    }
+}
+
 /// Shared container for preferences tabs: a grouped form matching the
 /// System Settings look on macOS 13+, with a plain scrollable form as the
 /// macOS 12 fallback. Tabs built on this manage their own scrolling.

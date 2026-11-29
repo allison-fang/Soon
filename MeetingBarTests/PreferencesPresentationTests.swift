@@ -90,17 +90,16 @@ final class PreferencesPresentationTests: XCTestCase {
         )
     }
 
-    func testStatusBarTimeOptionsIncludeHide() {
+    func testStatusBarTimePositionsMapToVisibleFormats() {
         XCTAssertEqual(
-            PreferencesStatusBarTimeOption.allCases.map(\.format),
-            [.show, .show_under_title, .hide]
+            PreferencesStatusBarTimePosition.allCases.map(\.format),
+            [.show, .show_under_title]
         )
         XCTAssertEqual(
-            PreferencesStatusBarTimeOption.allCases.map(\.titleKey),
+            PreferencesStatusBarTimePosition.allCases.map(\.titleKey),
             [
-                "preferences_appearance_status_bar_time_show_value",
-                "preferences_appearance_status_bar_time_show_under_title_value",
-                "preferences_appearance_status_bar_time_hide_value"
+                "preferences_appearance_status_bar_time_next_to_title_value",
+                "preferences_appearance_status_bar_time_under_title_value"
             ]
         )
     }

@@ -25,17 +25,15 @@
 
 // MARK: - Preferences Appearance
 
-"preferences_appearance_events_title" = "Meetings";
+"preferences_appearance_events_title" = "Tijdlijn";
 "preferences_appearance_events_show_events_for_title" = "Toon meetings voor";
-"preferences_appearance_events_all_day_title" = "Dag meetings:";
-"preferences_appearance_events_past_title" = "Verlopen meetings:";
-"preferences_appearance_events_pending_title" = "Meetings in afwachting";
+"preferences_appearance_events_all_day_title" = "Hele-dagactiviteiten tonen";
+"preferences_appearance_events_past_title" = "Afgelopen activiteiten tonen";
+"preferences_appearance_events_pending_title" = "Openstaande activiteiten tonen";
 "preferences_appearance_status_bar_title" = "Statusbalk";
-"preferences_appearance_status_bar_icon_title" = "Icoon";
-"preferences_appearance_events_value_only_with_link" = "Toon alleen meetings met links";
+"preferences_appearance_status_bar_icon_title" = "Symbool tonen";
 "preferences_appearance_status_bar_icon_specific_icon_value" = " App icoon (bijv. MS Teams)";
-"preferences_appearance_status_bar_title_title" = "Titel";
-"preferences_appearance_status_bar_title_dot_value" = "Stip (•)";
+"preferences_appearance_status_bar_title_title" = "Titel tonen";
 "preferences_appearance_status_bar_title_event_title_value" = "Meeting titel";
 "preferences_appearance_status_bar_next_event_stepper" = "%d minuten";
 "preferences_appearance_menu_time_format_title" = "Tijdformaat:";
@@ -57,25 +55,16 @@
 "preferences_general_version" = "Versie %@";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "Vandaag en morgen";
 "preferences_appearance_events_show_events_for_today_value" = "Vandaag";
-"preferences_appearance_events_without_guest_title" = "Meetings zonder deelnemers:";
-"preferences_appearance_events_tentative_title" = "Voorlopige meetings:";
-"preferences_appearance_events_value_show" = "Toon";
-"preferences_appearance_events_value_hide" = "Verberg";
-"preferences_appearance_events_value_as_inactive" = "Toon als inactief";
-"preferences_appearance_events_value_as_underlined" = "Toon onderstreept";
+"preferences_appearance_events_without_guest_title" = "Activiteiten zonder gasten tonen";
+"preferences_appearance_events_tentative_title" = "Voorlopige activiteiten tonen";
 "preferences_appearance_status_bar_icon_calendar_icon_value" = " Agenda";
-"preferences_appearance_status_bar_icon_no_icon_value" = " Geen icoon";
-"preferences_appearance_status_bar_title_hide_value" = "Verberg";
 "preferences_appearance_status_bar_title_shorten_stepper" = "%d tekens";
 "preferences_appearance_status_bar_time_title" = "Toon tijd";
-"preferences_appearance_status_bar_time_show_value" = "Toon";
-"preferences_appearance_status_bar_time_show_under_title_value" = "Toon oder titel";
-"preferences_appearance_status_bar_time_hide_value" = "Verberg";
 // MARK: - Preferences Services
 
 "preferences_services_link_meeting_title" = "Standaardbrowser voor alle meeting links";
 "next_meeting_empty_title" = "Er zijn vandaag geen geplande meetings";
-"preferences_appearance_events_declined_title" = "Afgewezen meetings:";
+"preferences_appearance_events_declined_title" = "Geweigerde activiteiten tonen";
 "preferences_appearance_status_bar_next_event_toggle" = "Alleen meetings tonen die binnenkort beginnen";
 "preferences_appearance_status_bar_icon_app_icon_value" = " Soon";
 "preferences_services_link_service_title" = "%@";
@@ -218,10 +207,9 @@
 "status_bar_event_status_in" = "in %@";
 "shared_send_notification_disabled_tip" = "⚠️ Je macOS meldingsinstellingen voor Soon zijn uitgeschakeld. Schakel meldingen in de macOS systeeminstellingen in om meetings bij te houden.";
 "shared_automatic_event_join_tip" = "Met deze instelling wordt je volgende meeting automatisch geopend in je geconfigureerde app of browser";
-"preferences_appearance_status_bar_ongoing_title" = "Zichtbaarheid van lopende evenementen:";
-"preferences_appearance_status_bar_ongoing_time_immediate_value" = "Verbergen na start";
-"preferences_appearance_status_bar_ongoing_time_ten_after_value" = "Verberg 10 minuten na start";
-"preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "Verberg 10 minuten voor volgende evenement";
+"preferences_appearance_status_bar_ongoing_title" = "Lopende activiteit tonen";
+"preferences_appearance_status_bar_ongoing_time_ten_after_value" = "10 min lang";
+"preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "Tot 10 min voor volgende activiteit";
 "notifications_meetingbar_dismiss_event_action" = "Meldingen uitschakelen";
 
 "general_refresh" = "Vernieuwen";
@@ -239,9 +227,9 @@
 "message_google_account_connected_title" = "Google-account verbonden";
 "message_google_account_connected_text" = "%@ is verbonden";
 "preferences_tab_meeting_opening" = "Meetinglinks";
-"preferences_tab_menu_bar" = "Weergave & Meetings";
+"preferences_tab_menu_bar" = "Weergave";
 "preferences_tab_notifications" = "Meldingen";
-"preferences_section_general_settings_title" = "Algemene instellingen";
+"preferences_section_general_settings_title" = "Instellen";
 "preferences_section_shortcuts_title" = "Sneltoetsen";
 "preferences_section_apple_script_hooks_title" = "AppleScript-hooks";
 "preferences_section_regex_filters_title" = "Regex-filters";
@@ -299,7 +287,7 @@
 "preferences_meeting_opening_mode_zoom_web_app_help" = "Opent ondersteunde Zoom-vergaderlinks in de webclient van Zoom.";
 "status_bar_control_current_meeting" = "Huidige vergadering";
 "status_bar_control_next_meeting" = "Volgende vergadering";
-"preferences_appearance_events_no_meeting_link_title" = "Afspraken zonder vergaderlink";
+"preferences_appearance_events_no_meeting_link_title" = "Activiteiten zonder vergaderlink tonen";
 "preferences_appearance_status_bar_title_generic_value" = "Generieke titel (Meeting)";
 "onboarding_setup_title" = "Soon configuratie";
 "onboarding_back" = "Terug";
@@ -350,9 +338,15 @@
 "preferences_calendars_refresh_failed" = "Vernieuwen mislukt — laatst bekende vergaderingen worden getoond";
 "preferences_calendars_all" = "Alle agenda’s";
 "preferences_calendars_google_no_account" = "Voeg een Google-account toe om te kiezen welke agenda’s je ziet.";
-"preferences_calendars_source_title" = "Gegevensbron";
+"preferences_calendars_source_title" = "Gegevensbron agenda";
 "preferences_calendars_source_label" = "Vergaderingen uit";
 "preferences_calendars_show_title" = "Je agenda’s";
 "onboarding_welcome_menu_bar" = "Soon staat in je menubalk. Zie je het niet, dan is je menubalk misschien vol. Stop of verberg andere menubalk-apps om ruimte te maken.";
 "onboarding_hint_add_google_account" = "Voeg een Google-account toe";
 "onboarding_hint_allow_calendar_access" = "Sta agendatoegang toe";
+"preferences_appearance_status_bar_icon_type_title" = "Symbool";
+"preferences_appearance_status_bar_title_type_title" = "Titel";
+"preferences_appearance_status_bar_time_position_title" = "Positie";
+"preferences_appearance_status_bar_ongoing_duration_title" = "Duur";
+"preferences_appearance_status_bar_time_next_to_title_value" = "Naast titel";
+"preferences_appearance_status_bar_time_under_title_value" = "Onder titel";

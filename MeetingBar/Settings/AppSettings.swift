@@ -139,8 +139,9 @@ enum StatusBarTitleFormatMigration {
     }
 }
 
-/// Declined and past events now offer only Show or Hide, because the
-/// timeline renders the dropped options identically.
+/// Event and status bar settings are now on/off switches. Choices the
+/// switches can't express (dimmed, underlined, all-day only with a link,
+/// the dot title) map to on, or to off for the dot title.
 enum EventAppearanceMigration {
     @MainActor
     static func migrateDefaultsIfNeeded() {
@@ -149,6 +150,24 @@ enum EventAppearanceMigration {
         }
         if Defaults[.pastEventsAppereance] == .show_active {
             Defaults[.pastEventsAppereance] = .show_inactive
+        }
+        if Defaults[.personalEventsAppereance] == .show_inactive {
+            Defaults[.personalEventsAppereance] = .show_active
+        }
+        if Defaults[.allDayEvents] == .show_with_meeting_link_only {
+            Defaults[.allDayEvents] = .show
+        }
+        if Defaults[.nonAllDayEvents] == .show_inactive_without_meeting_link {
+            Defaults[.nonAllDayEvents] = .show
+        }
+        if Defaults[.showPendingEvents] != .hide {
+            Defaults[.showPendingEvents] = .show
+        }
+        if Defaults[.showTentativeEvents] != .hide {
+            Defaults[.showTentativeEvents] = .show
+        }
+        if Defaults[.eventTitleFormat] == .dot {
+            Defaults[.eventTitleFormat] = .none
         }
     }
 }

@@ -81,30 +81,25 @@ enum PreferencesTab: CaseIterable, Hashable {
 
 }
 
-enum PreferencesStatusBarTimeOption: CaseIterable, Equatable {
-    case show
-    case showUnderTitle
-    case hide
+enum PreferencesStatusBarTimePosition: CaseIterable, Equatable {
+    case nextToTitle
+    case underTitle
 
     var format: EventTimeFormat {
         switch self {
-        case .show:
+        case .nextToTitle:
             .show
-        case .showUnderTitle:
+        case .underTitle:
             .show_under_title
-        case .hide:
-            .hide
         }
     }
 
     var titleKey: String {
         switch self {
-        case .show:
-            "preferences_appearance_status_bar_time_show_value"
-        case .showUnderTitle:
-            "preferences_appearance_status_bar_time_show_under_title_value"
-        case .hide:
-            "preferences_appearance_status_bar_time_hide_value"
+        case .nextToTitle:
+            "preferences_appearance_status_bar_time_next_to_title_value"
+        case .underTitle:
+            "preferences_appearance_status_bar_time_under_title_value"
         }
     }
 }
