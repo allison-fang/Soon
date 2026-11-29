@@ -186,10 +186,6 @@
 "general_one_minute_before" = "1分前";
 "general_three_minute_before" = "3分前";
 "general_five_minute_before" = "5分前";
-"shared_send_notification_no_alert_style_tip" = "注意: 通知はバナーにセットされますので、消失する前に簡単に表示されます。 それらを却下するまで、それらを画面に保つには、macOS通知設定でアラートに切り替えます.";
-"shared_send_notification_disabled_tip" = "⚠️ Soon の macOS の通知設定が現在オフになっています。ミーティングを見逃さないために、 macOS のシステム設定で通知を有効にしてください。";
-"shared_automatic_event_join_toggle" = "自動的に次のイベントを開く";
-"shared_automatic_event_join_tip" = "設定したアプリやブラウザで次のイベントを自動的に開きます";
 
 // MARK: - Constants
 "constants_meeting_service_phone" = "電話番号";
@@ -227,9 +223,7 @@
 "notification_all_dismissals_removed_title" = "すべて元に戻しました";
 "notification_all_dismissals_removed_message" = "閉じたミーティングがすべて元に戻りました。";
 "status_bar_section_refresh_sources" = "ソースを更新";
-"general_end_of_event_notification_toggle" = "イベント終了時に通知";
 "general_refresh" = "再読み込み";
-"general_when_event_ends" = "イベント終了時";
 "message_clipboard_empty_text" = "クリップボードに内容がないため、ミーティングを開始できません。";
 "message_clipboard_empty_title" = "クリップボードが空です";
 "message_clipboard_invalid_text" = "クリップボードにミーティングリンクがないため、ミーティングを開始できません。";
@@ -257,7 +251,6 @@
 "preferences_calendar_source_title" = "カレンダーソース";
 "preferences_configure_browsers_help" = "ミーティングリンクを開くためのカスタムブラウザ、プロファイル、またはアプリを追加します。";
 "preferences_meeting_opening_behavior_title" = "ミーティングリンクを開く";
-"preferences_notifications_automation_title" = "自動参加";
 "preferences_section_apple_script_hooks_title" = "AppleScriptフック";
 "preferences_section_general_settings_title" = "セットアップ";
 "preferences_section_regex_filters_title" = "正規表現フィルター";
@@ -285,8 +278,6 @@
 "status_bar_join_with_other_link" = "別のリンクで参加";
 "timeline_accessibility_label" = "%d 件のイベントのタイムライン";
 "fullscreen_notification_dismiss_action" = "閉じる";
-"shared_fullscreen_notification_without_link_toggle" = "ミーティングリンクのないイベントにも表示";
-"shared_fullscreen_notification_without_link_help" = "ミーティングリンクのないイベントは、閉じるアクションのみのフルスクリーンリマインダーを表示します。";
 "notifications_meetingbar_dismiss_event_action" = "通知をオフにする";
 "preferences_appearance_status_bar_ongoing_time_ten_after_value" = "10分間";
 "preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "次のイベントの10分前まで";
@@ -346,13 +337,8 @@
 "status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "最大文字数";
 "preferences_appearance_status_bar_next_event_window" = "開始までの時間";
-"notifications_event_start_title" = "イベント開始";
-"notifications_event_start_toggle" = "イベント開始時に通知";
-"notifications_event_end_title" = "イベント終了";
 "notifications_alert_style_title" = "通知の種類";
 "notifications_alert_style_system" = "システム通知";
-"notifications_alert_style_fullscreen" = "フルスクリーン";
-"notifications_alert_style_both" = "両方";
 "notifications_timing_title" = "タイミング";
 "preferences_calendars_refresh_failed" = "更新できませんでした — 最後に取得したミーティングを表示しています";
 "preferences_calendars_all" = "すべてのカレンダー";
@@ -369,3 +355,14 @@
 "preferences_appearance_status_bar_ongoing_duration_title" = "期間";
 "preferences_appearance_status_bar_time_next_to_title_value" = "タイトルの横";
 "preferences_appearance_status_bar_time_under_title_value" = "タイトルの下";
+"notifications_alert_style_fullscreen" = "フルスクリーン通知";
+"notifications_section_event_start" = "イベント開始時";
+"notifications_section_event_end" = "イベント終了時";
+"notifications_timing_at_start" = "開始時刻に";
+"notifications_timing_at_end" = "終了時刻に";
+"notifications_include_without_link" = "ミーティングリンクのないイベントを含める";
+"notifications_include_without_guests" = "ゲストのいないイベントを含める";
+"notifications_disabled_warning" = "macOSでSoonの通知がオフになっているため、システム通知は表示されません。";
+"notifications_open_system_settings_button" = "通知設定を開く";
+"notifications_add_button" = "通知を追加";
+"notifications_list_empty" = "通知はありません";

@@ -168,8 +168,6 @@
 
 // MARK: - Constants
 "constants_meeting_service_url" = "Webadres";
-"shared_send_notification_no_alert_style_tip" = "Opmerking: Meldingen zijn ingesteld op Stroken, dus ze verschijnen kort en verdwijnen daarna weer. Om ze op het scherm te houden totdat je ze zelf sluit, schakel je over naar Waarschuwingen in de meldingsinstellingen van macOS.";
-"shared_automatic_event_join_toggle" = "Neem automatisch deel aan de volgende meeting";
 "notifications_snooze_until_start" = "Snooze tot de starttijd";
 "notifications_snooze_for" = "Snooze voor %@ minuten";
 "notifications_meetingbar_join_event_action" = "Deelnemen";
@@ -205,16 +203,12 @@
 "status_bar_no_title" = "Geen titel";
 "status_bar_error_apple_script_title" = "AppleScrift fout";
 "status_bar_event_status_in" = "in %@";
-"shared_send_notification_disabled_tip" = "⚠️ Je macOS meldingsinstellingen voor Soon zijn uitgeschakeld. Schakel meldingen in de macOS systeeminstellingen in om meetings bij te houden.";
-"shared_automatic_event_join_tip" = "Met deze instelling wordt je volgende meeting automatisch geopend in je geconfigureerde app of browser";
 "preferences_appearance_status_bar_ongoing_title" = "Lopende activiteit tonen";
 "preferences_appearance_status_bar_ongoing_time_ten_after_value" = "10 min lang";
 "preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "Tot 10 min voor volgende activiteit";
 "notifications_meetingbar_dismiss_event_action" = "Meldingen uitschakelen";
 
 "general_refresh" = "Vernieuwen";
-"general_when_event_ends" = "Wanneer de meeting eindigt";
-"general_end_of_event_notification_toggle" = "Waarschuw me als een meeting eindigt";
 "timeline_accessibility_label" = "Tijdlijn met %d meetings";
 "message_clipboard_invalid_title" = "Geen geldige webadres";
 "message_clipboard_invalid_text" = "Het klembord bevat geen meetinglink, dus de meeting kan niet worden gestart.";
@@ -235,7 +229,6 @@
 "preferences_section_regex_filters_title" = "Regex-filters";
 "preferences_calendar_source_title" = "Agendabron";
 "preferences_meeting_opening_behavior_title" = "Meetinglinks openen";
-"preferences_notifications_automation_title" = "Automatisch deelnemen";
 "preferences_status_state_ok" = "Bijgewerkt";
 "preferences_status_state_error" = "Je agenda’s konden niet worden geladen";
 "preferences_status_reconnect" = "Opnieuw verbinden";
@@ -270,8 +263,6 @@
 "status_bar_control_no_upcoming" = "Geen aankomende meetings";
 "status_bar_join_with_other_link" = "Deelnemen met andere link";
 "fullscreen_notification_dismiss_action" = "Sluiten";
-"shared_fullscreen_notification_without_link_toggle" = "Ook voor meetings zonder meetinglink";
-"shared_fullscreen_notification_without_link_help" = "Evenementen zonder vergaderlink tonen een schermvullende herinnering met alleen de actie Sluiten.";
 "preferences_advanced_script_link_only_help" = "Wordt alleen uitgevoerd voor evenementen met vergaderlinks.";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Opent Google Meet via de geïnstalleerde Chrome PWA indien beschikbaar. Valt anders terug op uw browser.";
@@ -327,13 +318,8 @@
 "status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "Maximale lengte";
 "preferences_appearance_status_bar_next_event_window" = "Begint binnen";
-"notifications_event_start_title" = "Begin van meeting";
-"notifications_event_start_toggle" = "Waarschuw me als een meeting begint";
-"notifications_event_end_title" = "Einde van meeting";
 "notifications_alert_style_title" = "Soort melding";
 "notifications_alert_style_system" = "Systeemmelding";
-"notifications_alert_style_fullscreen" = "Volledig scherm";
-"notifications_alert_style_both" = "Beide";
 "notifications_timing_title" = "Tijdstip";
 "preferences_calendars_refresh_failed" = "Vernieuwen mislukt — laatst bekende vergaderingen worden getoond";
 "preferences_calendars_all" = "Alle agenda’s";
@@ -350,3 +336,14 @@
 "preferences_appearance_status_bar_ongoing_duration_title" = "Duur";
 "preferences_appearance_status_bar_time_next_to_title_value" = "Naast titel";
 "preferences_appearance_status_bar_time_under_title_value" = "Onder titel";
+"notifications_alert_style_fullscreen" = "Melding op volledig scherm";
+"notifications_section_event_start" = "Wanneer een activiteit begint";
+"notifications_section_event_end" = "Wanneer een activiteit eindigt";
+"notifications_timing_at_start" = "op de begintijd";
+"notifications_timing_at_end" = "op de eindtijd";
+"notifications_include_without_link" = "Activiteiten zonder vergaderlinks meenemen";
+"notifications_include_without_guests" = "Activiteiten zonder gasten meenemen";
+"notifications_disabled_warning" = "Meldingen voor Soon staan uit in macOS, dus systeemmeldingen worden niet getoond.";
+"notifications_open_system_settings_button" = "Open meldingsinstellingen";
+"notifications_add_button" = "Voeg melding toe";
+"notifications_list_empty" = "Geen meldingen";

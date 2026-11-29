@@ -106,11 +106,11 @@ MeetingBar/                         (~76 .swift files)
 │   └── MeetingOpenPreferencesMigration.swift — migrates old per-provider browser prefs
 │
 ├── Notifications/                  — UN notification scheduling + actions
-│   ├── EventActionPolicy.swift     — should fullscreen / auto-join / script fire? [SPM]
+│   ├── EventActionPolicy.swift     — should fullscreen / script fire? [SPM]
 │   ├── NotificationPlanner.swift   — desired UN requests for an event [SPM]
 │   ├── NotificationScheduler.swift — reconciles plans with UNUserNotificationCenter; owns content + action scheduling
-│   ├── NotificationActionRunner.swift    — executes fullscreen / auto-join / script; owns processed-event records
-│   ├── NotificationActionHandler.swift   — dispatches fullscreen, auto-join and event-start scripts
+│   ├── NotificationActionRunner.swift    — executes fullscreen / script; owns processed-event records
+│   ├── NotificationActionHandler.swift   — dispatches fullscreen and event-start scripts
 │   ├── NotificationResponseAction.swift  — enum of possible user actions from a delivered notification
 │   ├── NotificationCenterDelegate.swift  — UNUserNotificationCenterDelegate
 │   ├── NotificationSetup.swift           — requests UN authorization
@@ -245,12 +245,12 @@ If you are tempted to "just trigger a refresh from over here" — call `calendar
 `NotificationScheduler` (`Notifications/NotificationScheduler.swift`) does **not** directly schedule one notification per user action. It owns a *desired plan* and reconciles it against `UNUserNotificationCenter`'s actual pending requests.
 
 ```
-events + Defaults snapshot
+events + Defaults snapshot (the user's [NotificationRule] list)
         │
         ▼
 NotificationPlanner.plan(events:settings:now:)   ← pure [SPM]
-        │  → [NotificationPlan] with kinds:
-        │       .eventStart, .eventEnd
+        │  → [PlannedNotification] with kinds:
+        │       .eventStart, .eventEnd (system), .fullscreenStart, .fullscreenEnd, .scriptOnStart
         ▼
 NotificationScheduler.reconcile(events:settings:now:)   ← side-effecting service
    • build mb-plan-<eventID>-<kind> identifiers
@@ -261,15 +261,17 @@ NotificationScheduler.reconcile(events:settings:now:)   ← side-effecting servi
 
 **Why "mb-plan-" identifiers matter.** They are stable per (event, kind). Reconcile is idempotent: calling it twice in a row is a no-op. Calling it after a settings change re-arms only what changed. This replaced an older "single-id" model that suppressed back-to-back events.
 
-**`NotificationActionRunner`** handles in-app actions (fullscreen, auto-join, on-start script) triggered at event start. The scheduler owns delayed `Task`s for these actions and dispatches to the runner; `NotificationRecordStore` persists processed-event records to avoid re-firing on re-reconcile.
+**Notification list.** Users configure any number of `NotificationRule`s (`Defaults[.notificationRules]`), each a trigger (event start or end), a timing (at the time, 1, 3 or 5 minutes before), a presentation (system notification or full screen) and a scope (events with a meeting link and guests always qualify; events without a link or without guests are opt-in). Full screen never covers an all-day event without a link. Rules that plan the same kind and timing for an event collapse into one notification, and identities ignore list order, so reordering or editing an unrelated rule reschedules nothing. `NotificationRuleMigration` converts the pre-list event-start, event-end and full-screen settings once at launch; the old "full screen for events without meeting links" toggle becomes the full-screen rule's scope.
+
+**`NotificationActionRunner`** handles in-app actions (fullscreen at event start or end, on-start script). Each fullscreen rule keeps its own processed record, so two timings for one event both show. The scheduler owns delayed `Task`s for these actions and dispatches to the runner; `NotificationRecordStore` persists processed-event records to avoid re-firing on re-reconcile.
 
 `AppModel` owns the subscription to `AppSettings.notificationChanges`. Notification preferences, dismissal writes (including calendar-refresh pruning), title privacy and language changes reconcile through that one subscription. A dismissal action writes via `AppEnvironment`; the resulting settings event invalidates presentation and reconciles notifications. Menu handlers, notification responses and AppIntents therefore use the same path, even without a status bar controller. Language is applied before notification content is regenerated. Termination cancels the subscription.
 
 `StatusBarItemController` subscribes to the model state supplied at configuration and observes display-only settings. It does not initiate notification reconciliation. The E2E tests use this same state subscription and check automatic redraws; headless settings-flow tests exercise the production `AppEnvironment.live` wiring without constructing a controller.
 
-`NotificationScheduler` serializes system-request reconciliations: a replacement cancels superseded work and awaits its completion before reading pending requests. Cancellation is checked around asynchronous sink calls. This lets the newest plan remove an obsolete OS write that could not be cancelled once started. In-app action tasks are updated before that wait, so disabling auto-join or fullscreen is not blocked by a slow notification-center response. Suspended-write regression tests cover both ordering and immediate action cancellation.
+`NotificationScheduler` serializes system-request reconciliations: a replacement cancels superseded work and awaits its completion before reading pending requests. Cancellation is checked around asynchronous sink calls. This lets the newest plan remove an obsolete OS write that could not be cancelled once started. In-app action tasks are updated before that wait, so disabling fullscreen is not blocked by a slow notification-center response. Suspended-write regression tests cover both ordering and immediate action cancellation.
 
-Delivered-notification cleanup is also owned by `AppModel`, which observes its latest state and uses the injected clock and selection settings. It clears only when join notifications are enabled, calendars are selected, and there is no current/next event. A far-future event hidden by the title threshold is still an event; idle state does not clear. `AppDelegate` forwards the existing minute-boundary signal as `.minuteElapsed`, refreshing presentation and cleanup without fetching calendars or reconciling pending plans. Selection-setting changes also invalidate presentation. `NotificationScheduler` executes cleanup through its sink; pending requests remain untouched. No notification side effect is part of `StatusBarPresentation` or `updateTitle()`.
+Delivered-notification cleanup is also owned by `AppModel`, which observes its latest state and uses the injected clock and selection settings. It clears only when a system-notification rule exists, calendars are selected, and there is no current/next event. A far-future event hidden by the title threshold is still an event; idle state does not clear. `AppDelegate` forwards the existing minute-boundary signal as `.minuteElapsed`, refreshing presentation and cleanup without fetching calendars or reconciling pending plans. Selection-setting changes also invalidate presentation. `NotificationScheduler` executes cleanup through its sink; pending requests remain untouched. No notification side effect is part of `StatusBarPresentation` or `updateTitle()`.
 
 ---
 
@@ -360,7 +362,7 @@ Long-running or delayed work must have one stored owner and an explicit cancella
 | Google OAuth sign-in, external authorization session | `GCEventStore` | sign-out, provider switch, app termination |
 | Google token refresh for one account | `GoogleAccountSession` | account removal or reconnect, provider switch, app termination |
 | Google account add, reconnect and removal | `AppModel` | a newer add/reconnect supersedes the older one; `.willTerminate` |
-| Delayed fullscreen, auto-join, and event-start script actions | `NotificationScheduler` | reconcile removes stale plans; `stop()` cancels all |
+| Delayed fullscreen and event-start script actions | `NotificationScheduler` | reconcile removes stale plans; `stop()` cancels all |
 | Lifecycle notification registrations | `LifecycleObserver` | `stop()` |
 | Release update check and its hourly tick | `UpdateChecker` (owned by `AppDelegate`) | `applicationWillTerminate` calls `stop()` |
 | In-app update download, verification and staging | `UpdateInstaller` (owned by `AppDelegate`) | `applicationWillTerminate` calls `stop()`; after staging it quits Soon and a detached shell helper swaps the copy in |

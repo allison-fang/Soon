@@ -154,11 +154,7 @@
 "access_screen_access_denied_relaunch_title" = "அமைப்பைத் தொடர பயன்பாட்டை கைமுறையாகத் தொடங்கவும்.";
 "constants_meeting_service_zoom_native" = "பெரிதாக்க பூர்வீக";
 "access_screen_provider_gcalendar_number_of_accounts" = "ஒரே ஒரு Google கணக்கு மட்டுமே";
-"shared_send_notification_no_alert_style_tip" = "குறிப்பு: அறிவிப்புகள் பதாகைகளுக்கு அமைக்கப்பட்டுள்ளன, எனவே அவை மறைந்து போவதற்கு முன்பு சுருக்கமாகத் தோன்றும். நீங்கள் அவற்றை நிராகரிக்கும் வரை அவற்றை திரையில் வைத்திருக்க, உங்கள் MACOS அறிவிப்பு அமைப்புகளில் எச்சரிக்கைகளுக்கு மாறவும்.";
-"shared_send_notification_disabled_tip" = "Metter சந்திப்புக்கான உங்கள் MACOS அறிவிப்பு அமைப்புகள் முடக்கப்பட்டுள்ளன. கூட்டங்களைக் கண்காணிக்க MACOS கணினி அமைப்புகளில் அறிவிப்புகளை இயக்கவும்.";
 "constants_meeting_service_other" = "மற்றொன்று";
-"shared_automatic_event_join_toggle" = "அடுத்த நிகழ்வு கூட்டத்தில் தானாகவே சேரவும்";
-"shared_automatic_event_join_tip" = "இந்த அமைப்பு உங்கள் கட்டமைக்கப்பட்ட பயன்பாடு அல்லது உலாவியில் உங்கள் அடுத்த கூட்டத்தை தானாகவே திறக்கும்";
 "constants_meeting_service_phone" = "தொலைபேசி எண்";
 "constants_meeting_service_url" = "முகவரி";
 "notifications_event_start_soon_body" = "நிகழ்வு விரைவில் தொடங்குகிறது";
@@ -167,9 +163,7 @@
 "preferences_appearance_status_bar_ongoing_time_ten_after_value" = "10 நிமி.";
 "preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "அடுத்த நிகழ்வுக்கு 10 நிமி. முன்பு வரை";
 "notifications_meetingbar_dismiss_event_action" = "அறிவிப்புகளை முடக்கு";
-"general_end_of_event_notification_toggle" = "நிகழ்வு முடியும்போது எச்சரி";
 "general_refresh" = "புதுப்பி";
-"general_when_event_ends" = "நிகழ்வு முடியும்போது";
 "message_clipboard_empty_text" = "கிளிப்போர்டில் உள்ளடக்கம் இல்லை, எனவே கூட்டத்தை தொடங்க முடியாது.";
 "message_clipboard_empty_title" = "கிளிப்போர்டு காலியாக உள்ளது";
 "message_clipboard_invalid_text" = "கிளிப்போர்டில் கூட்டத்திற்கான இணைப்பு இல்லை, எனவே கூட்டத்தை தொடங்க முடியாது.";
@@ -197,7 +191,6 @@
 "preferences_calendar_source_title" = "நாட்காட்டி மூலம்";
 "preferences_configure_browsers_help" = "கூட்ட இணைப்புகளை திறக்க தனிப்பயன் உலாவிகள், சுயவிவரங்கள் அல்லது பயன்பாடுகளை சேர்க்கவும்.";
 "preferences_meeting_opening_behavior_title" = "கூட்ட இணைப்புகளை திற";
-"preferences_notifications_automation_title" = "தானியங்கி சேர்க்கை";
 "preferences_section_apple_script_hooks_title" = "AppleScript இணைப்புகள்";
 "preferences_section_general_settings_title" = "அமைவு";
 "preferences_section_regex_filters_title" = "Regex வடிகட்டிகள்";
@@ -225,8 +218,6 @@
 "status_bar_join_with_other_link" = "வேறு இணைப்புடன் சேர்";
 "timeline_accessibility_label" = "%d நிகழ்வுகளுடன் கால அட்டவணை";
 "fullscreen_notification_dismiss_action" = "நிராகரி";
-"shared_fullscreen_notification_without_link_toggle" = "சந்திப்பு இணைப்பு இல்லாத நிகழ்வுகளுக்கும்";
-"shared_fullscreen_notification_without_link_help" = "கூட்ட இணைப்பு இல்லாத நிகழ்வுகள் நிராகரி செயல்மட்டுமே உள்ள முழுத்திரை நினைவூட்டலை காட்டும்.";
 "preferences_advanced_script_link_only_help" = "கூட்ட இணைப்புகள் உள்ள நிகழ்வுகளுக்கு மட்டுமே இயங்கும்.";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "கிடைக்கும்போது நிறுவப்பட்ட Chrome PWA மூலம் Google Meet ஐ திறக்கிறது. இல்லையெனில் உலாவிக்கு திரும்புகிறது.";
@@ -279,13 +270,8 @@
 "status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "அதிகபட்ச நீளம்";
 "preferences_appearance_status_bar_next_event_window" = "இதற்குள் தொடங்கும்";
-"notifications_event_start_title" = "நிகழ்வு தொடக்கம்";
-"notifications_event_start_toggle" = "நிகழ்வு தொடங்கும்போது எச்சரி";
-"notifications_event_end_title" = "நிகழ்வு முடிவு";
 "notifications_alert_style_title" = "எச்சரிக்கை வகை";
 "notifications_alert_style_system" = "கணினி அறிவிப்பு";
-"notifications_alert_style_fullscreen" = "முழுத்திரை";
-"notifications_alert_style_both" = "இரண்டும்";
 "notifications_timing_title" = "நேரம்";
 "preferences_calendars_refresh_failed" = "புதுப்பிக்க முடியவில்லை — கடைசியாக அறிந்த கூட்டங்கள் காட்டப்படுகின்றன";
 "preferences_calendars_all" = "அனைத்து நாட்காட்டிகளும்";
@@ -302,3 +288,14 @@
 "preferences_appearance_status_bar_ongoing_duration_title" = "கால அளவு";
 "preferences_appearance_status_bar_time_next_to_title_value" = "தலைப்புக்கு அருகில்";
 "preferences_appearance_status_bar_time_under_title_value" = "தலைப்புக்குக் கீழே";
+"notifications_alert_style_fullscreen" = "முழுத்திரை அறிவிப்பு";
+"notifications_section_event_start" = "நிகழ்வு தொடங்கும்போது";
+"notifications_section_event_end" = "நிகழ்வு முடியும்போது";
+"notifications_timing_at_start" = "தொடக்க நேரத்தில்";
+"notifications_timing_at_end" = "முடிவு நேரத்தில்";
+"notifications_include_without_link" = "சந்திப்பு இணைப்பு இல்லாத நிகழ்வுகளைச் சேர்";
+"notifications_include_without_guests" = "விருந்தினர் இல்லாத நிகழ்வுகளைச் சேர்";
+"notifications_disabled_warning" = "macOS-இல் Soon அறிவிப்புகள் முடக்கப்பட்டுள்ளன, எனவே கணினி அறிவிப்புகள் தோன்றாது.";
+"notifications_open_system_settings_button" = "அறிவிப்பு அமைப்புகளைத் திற";
+"notifications_add_button" = "அறிவிப்பைச் சேர்";
+"notifications_list_empty" = "அறிவிப்புகள் இல்லை";

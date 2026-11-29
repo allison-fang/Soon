@@ -184,8 +184,6 @@
 "access_screen_access_denied_relaunch_title" = "Anschließend die App manuell starten, um die Einrichtung fortzusetzen.";
 "access_screen_access_denied_system_preferences_button" = "Systemeinstellungen";
 "access_screen_access_screen_access_denied_go_to_title" = "Gehe zu";
-"shared_automatic_event_join_toggle" = "Automatisch zum nächsten Meeting beitreten";
-"shared_automatic_event_join_tip" = "Diese Einstellung wird automatisch das nächste Meeting in ihrer voreingestellten App oder dem Browser öffnen";
 "access_screen_provider_gcalendar_number_of_accounts" = "Nur ein Google Account gleichzeitig";
 
 // MARK: - Calendars screen
@@ -196,8 +194,6 @@
 "status_bar_error_apple_script_title" = "AppleScript-Fehler";
 "status_bar_event_status_in" = "in %@";
 "constants_meeting_service_zoom_native" = "Zoom native";
-"shared_send_notification_disabled_tip" = "⚠️Benachrichtigungen für Soon sind derzeit in den Systemeinstellungen von macOS deaktiviert. Bitte die Benachrichtigungen im Bereich \"Mitteilungen\" für Soon aktivieren um kein Meeting zu verpassen.";
-"shared_send_notification_no_alert_style_tip" = "Hinweis: Benachrichtigungen sind als Banner eingestellt, deshalb erscheinen sie kurzzeitig, bevor sie wieder verschwinden. Damit die Benachrichtigungen bis zum Verwerfen sichtbar bleiben, müssen sie als Alarme in den macOS-Benachrichtungseinstellungen eingestellt werden.";
 "status_bar_error_link_missed_message" = "Meeting-Link nicht gefunden, oder Ihr Service wird noch nicht unterstützt";
 "status_bar_error_link_missed_title" = "Ach! Kann %@ nicht beitreten";
 "preferences_advanced_event_regex_title" = "Benutzerdefinierte reguläre Ausdrücke zum Herausfiltern von Besprechungen";
@@ -216,8 +212,6 @@
 "preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "Bis 10 Min. vor dem nächsten Ereignis";
 
 "general_refresh" = "Aktualisieren";
-"general_when_event_ends" = "Ende des Ereignisses";
-"general_end_of_event_notification_toggle" = "Benachrichtigen, wenn ein Ereignis endet";
 "timeline_accessibility_label" = "Zeitleiste mit %d Ereignissen";
 "message_clipboard_invalid_title" = "Kein gültiger Link";
 "message_clipboard_invalid_text" = "Kein Meeting-Link in der Zwischenablage, kann nicht gestartet werden.";
@@ -238,7 +232,6 @@
 "preferences_section_regex_filters_title" = "Regex-Filter";
 "preferences_calendar_source_title" = "Kalenderquelle";
 "preferences_meeting_opening_behavior_title" = "Meeting-Links öffnen";
-"preferences_notifications_automation_title" = "Automatischer Beitritt";
 "preferences_status_state_ok" = "Aktuell";
 "preferences_status_state_error" = "Deine Kalender konnten nicht geladen werden";
 "preferences_status_reconnect" = "Erneut verbinden";
@@ -273,8 +266,6 @@
 "status_bar_control_no_upcoming" = "Keine bevorstehenden Meetings";
 "status_bar_join_with_other_link" = "Mit anderem Link beitreten";
 "fullscreen_notification_dismiss_action" = "Schließen";
-"shared_fullscreen_notification_without_link_toggle" = "Auch für Ereignisse ohne Meeting-Link";
-"shared_fullscreen_notification_without_link_help" = "Ereignisse ohne Meeting-Link zeigen eine Vollbild-Erinnerung nur mit der Aktion Schließen.";
 "preferences_advanced_script_link_only_help" = "Wird nur für Ereignisse mit Meeting-Links ausgeführt.";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Öffnet Google Meet über die installierte Chrome PWA, wenn verfügbar. Fällt sonst auf den Browser zurück.";
@@ -330,13 +321,8 @@
 "status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "Maximale Länge";
 "preferences_appearance_status_bar_next_event_window" = "Beginnt innerhalb von";
-"notifications_event_start_title" = "Ereignisbeginn";
-"notifications_event_start_toggle" = "Benachrichtigen, wenn ein Ereignis beginnt";
-"notifications_event_end_title" = "Ereignisende";
 "notifications_alert_style_title" = "Art der Benachrichtigung";
 "notifications_alert_style_system" = "Systemmitteilung";
-"notifications_alert_style_fullscreen" = "Vollbild";
-"notifications_alert_style_both" = "Beides";
 "notifications_timing_title" = "Zeitpunkt";
 "preferences_calendars_refresh_failed" = "Aktualisierung fehlgeschlagen – zuletzt bekannte Termine werden angezeigt";
 "preferences_calendars_all" = "Alle Kalender";
@@ -353,3 +339,14 @@
 "preferences_appearance_status_bar_ongoing_duration_title" = "Dauer";
 "preferences_appearance_status_bar_time_next_to_title_value" = "Neben dem Titel";
 "preferences_appearance_status_bar_time_under_title_value" = "Unter dem Titel";
+"notifications_alert_style_fullscreen" = "Vollbildmitteilung";
+"notifications_section_event_start" = "Wenn ein Termin beginnt";
+"notifications_section_event_end" = "Wenn ein Termin endet";
+"notifications_timing_at_start" = "zur Startzeit";
+"notifications_timing_at_end" = "zur Endzeit";
+"notifications_include_without_link" = "Termine ohne Meeting-Links einbeziehen";
+"notifications_include_without_guests" = "Termine ohne Gäste einbeziehen";
+"notifications_disabled_warning" = "Mitteilungen für Soon sind in macOS deaktiviert, daher werden keine Systemmitteilungen angezeigt.";
+"notifications_open_system_settings_button" = "Mitteilungseinstellungen öffnen";
+"notifications_add_button" = "Mitteilung hinzufügen";
+"notifications_list_empty" = "Keine Mitteilungen";

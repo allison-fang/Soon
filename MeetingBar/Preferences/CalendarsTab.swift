@@ -147,26 +147,17 @@ private struct CalendarPreferencesEmptyState: View {
     }
 }
 
-/// A source's or account's problem, with its fix on the right, tinted so it
-/// doesn't read as one more setting.
+/// A source's or account's problem, with its fix on the right.
 private struct CalendarNoticeBanner: View {
     let notice: CalendarNotice
     let reconnect: () -> Void
 
     var body: some View {
-        HStack {
-            PreferencesStatusLabel(text: notice.textKey.loco(), tone: notice.tone)
-            Spacer()
+        PreferencesNoticeBanner(text: notice.textKey.loco(), tone: notice.tone) {
             if let action = notice.action {
                 CalendarNoticeActionButton(action: action, reconnect: reconnect)
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(
-            RoundedRectangle(cornerRadius: 6)
-                .fill(statusColor(notice.tone).opacity(0.12))
-        )
     }
 }
 
@@ -201,6 +192,28 @@ private func statusColor(_ tone: PreferencesStatusTone) -> Color {
     case .busy: .secondary
     case .warning: .orange
     case .error: .red
+    }
+}
+
+/// A status label with an optional action on the right, tinted by tone so it
+/// doesn't read as one more setting.
+struct PreferencesNoticeBanner<Action: View>: View {
+    let text: String
+    let tone: PreferencesStatusTone
+    @ViewBuilder var action: Action
+
+    var body: some View {
+        HStack {
+            PreferencesStatusLabel(text: text, tone: tone)
+            Spacer()
+            action
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(
+            RoundedRectangle(cornerRadius: 6)
+                .fill(statusColor(tone).opacity(0.12))
+        )
     }
 }
 

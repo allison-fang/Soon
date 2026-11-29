@@ -141,9 +141,7 @@
 "access_screen_access_screen_access_denied_go_to_title" = "Go to";
 "access_screen_access_denied_system_preferences_button" = "시스템 설정";
 "access_screen_access_denied_relaunch_title" = "계속 설정하려면 앱을 실행하세요.";
-"general_end_of_event_notification_toggle" = "이벤트가 끝날 때 알림";
 "general_refresh" = "새로 고침";
-"general_when_event_ends" = "이벤트가 종료될 때";
 "message_clipboard_empty_text" = "클립보드에 내용이 없어 미팅을 시작할 수 없습니다.";
 "message_clipboard_empty_title" = "클립보드가 비어 있습니다";
 "message_clipboard_invalid_text" = "클립보드에 미팅 링크가 없어 미팅을 시작할 수 없습니다.";
@@ -171,7 +169,6 @@
 "preferences_calendar_source_title" = "캘린더 소스";
 "preferences_configure_browsers_help" = "미팅 링크를 열기 위한 사용자 지정 브라우저, 프로필 또는 앱을 추가하세요.";
 "preferences_meeting_opening_behavior_title" = "미팅 링크 열기";
-"preferences_notifications_automation_title" = "자동 참여";
 "preferences_section_apple_script_hooks_title" = "AppleScript 훅";
 "preferences_section_general_settings_title" = "초기 설정";
 "preferences_section_regex_filters_title" = "정규식 필터";
@@ -199,8 +196,6 @@
 "status_bar_join_with_other_link" = "다른 링크로 참여";
 "timeline_accessibility_label" = "%d개의 이벤트가 있는 타임라인";
 "fullscreen_notification_dismiss_action" = "닫기";
-"shared_fullscreen_notification_without_link_toggle" = "회의 링크가 없는 이벤트에도 표시";
-"shared_fullscreen_notification_without_link_help" = "미팅 링크 없는 이벤트는 닫기 동작만 있는 전체 화면 알림을 표시합니다.";
 "notifications_meetingbar_dismiss_event_action" = "알림 끄기";
 "notifications_meetingbar_join_event_action" = "참여";
 "notifications_snooze_for" = "%@ 분 후 다시 알림";
@@ -223,10 +218,6 @@
 "link_url_cant_open_message" = "%@이(가) 설치되어 있는지 확인하거나 환경설정에서 웹 브라우저로 해당 링크를 여세요.";
 "preferences_general_meeting_bar_description" = "Mac 메뉴 막대용 미팅 앱입니다. 다음 미팅, 실시간 카운트다운, 일정을 확인하세요.";
 "preferences_general_version" = "버전 %@";
-"shared_automatic_event_join_toggle" = "다음 이벤트 미팅에 자동으로 참여";
-"shared_automatic_event_join_tip" = "이 설정은 구성된 앱 또는 브라우저에서 다음 미팅을 자동으로 엽니다";
-"shared_send_notification_no_alert_style_tip" = "참고: 알림이 배너로 설정되어 있어 잠깐 표시된 후 사라집니다. 직접 닫을 때까지 화면에 유지하려면 macOS 알림 설정에서 알림으로 전환하세요.";
-"shared_send_notification_disabled_tip" = "⚠️ Soon의 macOS 알림 설정이 꺼져 있습니다. 미팅을 추적하려면 macOS 시스템 설정에서 알림을 켜세요.";
 "preferences_advanced_script_link_only_help" = "회의 링크가 있는 이벤트에만 실행됩니다.";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "사용 가능한 경우 설치된 Chrome PWA를 통해 Google Meet을 엽니다. 그렇지 않으면 브라우저로 대체됩니다.";
@@ -279,13 +270,8 @@
 "status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "최대 길이";
 "preferences_appearance_status_bar_next_event_window" = "시작까지";
-"notifications_event_start_title" = "이벤트 시작";
-"notifications_event_start_toggle" = "이벤트가 시작될 때 알림";
-"notifications_event_end_title" = "이벤트 종료";
 "notifications_alert_style_title" = "알림 유형";
 "notifications_alert_style_system" = "시스템 알림";
-"notifications_alert_style_fullscreen" = "전체 화면";
-"notifications_alert_style_both" = "둘 다";
 "notifications_timing_title" = "타이밍";
 "preferences_calendars_refresh_failed" = "새로 고치지 못했습니다 — 마지막으로 확인된 회의를 표시합니다";
 "preferences_calendars_all" = "모든 캘린더";
@@ -302,3 +288,14 @@
 "preferences_appearance_status_bar_ongoing_duration_title" = "기간";
 "preferences_appearance_status_bar_time_next_to_title_value" = "제목 옆";
 "preferences_appearance_status_bar_time_under_title_value" = "제목 아래";
+"notifications_alert_style_fullscreen" = "전체 화면 알림";
+"notifications_section_event_start" = "이벤트가 시작될 때";
+"notifications_section_event_end" = "이벤트가 끝날 때";
+"notifications_timing_at_start" = "시작 시간에";
+"notifications_timing_at_end" = "종료 시간에";
+"notifications_include_without_link" = "회의 링크가 없는 이벤트 포함";
+"notifications_include_without_guests" = "참석자가 없는 이벤트 포함";
+"notifications_disabled_warning" = "macOS에서 Soon 알림이 꺼져 있어 시스템 알림이 표시되지 않습니다.";
+"notifications_open_system_settings_button" = "알림 설정 열기";
+"notifications_add_button" = "알림 추가";
+"notifications_list_empty" = "알림 없음";

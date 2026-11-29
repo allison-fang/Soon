@@ -173,10 +173,6 @@
 "general_one_minute_before" = "1 minutu prije";
 "general_three_minute_before" = "3 minute prije";
 "general_five_minute_before" = "5 minuta prije";
-"shared_send_notification_no_alert_style_tip" = "Napomena: Obavijesti su postavljene na „Baneri” koje se kratko prikazuju prije nego nestanu. Ako ih želiš zadržati na ekranu sve dok ih ne ukloniš, promijeni opcije u postavci „Obavijesti” na macOS-u.";
-"shared_send_notification_disabled_tip" = "⚠️ Tvoje macOS postavke obavještavanja za Soon su trenutačno isključene. Za praćenje sastanaka uključi obavijesti u postavkama macOS sustava.";
-"shared_automatic_event_join_toggle" = "Automatski se pridruži sljedećem sastanku";
-"shared_automatic_event_join_tip" = "Ova postavka automatski otvara tvoj sljedeći sastanak u konfiguriranon programu ili pregledniku";
 
 // MARK: - Constants
 "constants_meeting_service_phone" = "Broj telefona";
@@ -217,9 +213,7 @@
 "preferences_appearance_status_bar_ongoing_time_ten_after_value" = "10 min";
 "preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "Do 10 min prije sljedećeg događaja";
 "notifications_meetingbar_dismiss_event_action" = "Isključi obavijesti";
-"general_end_of_event_notification_toggle" = "Upozori me kada događaj završi";
 "general_refresh" = "Osvježi";
-"general_when_event_ends" = "Kada događaj završi";
 "message_clipboard_empty_text" = "Međuspremnik ne sadrži ništa, pa se sastanak ne može pokrenuti.";
 "message_clipboard_empty_title" = "Međuspremnik je prazan";
 "message_clipboard_invalid_text" = "Međuspremnik ne sadrži veza na sastanak, pa se sastanak ne može pokrenuti.";
@@ -247,7 +241,6 @@
 "preferences_calendar_source_title" = "Izvor kalendara";
 "preferences_configure_browsers_help" = "Dodajte prilagođene preglednike, profile ili aplikacije za otvaranje veza sastanaka.";
 "preferences_meeting_opening_behavior_title" = "Otvori veze sastanka";
-"preferences_notifications_automation_title" = "Automatsko pridruživanje";
 "preferences_section_apple_script_hooks_title" = "AppleScript kuke";
 "preferences_section_general_settings_title" = "Postavljanje";
 "preferences_section_regex_filters_title" = "Regex filtri";
@@ -275,8 +268,6 @@
 "status_bar_join_with_other_link" = "Pridruži se drugom vezom";
 "timeline_accessibility_label" = "Vremenski trak s %d događaja";
 "fullscreen_notification_dismiss_action" = "Odbaci";
-"shared_fullscreen_notification_without_link_toggle" = "Također za događaje bez poveznice na sastanak";
-"shared_fullscreen_notification_without_link_help" = "Događaji bez veze na sastanak prikazuju cijekozaslonski podsjetnik samo s radnjom Odbaci.";
 "preferences_advanced_script_link_only_help" = "Pokreće se samo za događaje s linkovima za sastanke.";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Otvara Google Meet putem instaliranog Chrome PWA-a kada je dostupan. U suprotnom se koristi preglednik.";
@@ -329,13 +320,8 @@
 "status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "Najveća duljina";
 "preferences_appearance_status_bar_next_event_window" = "Počinju u roku od";
-"notifications_event_start_title" = "Početak događaja";
-"notifications_event_start_toggle" = "Upozori me kada događaj počne";
-"notifications_event_end_title" = "Kraj događaja";
 "notifications_alert_style_title" = "Vrsta upozorenja";
 "notifications_alert_style_system" = "Obavijest sustava";
-"notifications_alert_style_fullscreen" = "Cijeli zaslon";
-"notifications_alert_style_both" = "Oboje";
 "notifications_timing_title" = "Vrijeme";
 "preferences_calendars_refresh_failed" = "Osvježavanje nije uspjelo — prikazuju se posljednji poznati sastanci";
 "preferences_calendars_all" = "Svi kalendari";
@@ -352,3 +338,14 @@
 "preferences_appearance_status_bar_ongoing_duration_title" = "Trajanje";
 "preferences_appearance_status_bar_time_next_to_title_value" = "Pokraj naslova";
 "preferences_appearance_status_bar_time_under_title_value" = "Ispod naslova";
+"notifications_alert_style_fullscreen" = "Obavijest preko cijelog zaslona";
+"notifications_section_event_start" = "Kada događaj počinje";
+"notifications_section_event_end" = "Kada događaj završava";
+"notifications_timing_at_start" = "u vrijeme početka";
+"notifications_timing_at_end" = "u vrijeme završetka";
+"notifications_include_without_link" = "Uključi događaje bez poveznica na sastanak";
+"notifications_include_without_guests" = "Uključi događaje bez gostiju";
+"notifications_disabled_warning" = "Obavijesti za Soon isključene su u macOS-u pa se sistemske obavijesti neće prikazivati.";
+"notifications_open_system_settings_button" = "Otvori postavke obavijesti";
+"notifications_add_button" = "Dodaj obavijest";
+"notifications_list_empty" = "Nema obavijesti";

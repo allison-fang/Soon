@@ -40,14 +40,10 @@ final class NotificationSchedulerTests: BaseTestCase {
         )
     }
 
-    private let allEnabled = NotificationPlanningSettings(
-        eventStart: .init(enabled: true, offset: 60),
-        eventEnd: .init(enabled: true, offset: 60),
-        fullscreen: .disabled,
-        autoJoin: .disabled,
-        scriptOnStart: .disabled,
-        dismissedEventIDs: []
-    )
+    private let allEnabled = NotificationPlanningSettings(actions: [
+        .init(kind: .eventStart, offset: 60),
+        .init(kind: .eventEnd, offset: 60)
+    ])
 
     private func settings(
         startOffset: TimeInterval = 60,
@@ -55,11 +51,10 @@ final class NotificationSchedulerTests: BaseTestCase {
         dismissedEventIDs: Set<String> = []
     ) -> NotificationPlanningSettings {
         NotificationPlanningSettings(
-            eventStart: .init(enabled: true, offset: startOffset),
-            eventEnd: .init(enabled: true, offset: endOffset),
-            fullscreen: .disabled,
-            autoJoin: .disabled,
-            scriptOnStart: .disabled,
+            actions: [
+                .init(kind: .eventStart, offset: startOffset),
+                .init(kind: .eventEnd, offset: endOffset)
+            ],
             dismissedEventIDs: dismissedEventIDs
         )
     }
@@ -67,17 +62,11 @@ final class NotificationSchedulerTests: BaseTestCase {
     private func fullscreenOnlySettings(
         offset: TimeInterval = 0.25,
         dismissedEventIDs: Set<String> = [],
-        includesEventsWithoutMeetingLink: Bool = false
+        scope: NotificationEventScope = .withMeetingLink
     ) -> NotificationPlanningSettings {
         NotificationPlanningSettings(
-            eventStart: .disabled,
-            eventEnd: .disabled,
-            fullscreen: .init(enabled: true, offset: offset),
-            autoJoin: .disabled,
-            scriptOnStart: .disabled,
-            dismissedEventIDs: dismissedEventIDs,
-            fullscreenNotificationsForEventsWithoutMeetingLink:
-                includesEventsWithoutMeetingLink
+            actions: [.init(kind: .fullscreenStart, offset: offset, scope: scope)],
+            dismissedEventIDs: dismissedEventIDs
         )
     }
 
@@ -87,28 +76,7 @@ final class NotificationSchedulerTests: BaseTestCase {
         dismissedEventIDs: Set<String> = []
     ) -> NotificationPlanningSettings {
         NotificationPlanningSettings(
-            eventStart: .disabled,
-            eventEnd: .disabled,
-            fullscreen: kind == .fullscreen ? .init(enabled: true, offset: offset) : .disabled,
-            autoJoin: kind == .autoJoin ? .init(enabled: true, offset: offset) : .disabled,
-            scriptOnStart: kind == .scriptOnStart
-                ? .init(enabled: true, offset: offset) : .disabled,
-            dismissedEventIDs: dismissedEventIDs
-        )
-    }
-
-    private func actionSettings(
-        fullscreen: NotificationPlanningSettings.Action = .disabled,
-        autoJoin: NotificationPlanningSettings.Action = .disabled,
-        scriptOnStart: NotificationPlanningSettings.Action = .disabled,
-        dismissedEventIDs: Set<String> = []
-    ) -> NotificationPlanningSettings {
-        NotificationPlanningSettings(
-            eventStart: .disabled,
-            eventEnd: .disabled,
-            fullscreen: fullscreen,
-            autoJoin: autoJoin,
-            scriptOnStart: scriptOnStart,
+            actions: [.init(kind: kind, offset: offset)],
             dismissedEventIDs: dismissedEventIDs
         )
     }
@@ -116,12 +84,7 @@ final class NotificationSchedulerTests: BaseTestCase {
     private func startOnlySettings(offset: TimeInterval = 60, hideMeetingTitle: Bool = false)
         -> NotificationPlanningSettings {
         NotificationPlanningSettings(
-            eventStart: .init(enabled: true, offset: offset),
-            eventEnd: .disabled,
-            fullscreen: .disabled,
-            autoJoin: .disabled,
-            scriptOnStart: .disabled,
-            dismissedEventIDs: [],
+            actions: [.init(kind: .eventStart, offset: offset)],
             hideMeetingTitle: hideMeetingTitle
         )
     }
@@ -181,7 +144,7 @@ final class NotificationSchedulerTests: BaseTestCase {
         scheduler.stop()
     }
 
-    func testPendingAutoJoinUsesUpdatedMeetingURLWithoutReschedulingStart() async {
+    func testPendingFullscreenUsesUpdatedMeetingURLWithoutReschedulingStart() async {
         let sleeper = ManualNotificationActionSleep()
         let requestSink = FakeNotificationRequestSink()
         let actionSink = URLCapturingNotificationActionSink()
@@ -207,7 +170,7 @@ final class NotificationSchedulerTests: BaseTestCase {
             sleepAction: { _ in await sleeper.sleep() },
             actionDate: { self.now.addingTimeInterval(120) }
         )
-        let settings = actionOnlySettings(kind: .autoJoin, offset: 0)
+        let settings = actionOnlySettings(kind: .fullscreenStart, offset: 0)
 
         await scheduler.reconcile(events: [original], settings: settings, now: now)
         await sleeper.waitUntilSleeping()
@@ -272,11 +235,7 @@ final class NotificationSchedulerTests: BaseTestCase {
         let sink = FakeNotificationRequestSink()
         let scheduler = NotificationScheduler(sink: sink)
 
-        let allDisabled = NotificationPlanningSettings(
-            eventStart: .disabled, eventEnd: .disabled,
-            fullscreen: .disabled, autoJoin: .disabled, scriptOnStart: .disabled,
-            dismissedEventIDs: []
-        )
+        let allDisabled = NotificationPlanningSettings(actions: [])
 
         await scheduler.reconcile(
             events: [event(id: "A", startsIn: 600)], settings: allDisabled, now: now)
@@ -506,14 +465,7 @@ final class NotificationSchedulerTests: BaseTestCase {
 
         await scheduler.reconcile(
             events: [evt],
-            settings: NotificationPlanningSettings(
-                eventStart: .init(enabled: true, offset: 60),
-                eventEnd: .disabled,
-                fullscreen: .disabled,
-                autoJoin: .disabled,
-                scriptOnStart: .disabled,
-                dismissedEventIDs: []
-            ),
+            settings: startOnlySettings(),
             now: now
         )
 
@@ -554,7 +506,7 @@ final class NotificationSchedulerTests: BaseTestCase {
 
         await waitUntil { actionSink.actions.count == 1 }
 
-        XCTAssertEqual(actionSink.actions.map(\.kind), [.fullscreen])
+        XCTAssertEqual(actionSink.actions.map(\.kind), [.fullscreenStart])
         XCTAssertEqual(actionSink.actions.map(\.eventID), ["A"])
         XCTAssertTrue(
             requestSink.addedIdentifiers.isEmpty,
@@ -601,33 +553,6 @@ final class NotificationSchedulerTests: BaseTestCase {
         XCTAssertTrue(actionSink.actions.isEmpty)
     }
 
-    func testReconcileCancelsAutoJoinWhenEventIsDismissed() async {
-        let requestSink = FakeNotificationRequestSink()
-        let actionSink = FakeNotificationActionSink()
-        let scheduler = NotificationScheduler(sink: requestSink, actionSink: actionSink)
-        let scheduledNow = Date()
-        let evt = wallClockEvent(id: "A", now: scheduledNow, startsIn: 0.35)
-
-        await scheduler.reconcile(
-            events: [evt],
-            settings: actionOnlySettings(kind: .autoJoin, offset: 0.25),
-            now: scheduledNow
-        )
-        await scheduler.reconcile(
-            events: [evt],
-            settings: actionOnlySettings(
-                kind: .autoJoin,
-                offset: 0.25,
-                dismissedEventIDs: ["A"]
-            ),
-            now: scheduledNow
-        )
-
-        try? await Task.sleep(nanoseconds: 350_000_000)
-
-        XCTAssertTrue(actionSink.actions.isEmpty)
-    }
-
     func testFullscreenActionUsesProcessedListForDedup() async {
         let requestSink = FakeNotificationRequestSink()
         let actionSink = FakeNotificationActionSink()
@@ -642,7 +567,7 @@ final class NotificationSchedulerTests: BaseTestCase {
         )
         Defaults[.processedEventsForFullscreenNotification] = [
             ProcessedEvent(
-                id: evt.id,
+                id: "\(evt.id)|fullscreen|0",
                 lastModifiedDate: lastModifiedDate,
                 eventEndDate: evt.endDate
             )
@@ -679,7 +604,7 @@ final class NotificationSchedulerTests: BaseTestCase {
         XCTAssertTrue(Defaults[.processedEventsForFullscreenNotification].isEmpty)
     }
 
-    func testFullscreenActionWithoutMeetingLinkIsNotEligibleByDefault() async {
+    func testFullscreenScopedToMeetingLinksSkipsEventWithoutLink() async {
         let requestSink = FakeNotificationRequestSink()
         let actionSink = FakeNotificationActionSink()
         let scheduler = NotificationScheduler(sink: requestSink, actionSink: actionSink)
@@ -699,7 +624,7 @@ final class NotificationSchedulerTests: BaseTestCase {
         XCTAssertTrue(Defaults[.processedEventsForFullscreenNotification].isEmpty)
     }
 
-    func testFullscreenActionWithoutMeetingLinkFiresWhenEnabled() async {
+    func testFullscreenForAllEventsFiresForEventWithoutLink() async {
         let requestSink = FakeNotificationRequestSink()
         let actionSink = FakeNotificationActionSink()
         let scheduler = NotificationScheduler(sink: requestSink, actionSink: actionSink)
@@ -715,16 +640,17 @@ final class NotificationSchedulerTests: BaseTestCase {
             events: [evt],
             settings: fullscreenOnlySettings(
                 offset: 0.25,
-                includesEventsWithoutMeetingLink: true
+                scope: .allEvents
             ),
             now: scheduledNow
         )
 
         await waitUntil { actionSink.actions.count == 1 }
 
-        XCTAssertEqual(actionSink.actions.map(\.kind), [.fullscreen])
+        XCTAssertEqual(actionSink.actions.map(\.kind), [.fullscreenStart])
         XCTAssertEqual(actionSink.actions.map(\.eventID), ["NoLink"])
-        XCTAssertEqual(Defaults[.processedEventsForFullscreenNotification].map(\.id), ["NoLink"])
+        XCTAssertEqual(
+            Defaults[.processedEventsForFullscreenNotification].map(\.id), ["NoLink|fullscreen|0"])
     }
 
     func testRemovingActionSinkCancelsPendingFullscreenActionTask() async {
@@ -765,7 +691,7 @@ final class NotificationSchedulerTests: BaseTestCase {
         XCTAssertTrue(actionSink.actions.isEmpty)
     }
 
-    func testReconcileSchedulesAutoJoinAndScriptActionTasks() async {
+    func testReconcileSchedulesFullscreenAndScriptActionTasks() async {
         let requestSink = FakeNotificationRequestSink()
         let actionSink = FakeNotificationActionSink()
         let scheduler = NotificationScheduler(sink: requestSink, actionSink: actionSink)
@@ -774,16 +700,16 @@ final class NotificationSchedulerTests: BaseTestCase {
 
         await scheduler.reconcile(
             events: [evt],
-            settings: actionSettings(
-                autoJoin: .init(enabled: true, offset: 0.25),
-                scriptOnStart: .init(enabled: true, offset: 0.25)
-            ),
+            settings: NotificationPlanningSettings(actions: [
+                .init(kind: .fullscreenStart, offset: 0.25),
+                .init(kind: .scriptOnStart, offset: 0.25)
+            ]),
             now: scheduledNow
         )
 
         await waitUntil { actionSink.actions.count == 2 }
 
-        XCTAssertTrue(actionSink.actions.contains { $0.kind == .autoJoin && $0.eventID == "A" })
+        XCTAssertTrue(actionSink.actions.contains { $0.kind == .fullscreenStart && $0.eventID == "A" })
         XCTAssertTrue(
             actionSink.actions.contains { $0.kind == .scriptOnStart && $0.eventID == "A" })
         XCTAssertTrue(
@@ -791,7 +717,7 @@ final class NotificationSchedulerTests: BaseTestCase {
             "in-app actions must not create system notification requests")
     }
 
-    func testBackToBackEventsBothTriggerAutoJoin() async {
+    func testBackToBackEventsBothTriggerFullscreen() async {
         let requestSink = FakeNotificationRequestSink()
         let actionSink = FakeNotificationActionSink()
         let scheduler = NotificationScheduler(sink: requestSink, actionSink: actionSink)
@@ -801,17 +727,17 @@ final class NotificationSchedulerTests: BaseTestCase {
 
         await scheduler.reconcile(
             events: [first, second],
-            settings: actionOnlySettings(kind: .autoJoin, offset: 0.25),
+            settings: actionOnlySettings(kind: .fullscreenStart, offset: 0.25),
             now: scheduledNow
         )
 
         await waitUntil { actionSink.actions.count == 2 }
 
-        XCTAssertEqual(actionSink.actions.map(\.kind), [.autoJoin, .autoJoin])
+        XCTAssertEqual(actionSink.actions.map(\.kind), [.fullscreenStart, .fullscreenStart])
         XCTAssertEqual(Set(actionSink.actions.map(\.eventID)), Set(["A", "B"]))
     }
 
-    func testAutoJoinPastDueWithinWindowFiresImmediately() async {
+    func testFullscreenPastDueWithinWindowFiresImmediately() async {
         let requestSink = FakeNotificationRequestSink()
         let actionSink = FakeNotificationActionSink()
         let scheduler = NotificationScheduler(sink: requestSink, actionSink: actionSink)
@@ -820,15 +746,15 @@ final class NotificationSchedulerTests: BaseTestCase {
 
         await scheduler.reconcile(
             events: [evt],
-            settings: actionOnlySettings(kind: .autoJoin, offset: 60),
+            settings: actionOnlySettings(kind: .fullscreenStart, offset: 60),
             now: scheduledNow
         )
 
-        XCTAssertEqual(actionSink.actions.map(\.kind), [.autoJoin])
+        XCTAssertEqual(actionSink.actions.map(\.kind), [.fullscreenStart])
         XCTAssertEqual(actionSink.actions.map(\.eventID), ["A"])
     }
 
-    func testAllDayEventTriggersAutoJoinWhileActive() async {
+    func testAllDayEventTriggersFullscreenWhileActive() async {
         let requestSink = FakeNotificationRequestSink()
         let actionSink = FakeNotificationActionSink()
         let scheduler = NotificationScheduler(sink: requestSink, actionSink: actionSink)
@@ -843,35 +769,14 @@ final class NotificationSchedulerTests: BaseTestCase {
 
         await scheduler.reconcile(
             events: [evt],
-            settings: actionOnlySettings(kind: .autoJoin, offset: 60),
+            settings: actionOnlySettings(kind: .fullscreenStart, offset: 60),
             now: scheduledNow
         )
 
-        XCTAssertEqual(actionSink.actions.map(\.kind), [.autoJoin])
+        XCTAssertEqual(actionSink.actions.map(\.kind), [.fullscreenStart])
         XCTAssertEqual(actionSink.actions.map(\.eventID), ["AllDay"])
-        XCTAssertEqual(Defaults[.processedEventsForAutoJoin].map(\.id), ["AllDay"])
-    }
-
-    func testAutoJoinWithoutMeetingLinkMarksProcessedWithoutOpening() async {
-        let requestSink = FakeNotificationRequestSink()
-        let actionSink = FakeNotificationActionSink()
-        let scheduler = NotificationScheduler(sink: requestSink, actionSink: actionSink)
-        let scheduledNow = Date()
-        let evt = wallClockEvent(id: "NoLink", now: scheduledNow, startsIn: 0.35, withLink: false)
-
-        await scheduler.reconcile(
-            events: [evt],
-            settings: actionOnlySettings(kind: .autoJoin, offset: 0.25),
-            now: scheduledNow
-        )
-
-        await waitUntil {
-            Defaults[.processedEventsForAutoJoin].contains { $0.id == evt.id }
-        }
-
-        XCTAssertTrue(actionSink.attempts.isEmpty)
-        XCTAssertTrue(actionSink.actions.isEmpty)
-        XCTAssertEqual(Defaults[.processedEventsForAutoJoin].map(\.id), [evt.id])
+        XCTAssertEqual(
+            Defaults[.processedEventsForFullscreenNotification].map(\.id), ["AllDay|fullscreen|60"])
     }
 
     func testScriptActionWithoutMeetingLinkRunsOnceAcrossReconcile() async {
@@ -939,15 +844,12 @@ final class NotificationSchedulerTests: BaseTestCase {
             lastModifiedDate: Date(timeIntervalSinceReferenceDate: 700_000_000),
             eventEndDate: now.addingTimeInterval(3600)
         )
-        Defaults[.joinEventNotification] = true
-        Defaults[.joinEventNotificationTime] = .threeMinuteBefore
-        Defaults[.endOfEventNotification] = false
-        Defaults[.endOfEventNotificationTime] = .fiveMinuteBefore
-        Defaults[.fullscreenNotification] = true
-        Defaults[.fullscreenNotificationTime] = .minuteBefore
-        Defaults[.fullscreenNotificationsForEventsWithoutMeetingLink] = true
-        Defaults[.automaticEventJoin] = true
-        Defaults[.automaticEventJoinTime] = .threeMinuteBefore
+        Defaults[.notificationRules] = [
+            NotificationRule(trigger: .eventStart, timing: .threeMinutesBefore, presentation: .system),
+            NotificationRule(trigger: .eventStart, timing: .oneMinuteBefore, presentation: .fullscreen),
+            NotificationRule(
+                trigger: .eventEnd, timing: .fiveMinutesBefore, presentation: .fullscreen, scope: .withGuests)
+        ]
         Defaults[.runEventStartScript] = true
         Defaults[.eventStartScriptTime] = .fiveMinuteBefore
         Defaults[.eventStartScriptLocation] = URL(fileURLWithPath: "/tmp/eventStartScript.scpt")
@@ -955,12 +857,12 @@ final class NotificationSchedulerTests: BaseTestCase {
 
         let settings = NotificationPlanningSettings.currentForScheduler
 
-        XCTAssertEqual(settings.eventStart, .init(enabled: true, offset: 180))
-        XCTAssertEqual(settings.eventEnd, .init(enabled: false, offset: 300))
-        XCTAssertEqual(settings.fullscreen, .init(enabled: true, offset: 60))
-        XCTAssertTrue(settings.fullscreenNotificationsForEventsWithoutMeetingLink)
-        XCTAssertEqual(settings.autoJoin, .init(enabled: true, offset: 180))
-        XCTAssertEqual(settings.scriptOnStart, .init(enabled: true, offset: 300))
+        XCTAssertEqual(settings.actions, [
+            .init(kind: .eventStart, offset: 180),
+            .init(kind: .fullscreenStart, offset: 60),
+            .init(kind: .fullscreenEnd, offset: 300, scope: .withGuests),
+            .init(kind: .scriptOnStart, offset: 300)
+        ])
         XCTAssertEqual(settings.dismissedEventIDs, Set(["dismissed"]))
     }
 
@@ -970,7 +872,93 @@ final class NotificationSchedulerTests: BaseTestCase {
 
         let settings = NotificationPlanningSettings.currentForScheduler
 
-        XCTAssertEqual(settings.scriptOnStart, .init(enabled: false, offset: 5))
+        XCTAssertFalse(settings.actions.contains { $0.kind == .scriptOnStart })
+    }
+
+    func testCurrentForSchedulerUsesDefaultRulesBeforeMigration() {
+        Defaults[.notificationRules] = nil
+
+        XCTAssertEqual(NotificationPlanningSettings.currentForScheduler.actions, [
+            .init(kind: .eventStart, offset: 5),
+            .init(kind: .eventEnd, offset: 5)
+        ])
+    }
+
+    func testTwoFullscreenRulesForOneEventBothFire() async {
+        let actionSink = FakeNotificationActionSink()
+        let scheduler = NotificationScheduler(sink: FakeNotificationRequestSink(), actionSink: actionSink)
+        let evt = event(id: "A", startsIn: 30)
+        let settings = NotificationPlanningSettings(actions: [
+            .init(kind: .fullscreenStart, offset: 300),
+            .init(kind: .fullscreenStart, offset: 60)
+        ])
+
+        await scheduler.reconcile(events: [evt], settings: settings, now: now)
+        await scheduler.reconcile(events: [evt], settings: settings, now: now)
+
+        XCTAssertEqual(actionSink.actions.map(\.kind), [.fullscreenStart, .fullscreenStart])
+        scheduler.stop()
+    }
+
+    func testFullscreenEndFiresBeforeEventEndsNotBeforeItStarts() async {
+        let actionSink = FakeNotificationActionSink()
+        let scheduler = NotificationScheduler(sink: FakeNotificationRequestSink(), actionSink: actionSink)
+        let starting = event(id: "starting", startsIn: 30)
+        let ending = makeFakeEvent(
+            id: "ending",
+            start: now.addingTimeInterval(-1770),
+            end: now.addingTimeInterval(30),
+            withLink: true
+        )
+
+        await scheduler.reconcile(
+            events: [starting, ending],
+            settings: actionOnlySettings(kind: .fullscreenEnd, offset: 60),
+            now: now
+        )
+
+        XCTAssertEqual(actionSink.actions.map(\.eventID), ["ending"])
+        XCTAssertEqual(actionSink.actions.map(\.kind), [.fullscreenEnd])
+        scheduler.stop()
+    }
+
+    func testEndNotificationBodyFollowsItsTiming() async {
+        let sink = FakeNotificationRequestSink()
+        let scheduler = NotificationScheduler(sink: sink)
+
+        await scheduler.reconcile(
+            events: [event(id: "A", startsIn: 600)],
+            settings: actionOnlySettings(kind: .eventEnd, offset: 180),
+            now: now
+        )
+
+        let bodies = await sink.pendingRequests().map(\.content.body)
+        XCTAssertEqual(bodies, ["notifications_event_ends_three_minutes_body".loco()])
+    }
+
+    func testGuestsScopeIgnoresTheUserAsAttendee() async {
+        let sink = FakeNotificationRequestSink()
+        let scheduler = NotificationScheduler(sink: sink)
+        let me = MBEventAttendee(email: "me@example.com", status: .accepted, isCurrentUser: true)
+        let guest = MBEventAttendee(email: "guest@example.com", status: .accepted)
+        let solo = makeFakeEvent(
+            id: "solo", start: now.addingTimeInterval(600), end: now.addingTimeInterval(1800),
+            withLink: true, attendees: [me]
+        )
+        let meeting = makeFakeEvent(
+            id: "meeting", start: now.addingTimeInterval(600), end: now.addingTimeInterval(1800),
+            withLink: true, attendees: [me, guest]
+        )
+
+        await scheduler.reconcile(
+            events: [solo, meeting],
+            settings: NotificationPlanningSettings(
+                actions: [.init(kind: .eventStart, offset: 60, scope: .withGuests)]),
+            now: now
+        )
+
+        let eventIDs = await sink.pendingRequests().compactMap { $0.content.userInfo["eventID"] as? String }
+        XCTAssertEqual(eventIDs, ["meeting"])
     }
 }
 
@@ -1005,7 +993,7 @@ private final class URLCapturingNotificationActionSink: NotificationActionSink {
     private(set) var urls: [URL] = []
 
     func performNotificationAction(_ kind: NotificationKind, event: MBEvent) -> Bool {
-        if kind == .autoJoin, let url = event.meetingLink?.url {
+        if kind == .fullscreenStart, let url = event.meetingLink?.url {
             urls.append(url)
         }
         return true

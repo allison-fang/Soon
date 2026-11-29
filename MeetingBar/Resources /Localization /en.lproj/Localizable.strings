@@ -13,12 +13,10 @@
 "general_save" = "Save";
 "general_meeting" = "Meeting";
 "general_when_event_starts" = "When event starts";
-"general_when_event_ends" = "When event ends";
 "general_one_minute_before" = "1 minute before";
 "general_three_minute_before" = "3 minutes before";
 "general_five_minute_before" = "5 minutes before";
 "general_refresh" = "Refresh";
-"general_end_of_event_notification_toggle" = "Alert me when an event ends";
 "timeline_accessibility_label" = "Timeline with %d events";
 "next_meeting_empty_title" = "There are no upcoming meetings today";
 "next_meeting_empty_message" = "Woohoo! It's time to make cocoa";
@@ -54,7 +52,6 @@
 "preferences_section_apple_script_hooks_title" = "AppleScript hooks";
 "preferences_section_regex_filters_title" = "Regex filters";
 "preferences_meeting_opening_behavior_title" = "Open meeting links";
-"preferences_notifications_automation_title" = "Automatic joining";
 
 // MARK: - Preferences Status
 
@@ -333,13 +330,7 @@
 
 // MARK: - Shared
 
-"shared_fullscreen_notification_without_link_toggle" = "Also for events without meeting links";
-"shared_fullscreen_notification_without_link_help" = "Events without meeting links show a fullscreen reminder with a Dismiss action only.";
 "fullscreen_notification_dismiss_action" = "Dismiss";
-"shared_send_notification_no_alert_style_tip" = "Note: Notifications are set to Banners, so they appear briefly before disappearing. To keep them onscreen until you dismiss them, switch to Alerts in your macOS notification settings.";
-"shared_send_notification_disabled_tip" = "⚠️ Your macOS notification settings for Soon are off. Turn on notifications in the macOS system settings to keep track of meetings.";
-"shared_automatic_event_join_toggle" = "Automatically join next event meeting";
-"shared_automatic_event_join_tip" = "This setting will automatically open your next meeting in your configured app or browser";
 
 // MARK: - Constants
 "constants_meeting_service_phone" = "Phone number";
@@ -382,12 +373,18 @@
 "preferences_appearance_status_bar_time_under_title_value" = "Under title";
 "preferences_appearance_status_bar_title_max_length" = "Maximum length";
 "preferences_appearance_status_bar_next_event_window" = "Starting within";
-"notifications_event_start_title" = "Event starts";
-"notifications_event_start_toggle" = "Alert me when an event starts";
-"notifications_event_end_title" = "Event ends";
 "notifications_alert_style_title" = "Alert type";
 "notifications_alert_style_system" = "System notification";
-"notifications_alert_style_fullscreen" = "Full screen";
-"notifications_alert_style_both" = "Both";
 "notifications_timing_title" = "Timing";
+"notifications_alert_style_fullscreen" = "Full screen notification";
+"notifications_section_event_start" = "When an event starts";
+"notifications_section_event_end" = "When an event ends";
+"notifications_timing_at_start" = "at start time";
+"notifications_timing_at_end" = "at end time";
+"notifications_include_without_link" = "Include events without meeting links";
+"notifications_include_without_guests" = "Include events without guests";
+"notifications_disabled_warning" = "Notifications for Soon are off in macOS, so system notifications won't appear.";
+"notifications_open_system_settings_button" = "Open Notification Settings";
+"notifications_add_button" = "Add Notification";
+"notifications_list_empty" = "No notifications";
 "status_bar_details_open_google_calendar" = "Google Calendar";

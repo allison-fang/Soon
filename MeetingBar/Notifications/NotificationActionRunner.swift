@@ -6,7 +6,7 @@
 import Defaults
 import Foundation
 
-/// Evaluates and fires in-app notification actions (fullscreen, auto-join, script on start)
+/// Evaluates and fires in-app notification actions (fullscreen, script on start)
 /// for events that are due at the current moment.
 ///
 /// The runner uses `NotificationRecordStore` to avoid double-firing and
@@ -39,23 +39,19 @@ final class NotificationActionRunner {
         settings: NotificationPlanningSettings,
         now: Date
     ) {
+        let actions = settings.actions.filter(\.kind.isInAppAction)
         for event in events where shouldConsiderActionEvent(event, settings: settings) {
-            for kind in NotificationKind.inAppActions {
-                let action = actionSettings(for: kind, settings: settings)
-                guard action.enabled else { continue }
+            for action in actions {
+                let anchor = action.kind.trigger == .eventEnd ? event.endDate : event.startDate
                 let plan = PlannedNotification(
                     eventID: event.id,
-                    kind: kind,
-                    fireDate: event.startDate.addingTimeInterval(-action.offset),
-                    identity: ""
+                    kind: action.kind,
+                    fireDate: anchor.addingTimeInterval(-action.offset),
+                    identity: "",
+                    offset: action.offset,
+                    scope: action.scope
                 )
-                fireAction(
-                    plan: plan,
-                    event: event,
-                    action: action,
-                    settings: settings,
-                    now: now
-                )
+                fireAction(plan: plan, event: event, settings: settings, now: now)
             }
         }
     }
@@ -65,8 +61,7 @@ final class NotificationActionRunner {
     func fire(
         plan: PlannedNotification, event: MBEvent, settings: NotificationPlanningSettings, now: Date
     ) {
-        let action = actionSettings(for: plan.kind, settings: settings)
-        fireAction(plan: plan, event: event, action: action, settings: settings, now: now)
+        fireAction(plan: plan, event: event, settings: settings, now: now)
     }
 
     // MARK: - Private helpers
@@ -74,12 +69,16 @@ final class NotificationActionRunner {
     private func fireAction(
         plan: PlannedNotification,
         event: MBEvent,
-        action: NotificationPlanningSettings.Action,
         settings: NotificationPlanningSettings,
         now: Date
     ) {
+        // Each fullscreen rule keeps its own record, so a 5-minute and an
+        // at-start alert for the same event both show.
+        let recordID = plan.kind.isFullscreen
+            ? "\(event.id)|\(plan.kind.rawValue)|\(Int(plan.offset))"
+            : event.id
         let actionEvent = EventActionEvent(
-            id: event.id,
+            id: recordID,
             lastModifiedDate: event.lastModifiedDate,
             startDate: event.startDate,
             endDate: event.endDate,
@@ -87,17 +86,15 @@ final class NotificationActionRunner {
             hasMeetingLink: event.meetingLink != nil
         )
 
-        if plan.kind == .fullscreen {
-            guard FullscreenNotificationEligibilityPolicy.isEligible(
-                hasMeetingLink: actionEvent.hasMeetingLink,
-                isAllDay: actionEvent.isAllDay,
-                fullscreenNotificationsEnabled: action.enabled,
-                includesEventsWithoutMeetingLink:
-                    settings.fullscreenNotificationsForEventsWithoutMeetingLink
-            ) else { return }
-        }
+        let action = NotificationPlanningSettings.Action(
+            kind: plan.kind, offset: plan.offset, scope: plan.scope)
+        guard action.applies(
+            hasMeetingLink: actionEvent.hasMeetingLink,
+            hasGuests: event.hasGuests,
+            isAllDay: actionEvent.isAllDay
+        ) else { return }
 
-        guard let config = actionConfig(for: plan.kind, action: action),
+        guard let config = actionConfig(for: plan.kind, offset: plan.offset),
             let decision = EventActionPolicy.evaluate(
                 event: actionEvent,
                 config: config,
@@ -115,42 +112,21 @@ final class NotificationActionRunner {
         recordStore.setProcessedRecords(decision.updatedProcessed, for: plan.kind)
     }
 
-    private func actionSettings(
-        for kind: NotificationKind,
-        settings: NotificationPlanningSettings
-    ) -> NotificationPlanningSettings.Action {
-        switch kind {
-        case .fullscreen:
-            return settings.fullscreen
-        case .autoJoin:
-            return settings.autoJoin
-        case .scriptOnStart:
-            return settings.scriptOnStart
-        case .eventStart, .eventEnd:
-            return .disabled
-        }
-    }
-
     private func actionConfig(
         for kind: NotificationKind,
-        action: NotificationPlanningSettings.Action
+        offset: TimeInterval
     ) -> EventActionConfig? {
         switch kind {
-        case .fullscreen:
+        case .fullscreenStart, .fullscreenEnd:
             return EventActionConfig(
-                actionTime: action.offset,
+                actionTime: offset,
                 allowsRecentlyStarted: true,
-                requiresMeetingLink: false
-            )
-        case .autoJoin:
-            return EventActionConfig(
-                actionTime: action.offset,
-                allowsRecentlyStarted: true,
-                requiresMeetingLink: true
+                requiresMeetingLink: false,
+                trigger: kind.trigger
             )
         case .scriptOnStart:
             return EventActionConfig(
-                actionTime: action.offset,
+                actionTime: offset,
                 allowsRecentlyStarted: false,
                 requiresMeetingLink: false
             )
@@ -171,13 +147,9 @@ final class NotificationActionRunner {
 }
 
 extension NotificationKind {
-    static let inAppActions: [NotificationKind] = [
-        .fullscreen, .autoJoin, .scriptOnStart
-    ]
+    var isInAppAction: Bool { !isSystemNotification }
 
-    var isInAppAction: Bool {
-        Self.inAppActions.contains(self)
-    }
+    var isFullscreen: Bool { self == .fullscreenStart || self == .fullscreenEnd }
 }
 
 // MARK: - Processed-event record persistence
@@ -198,11 +170,6 @@ final class NotificationRecordStore {
                 Defaults[.processedEventsForFullscreenNotification].actionRecords,
                 now: now
             ).processedEvents
-        Defaults[.processedEventsForAutoJoin] =
-            EventActionPolicy.cleanupExpired(
-                Defaults[.processedEventsForAutoJoin].actionRecords,
-                now: now
-            ).processedEvents
         Defaults[.processedEventsForRunScriptOnEventStart] =
             EventActionPolicy.cleanupExpired(
                 Defaults[.processedEventsForRunScriptOnEventStart].actionRecords,
@@ -214,10 +181,8 @@ final class NotificationRecordStore {
 
     func processedRecords(for kind: NotificationKind) -> [EventActionProcessedEvent] {
         switch kind {
-        case .fullscreen:
+        case .fullscreenStart, .fullscreenEnd:
             return Defaults[.processedEventsForFullscreenNotification].actionRecords
-        case .autoJoin:
-            return Defaults[.processedEventsForAutoJoin].actionRecords
         case .scriptOnStart:
             return Defaults[.processedEventsForRunScriptOnEventStart].actionRecords
         case .eventStart, .eventEnd:
@@ -229,10 +194,8 @@ final class NotificationRecordStore {
 
     func setProcessedRecords(_ records: [EventActionProcessedEvent], for kind: NotificationKind) {
         switch kind {
-        case .fullscreen:
+        case .fullscreenStart, .fullscreenEnd:
             Defaults[.processedEventsForFullscreenNotification] = records.processedEvents
-        case .autoJoin:
-            Defaults[.processedEventsForAutoJoin] = records.processedEvents
         case .scriptOnStart:
             Defaults[.processedEventsForRunScriptOnEventStart] = records.processedEvents
         case .eventStart, .eventEnd:

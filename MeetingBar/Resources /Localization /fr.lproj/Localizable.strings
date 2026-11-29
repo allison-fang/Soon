@@ -37,8 +37,6 @@
 "constants_meeting_service_phone" = "Numéro de téléphone";
 
 // MARK: - Constants
-"shared_send_notification_disabled_tip" = "⚠️ Vos paramètres de notification macOS pour Soon sont désactivés. Activez les notifications dans les paramètres système de macOS pour garder une trace des réunions.";
-"shared_send_notification_no_alert_style_tip" = "Remarque : les notifications sont réglées sur Bannières, c'est-à-dire qu'elles apparaissent brièvement avant de disparaître. Pour qu'elles restent affichées à l'écran jusqu'à ce que vous les supprimiez, passez en mode \"Alertes\" dans les paramètres de notification de macOS.";
 "general_five_minute_before" = "5 minutes avant";
 "general_three_minute_before" = "3 minutes avant";
 "general_one_minute_before" = "1 minute avant";
@@ -47,8 +45,6 @@
 
 "access_screen_access_screen_access_denied_go_to_title" = "Allez dans les";
 "access_screen_access_denied_system_preferences_button" = "Préférences du système";
-"shared_automatic_event_join_toggle" = "Rejoindre automatiquement la réunion de l'évènement suivant";
-"shared_automatic_event_join_tip" = "Ce paramètre permet d'ouvrir automatiquement votre prochaine réunion dans l'application ou le navigateur configuré";
 "access_screen_provider_gcalendar_number_of_accounts" = "Un seul compte Google";
 
 // MARK: - Calendars screen
@@ -212,9 +208,7 @@
 "preferences_appearance_status_bar_ongoing_time_ten_after_value" = "Pendant 10 min";
 "preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "Jusqu’à 10 min avant le prochain évènement";
 "notifications_meetingbar_dismiss_event_action" = "Désactiver les notifications";
-"general_end_of_event_notification_toggle" = "M’alerter à la fin d’un évènement";
 "general_refresh" = "Actualiser";
-"general_when_event_ends" = "À la fin de l'événement";
 "message_clipboard_empty_text" = "Le presse-papiers ne contient aucun contenu, donc la réunion ne peut pas être démarrée.";
 "message_clipboard_empty_title" = "Presse-papiers vide";
 "message_clipboard_invalid_text" = "Le presse-papiers ne contient pas de lien de réunion, donc la réunion ne peut pas être démarrée.";
@@ -242,7 +236,6 @@
 "preferences_calendar_source_title" = "Source de calendrier";
 "preferences_configure_browsers_help" = "Ajoutez des navigateurs, profils ou applications personnalisés pour ouvrir les liens de réunion.";
 "preferences_meeting_opening_behavior_title" = "Ouvrir les liens de réunion";
-"preferences_notifications_automation_title" = "Rejoindre automatiquement";
 "preferences_section_apple_script_hooks_title" = "Hooks AppleScript";
 "preferences_section_general_settings_title" = "Configuration";
 "preferences_section_regex_filters_title" = "Filtres regex";
@@ -270,8 +263,6 @@
 "status_bar_join_with_other_link" = "Rejoindre avec un autre lien";
 "timeline_accessibility_label" = "Chronologie avec %d événements";
 "fullscreen_notification_dismiss_action" = "Ignorer";
-"shared_fullscreen_notification_without_link_toggle" = "Aussi pour les évènements sans lien de réunion";
-"shared_fullscreen_notification_without_link_help" = "Les événements sans lien de réunion affichent un rappel en plein écran avec uniquement l'action Ignorer.";
 "preferences_advanced_script_link_only_help" = "S'exécute uniquement pour les événements avec des liens de réunion.";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Ouvre Google Meet via le PWA Chrome installé lorsqu'il est disponible. Bascule vers votre navigateur sinon.";
@@ -324,13 +315,8 @@
 "status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "Longueur maximale";
 "preferences_appearance_status_bar_next_event_window" = "Commençant dans";
-"notifications_event_start_title" = "Début de l’évènement";
-"notifications_event_start_toggle" = "M’alerter au début d’un évènement";
-"notifications_event_end_title" = "Fin de l’évènement";
 "notifications_alert_style_title" = "Type d’alerte";
 "notifications_alert_style_system" = "Notification système";
-"notifications_alert_style_fullscreen" = "Plein écran";
-"notifications_alert_style_both" = "Les deux";
 "notifications_timing_title" = "Moment";
 "preferences_calendars_refresh_failed" = "Échec de l’actualisation — affichage des dernières réunions connues";
 "preferences_calendars_all" = "Tous les calendriers";
@@ -347,3 +333,14 @@
 "preferences_appearance_status_bar_ongoing_duration_title" = "Durée";
 "preferences_appearance_status_bar_time_next_to_title_value" = "À côté du titre";
 "preferences_appearance_status_bar_time_under_title_value" = "Sous le titre";
+"notifications_alert_style_fullscreen" = "Notification en plein écran";
+"notifications_section_event_start" = "Quand un événement commence";
+"notifications_section_event_end" = "Quand un événement se termine";
+"notifications_timing_at_start" = "à l'heure de début";
+"notifications_timing_at_end" = "à l'heure de fin";
+"notifications_include_without_link" = "Inclure les événements sans lien de réunion";
+"notifications_include_without_guests" = "Inclure les événements sans invités";
+"notifications_disabled_warning" = "Les notifications de Soon sont désactivées dans macOS, les notifications système ne s'afficheront donc pas.";
+"notifications_open_system_settings_button" = "Ouvrir les réglages des notifications";
+"notifications_add_button" = "Ajouter une notification";
+"notifications_list_empty" = "Aucune notification";

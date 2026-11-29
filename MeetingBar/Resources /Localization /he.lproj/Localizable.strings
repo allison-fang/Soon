@@ -115,10 +115,6 @@
 "general_one_minute_before" = "דקה לפני";
 "general_three_minute_before" = "3 דקות לפני";
 "constants_meeting_service_zoom_native" = "Zoom טבעי";
-"shared_send_notification_no_alert_style_tip" = "לתשומת ליבך: התראות מוגדרות ככרזות, לכן הן מופיעות לזמן קצר לפני שנעלמות. כדי להשאיר אותן על המסך עד לסילוקן ידנית, יש להחליף להתראות בהגדרות ההתראה ב־macOS שלך.";
-"shared_send_notification_disabled_tip" = "⚠️ הגדרות ההתראות ב־macOS שלך עבור Soon כבויות. יש להפעיל את ההתראות בהגדרות המערכת של macOS כדי לעקוב אחר פגישות.";
-"shared_automatic_event_join_toggle" = "להצטרף אוטומטית בפגישת האירוע הבאה";
-"shared_automatic_event_join_tip" = "הגדרה זאת תפתח את הפגישה הבאה שלך ביישום או בדפדפן שהגדרת";
 "general_cancel" = "ביטול";
 "general_meeting" = "פגישה";
 
@@ -213,9 +209,7 @@
 "preferences_appearance_status_bar_ongoing_time_ten_after_value" = "למשך 10 דק׳";
 "preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "עד 10 דק׳ לפני האירוע הבא";
 "preferences_appearance_status_bar_ongoing_title" = "הצגת האירוע הנוכחי";
-"general_end_of_event_notification_toggle" = "להתריע כשאירוע מסתיים";
 "general_refresh" = "ריענון";
-"general_when_event_ends" = "כאשר האירוע הסתיים";
 "message_clipboard_empty_text" = "הלוח אינו מכיל תוכן, לכן לא ניתן להפעיל את הפגישה.";
 "message_clipboard_empty_title" = "לוח העתקות ריק";
 "message_clipboard_invalid_text" = "לוח העתקות אינו מכיל קישור לפגישה, לכן לא ניתן להפעיל את הפגישה.";
@@ -243,7 +237,6 @@
 "preferences_calendar_source_title" = "מקור לוח שנה";
 "preferences_configure_browsers_help" = "הוסף דפדפנים, פרופילים או יישומים מותאמים אישית לפתיחת קישורי פגישות.";
 "preferences_meeting_opening_behavior_title" = "פתח קישורי פגישות";
-"preferences_notifications_automation_title" = "הצטרפות אוטומטית";
 "preferences_section_apple_script_hooks_title" = "קישורי AppleScript";
 "preferences_section_general_settings_title" = "הגדרה ראשונית";
 "preferences_section_regex_filters_title" = "מסנני Regex";
@@ -271,8 +264,6 @@
 "status_bar_join_with_other_link" = "הצטרף עם קישור אחר";
 "timeline_accessibility_label" = "ציר זמן עם %d אירועים";
 "fullscreen_notification_dismiss_action" = "סגור";
-"shared_fullscreen_notification_without_link_toggle" = "גם לאירועים ללא קישור לפגישה";
-"shared_fullscreen_notification_without_link_help" = "אירועים ללא קישור פגישה מציגים תזכורת מסך מלא עם פעולת סגירה בלבד.";
 "preferences_advanced_script_link_only_help" = "פועל רק עבור אירועים עם קישורי פגישה.";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "פותח את Google Meet דרך Chrome PWA המותקן כאשר זמין. עובר לדפדפן אם לא.";
@@ -325,13 +316,8 @@
 "status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "אורך מרבי";
 "preferences_appearance_status_bar_next_event_window" = "מתחילים בתוך";
-"notifications_event_start_title" = "תחילת אירוע";
-"notifications_event_start_toggle" = "להתריע כשאירוע מתחיל";
-"notifications_event_end_title" = "סיום אירוע";
 "notifications_alert_style_title" = "סוג התראה";
 "notifications_alert_style_system" = "התראת מערכת";
-"notifications_alert_style_fullscreen" = "מסך מלא";
-"notifications_alert_style_both" = "שניהם";
 "notifications_timing_title" = "תזמון";
 "preferences_calendars_refresh_failed" = "הרענון נכשל — מוצגות הפגישות האחרונות הידועות";
 "preferences_calendars_all" = "כל היומנים";
@@ -348,3 +334,14 @@
 "preferences_appearance_status_bar_ongoing_duration_title" = "משך";
 "preferences_appearance_status_bar_time_next_to_title_value" = "ליד הכותרת";
 "preferences_appearance_status_bar_time_under_title_value" = "מתחת לכותרת";
+"notifications_alert_style_fullscreen" = "התראה במסך מלא";
+"notifications_section_event_start" = "כשאירוע מתחיל";
+"notifications_section_event_end" = "כשאירוע מסתיים";
+"notifications_timing_at_start" = "בשעת ההתחלה";
+"notifications_timing_at_end" = "בשעת הסיום";
+"notifications_include_without_link" = "לכלול אירועים ללא קישורים לפגישה";
+"notifications_include_without_guests" = "לכלול אירועים ללא אורחים";
+"notifications_disabled_warning" = "ההתראות של Soon כבויות ב-macOS, ולכן התראות מערכת לא יופיעו.";
+"notifications_open_system_settings_button" = "פתיחת הגדרות התראות";
+"notifications_add_button" = "הוספת התראה";
+"notifications_list_empty" = "אין התראות";

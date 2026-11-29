@@ -74,14 +74,10 @@ final class PerformanceBaselineTests: XCTestCase {
                 hasMeetingLink: true
             )
         }
-        let settings = NotificationPlanningSettings(
-            eventStart: .init(enabled: true, offset: 60),
-            eventEnd: .init(enabled: true, offset: 300),
-            fullscreen: .disabled,
-            autoJoin: .disabled,
-            scriptOnStart: .disabled,
-            dismissedEventIDs: []
-        )
+        let settings = NotificationPlanningSettings(rules: [
+            NotificationRule(trigger: .eventStart, timing: .oneMinuteBefore, presentation: .system),
+            NotificationRule(trigger: .eventEnd, timing: .fiveMinutesBefore, presentation: .system)
+        ])
         measure(metrics: [XCTClockMetric(), XCTCPUMetric()]) {
             _ = NotificationPlanner.plan(events: events, settings: settings, now: now)
         }

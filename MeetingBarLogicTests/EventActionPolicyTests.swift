@@ -38,48 +38,32 @@ final class EventActionPolicyTests: XCTestCase {
         requiresMeetingLink: true
     )
 
-    func testJoinableEventIsEligibleForFullscreenNotification() {
-        XCTAssertTrue(
-            FullscreenNotificationEligibilityPolicy.isEligible(
-                hasMeetingLink: true,
-                isAllDay: false,
-                fullscreenNotificationsEnabled: true,
-                includesEventsWithoutMeetingLink: false
-            )
-        )
+    func testScopeLimitsWhichEventsAnActionCovers() {
+        func applies(_ scope: NotificationEventScope, link: Bool, guests: Bool) -> Bool {
+            NotificationPlanningSettings.Action(kind: .eventStart, offset: 60, scope: scope)
+                .applies(hasMeetingLink: link, hasGuests: guests, isAllDay: false)
+        }
+
+        XCTAssertTrue(applies(.allEvents, link: false, guests: false))
+        XCTAssertTrue(applies(.withMeetingLink, link: true, guests: false))
+        XCTAssertFalse(applies(.withMeetingLink, link: false, guests: true))
+        XCTAssertTrue(applies(.withGuests, link: false, guests: true))
+        XCTAssertFalse(applies(.withGuests, link: true, guests: false))
+        let neither = NotificationEventScope(
+            includesEventsWithoutMeetingLink: false, includesEventsWithoutGuests: false)
+        XCTAssertTrue(applies(neither, link: true, guests: true))
+        XCTAssertFalse(applies(neither, link: true, guests: false))
+        XCTAssertFalse(applies(neither, link: false, guests: true))
     }
 
-    func testNoLinkEventIsNotEligibleForFullscreenNotificationByDefault() {
-        XCTAssertFalse(
-            FullscreenNotificationEligibilityPolicy.isEligible(
-                hasMeetingLink: false,
-                isAllDay: false,
-                fullscreenNotificationsEnabled: true,
-                includesEventsWithoutMeetingLink: false
-            )
-        )
-    }
+    func testFullscreenNeverCoversAllDayEventWithoutLink() {
+        let fullscreen = NotificationPlanningSettings.Action(kind: .fullscreenStart, offset: 60)
+        let system = NotificationPlanningSettings.Action(kind: .eventStart, offset: 60)
 
-    func testNoLinkEventIsEligibleForFullscreenNotificationWhenEnabled() {
-        XCTAssertTrue(
-            FullscreenNotificationEligibilityPolicy.isEligible(
-                hasMeetingLink: false,
-                isAllDay: false,
-                fullscreenNotificationsEnabled: true,
-                includesEventsWithoutMeetingLink: true
-            )
-        )
-    }
-
-    func testNoLinkAllDayEventRemainsIneligibleForFullscreenNotification() {
-        XCTAssertFalse(
-            FullscreenNotificationEligibilityPolicy.isEligible(
-                hasMeetingLink: false,
-                isAllDay: true,
-                fullscreenNotificationsEnabled: true,
-                includesEventsWithoutMeetingLink: true
-            )
-        )
+        XCTAssertFalse(fullscreen.applies(hasMeetingLink: false, hasGuests: true, isAllDay: true))
+        XCTAssertTrue(fullscreen.applies(hasMeetingLink: true, hasGuests: true, isAllDay: true))
+        XCTAssertTrue(fullscreen.applies(hasMeetingLink: false, hasGuests: true, isAllDay: false))
+        XCTAssertTrue(system.applies(hasMeetingLink: false, hasGuests: true, isAllDay: true))
     }
 
     func testCleanupExpiredDropsEndedEntries() {
@@ -123,6 +107,26 @@ final class EventActionPolicyTests: XCTestCase {
             event: event, config: fullscreenLikeConfig, processed: [], now: now
         )
         XCTAssertNotNil(decision)
+    }
+
+    func testEndTriggerUsesEventEndDate() {
+        let config = EventActionConfig(
+            actionTime: 60, allowsRecentlyStarted: true, requiresMeetingLink: false, trigger: .eventEnd)
+
+        // Starts in 30s but ends in 30 minutes: outside an end-anchored window.
+        XCTAssertNil(EventActionPolicy.evaluate(
+            event: eventStartingIn(30), config: config, processed: [], now: now))
+        // Ends in 30s.
+        XCTAssertNotNil(EventActionPolicy.evaluate(
+            event: eventStartingIn(30 - 1800), config: config, processed: [], now: now))
+    }
+
+    func testEndTriggerDoesNotFireThroughoutAllDayEvent() {
+        let config = EventActionConfig(
+            actionTime: 60, allowsRecentlyStarted: true, requiresMeetingLink: false, trigger: .eventEnd)
+        let allDay = eventStartingIn(-3600, allDay: true)
+
+        XCTAssertNil(EventActionPolicy.evaluate(event: allDay, config: config, processed: [], now: now))
     }
 
     func testEvaluateRejectsRecentlyStartedForScriptConfig() {

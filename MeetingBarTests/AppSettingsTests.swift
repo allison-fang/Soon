@@ -158,20 +158,6 @@ final class AppSettingsTests: BaseTestCase {
         XCTAssertFalse(AppSettings.current.statusBar.hideMeetingTitle)
     }
 
-    func testNoLinkFullscreenNotificationsDefaultOffAndMapFromDefaults() {
-        XCTAssertFalse(
-            AppSettings.current.notifications
-                .fullscreenNotificationsForEventsWithoutMeetingLink
-        )
-
-        Defaults[.fullscreenNotificationsForEventsWithoutMeetingLink] = true
-
-        XCTAssertTrue(
-            AppSettings.current.notifications
-                .fullscreenNotificationsForEventsWithoutMeetingLink
-        )
-    }
-
     func testProviderOpeningModesDefaultEmptyAndMapFromDefaults() {
         XCTAssertTrue(AppSettings.current.meetings.providerOpeningModes.isEmpty)
 
@@ -280,75 +266,108 @@ final class AppSettingsTests: BaseTestCase {
         XCTAssertEqual(Defaults[.eventTitleFormat], .none)
     }
 
-    func testEventStartAlertMigrationKeepsBothAlertTypesOnWithTheSystemTiming() {
-        Defaults[.eventStartAlertStyle] = nil
+    func testNotificationRuleMigrationTurnsBothStartAlertsIntoTwoEntries() {
+        Defaults[.notificationRules] = nil
         Defaults[.joinEventNotification] = true
         Defaults[.joinEventNotificationTime] = .minuteBefore
         Defaults[.fullscreenNotification] = true
         Defaults[.fullscreenNotificationTime] = .fiveMinuteBefore
+        Defaults[.endOfEventNotification] = true
+        Defaults[.endOfEventNotificationTime] = .threeMinuteBefore
 
-        EventStartAlertPreferences.migrateDefaultsIfNeeded()
+        NotificationRuleMigration.migrateDefaultsIfNeeded()
 
-        XCTAssertEqual(Defaults[.eventStartAlertStyle], .both)
-        XCTAssertTrue(Defaults[.joinEventNotification])
-        XCTAssertTrue(Defaults[.fullscreenNotification])
-        XCTAssertEqual(Defaults[.joinEventNotificationTime], .minuteBefore)
-        XCTAssertEqual(Defaults[.fullscreenNotificationTime], .minuteBefore)
+        XCTAssertEqual(ruleSummaries(), [
+            "eventStart|60|system",
+            "eventStart|300|fullscreen",
+            "eventEnd|180|system"
+        ])
     }
 
-    func testEventStartAlertMigrationKeepsFullscreenOnlyWithItsTiming() {
-        Defaults[.eventStartAlertStyle] = nil
+    func testNotificationRuleMigrationKeepsFullscreenOnly() {
+        Defaults[.notificationRules] = nil
         Defaults[.joinEventNotification] = false
         Defaults[.fullscreenNotification] = true
         Defaults[.fullscreenNotificationTime] = .threeMinuteBefore
+        Defaults[.endOfEventNotification] = false
 
-        EventStartAlertPreferences.migrateDefaultsIfNeeded()
+        NotificationRuleMigration.migrateDefaultsIfNeeded()
 
-        XCTAssertEqual(Defaults[.eventStartAlertStyle], .fullscreen)
-        XCTAssertFalse(Defaults[.joinEventNotification])
-        XCTAssertTrue(Defaults[.fullscreenNotification])
-        XCTAssertEqual(Defaults[.joinEventNotificationTime], .threeMinuteBefore)
+        XCTAssertEqual(ruleSummaries(), ["eventStart|180|fullscreen"])
+        XCTAssertEqual(Defaults[.notificationRules]?.first?.scope, .withMeetingLink)
     }
 
-    func testEventStartAlertMigrationRunsOnce() {
-        Defaults[.eventStartAlertStyle] = .fullscreen
+    func testNotificationRuleMigrationKeepsFullscreenForEventsWithoutLinks() {
+        Defaults[.notificationRules] = nil
+        Defaults[.joinEventNotification] = false
+        Defaults[.fullscreenNotification] = true
+        Defaults[.fullscreenNotificationsForEventsWithoutMeetingLink] = true
+        Defaults[.endOfEventNotification] = false
+
+        NotificationRuleMigration.migrateDefaultsIfNeeded()
+
+        XCTAssertEqual(Defaults[.notificationRules]?.map(\.scope), [.allEvents])
+    }
+
+    func testNotificationRuleWithMissingOrOldScopeAppliesToAllEvents() throws {
+        let oldJSON = #"{"id":"1549C8AB-B56C-4A52-AC53-68FCE3E5D60B","presentation":"system","timing":5,"trigger":"eventStart","scope":"withGuests"}"#
+        XCTAssertEqual(
+            try JSONDecoder().decode(NotificationRule.self, from: Data(oldJSON.utf8)).scope, .allEvents)
+
+        let json = #"{"id":"1549C8AB-B56C-4A52-AC53-68FCE3E5D60B","presentation":"system","timing":5,"trigger":"eventStart"}"#
+        let rule = try JSONDecoder().decode(NotificationRule.self, from: Data(json.utf8))
+
+        XCTAssertEqual(rule.scope, .allEvents)
+    }
+
+    func testNotificationRuleMigrationKeepsEverythingOffAsAnEmptyList() {
+        Defaults[.notificationRules] = nil
+        Defaults[.joinEventNotification] = false
+        Defaults[.endOfEventNotification] = false
+
+        NotificationRuleMigration.migrateDefaultsIfNeeded()
+
+        XCTAssertEqual(Defaults[.notificationRules], [])
+    }
+
+    func testNotificationRuleMigrationOnFreshInstallMatchesDefaults() {
+        Defaults[.notificationRules] = nil
+
+        NotificationRuleMigration.migrateDefaultsIfNeeded()
+
+        XCTAssertEqual(ruleSummaries(), ["eventStart|5|system", "eventEnd|5|system"])
+    }
+
+    func testNotificationRuleMigrationRunsOnceAndDropsAutoJoin() {
+        UserDefaults.standard.set(true, forKey: "automaticEventJoin")
+        Defaults[.notificationRules] = nil
+        NotificationRuleMigration.migrateDefaultsIfNeeded()
+        Defaults[.notificationRules] = []
         Defaults[.joinEventNotification] = true
-        Defaults[.fullscreenNotification] = false
 
-        EventStartAlertPreferences.migrateDefaultsIfNeeded()
+        NotificationRuleMigration.migrateDefaultsIfNeeded()
 
-        XCTAssertEqual(Defaults[.eventStartAlertStyle], .fullscreen)
-        XCTAssertTrue(Defaults[.joinEventNotification])
-        XCTAssertFalse(Defaults[.fullscreenNotification])
-    }
-
-    func testEventStartAlertTurnedOffRemembersItsType() {
-        EventStartAlertPreferences.apply(enabled: false, style: .both, time: .atStart)
-
-        XCTAssertFalse(Defaults[.joinEventNotification])
-        XCTAssertFalse(Defaults[.fullscreenNotification])
-        XCTAssertEqual(Defaults[.eventStartAlertStyle], .both)
+        XCTAssertEqual(Defaults[.notificationRules], [])
+        XCTAssertNil(UserDefaults.standard.object(forKey: "automaticEventJoin"))
     }
 
     // MARK: - NotificationSettings
 
-    func testNotificationSettings_joinEventNotification() {
-        Defaults[.joinEventNotification] = false
-        XCTAssertFalse(AppSettings.current.notifications.joinEventNotification)
+    func testNotificationSettings_rulesDefaultBeforeMigration() {
+        Defaults[.notificationRules] = nil
+        XCTAssertEqual(AppSettings.current.notifications.rules, NotificationRule.defaults)
     }
 
-    func testNotificationSettings_joinEventNotificationTime() {
-        Defaults[.joinEventNotificationTime] = .fiveMinuteBefore
-        XCTAssertEqual(
-            AppSettings.current.notifications.joinEventNotificationTime, .fiveMinuteBefore
-        )
+    func testNotificationSettings_rules() {
+        let rules = [NotificationRule(trigger: .eventEnd, timing: .oneMinuteBefore, presentation: .fullscreen)]
+        Defaults[.notificationRules] = rules
+        XCTAssertEqual(AppSettings.current.notifications.rules, rules)
     }
 
-    func testNotificationSettings_endOfEventNotificationTime() {
-        Defaults[.endOfEventNotificationTime] = .threeMinuteBefore
-        XCTAssertEqual(
-            AppSettings.current.notifications.endOfEventNotificationTime,
-            .threeMinuteBefore)
+    private func ruleSummaries() -> [String] {
+        (Defaults[.notificationRules] ?? []).map {
+            "\($0.trigger.rawValue)|\($0.timing.rawValue)|\($0.presentation.rawValue)"
+        }
     }
 
     // MARK: - EventDisplaySettings
@@ -440,11 +459,6 @@ final class AppSettingsTests: BaseTestCase {
 
     // MARK: - AdvancedSettings
 
-    func testAdvancedSettings_automaticEventJoin() {
-        Defaults[.automaticEventJoin] = true
-        XCTAssertTrue(AppSettings.current.advanced.automaticEventJoin)
-    }
-
     func testAdvancedSettings_runJoinEventScript() {
         Defaults[.runJoinEventScript] = true
         XCTAssertTrue(AppSettings.current.advanced.runJoinEventScript)
@@ -461,17 +475,5 @@ final class AppSettingsTests: BaseTestCase {
     func testCurrentForScheduler_hideMeetingTitle_default_isFalse() {
         let settings = NotificationPlanningSettings.currentForScheduler
         XCTAssertFalse(settings.hideMeetingTitle)
-    }
-
-    func testCurrentForScheduler_eventStartBody_atStart() {
-        Defaults[.joinEventNotificationTime] = .atStart
-        let settings = NotificationPlanningSettings.currentForScheduler
-        XCTAssertFalse(settings.eventStartBody.isEmpty)
-    }
-
-    func testCurrentForScheduler_eventEndBody_minuteBefore() {
-        Defaults[.endOfEventNotificationTime] = .minuteBefore
-        let settings = NotificationPlanningSettings.currentForScheduler
-        XCTAssertFalse(settings.eventEndBody.isEmpty)
     }
 }

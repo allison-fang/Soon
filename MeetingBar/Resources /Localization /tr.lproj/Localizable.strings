@@ -109,7 +109,6 @@
 "calendars_screen_select_calendar_title" = "En az bir takvim seçin";
 "access_screen_access_denied_relaunch_title" = "Sonra uygulamayı manuel olarak açın ve kuruluma devam edin.";
 "access_screen_provider_gcalendar_number_of_accounts" = "Yalnızca bir Google hesabı";
-"shared_send_notification_no_alert_style_tip" = "Not: Bildirimler Banner'lara ayarlanmıştır, bu nedenle kaybolmadan önce kısa bir süre görünürler. Siz kapatana kadar ekranda kalmalarını sağlamak için macOS bildirim ayarlarınızda Uyarılar'a geçin.";
 
 // MARK: - Constants
 "constants_meeting_service_zoom_native" = "Zoom";
@@ -192,11 +191,8 @@
 "general_one_minute_before" = "1 dakika önce";
 "general_three_minute_before" = "3 dakika önce";
 "general_five_minute_before" = "5 dakika önce";
-"shared_send_notification_disabled_tip" = "⚠️ macOS bildirim ayarlarınız Soon için kapalı durumda. Toplantıları takip etmek için macOS sistem tercihlerinden bildirimleri açın.";
 "constants_meeting_service_phone" = "Telefon numarası";
 "notifications_event_start_three_minutes_body" = "Toplantı üç dakika içinde başlıyor";
-"shared_automatic_event_join_toggle" = "Bir sonraki etkinlik toplantısına otomatik olarak katıl";
-"shared_automatic_event_join_tip" = "Bu ayar, yapılandırdığınız uygulamada veya tarayıcıda bir sonraki toplantınızı otomatik olarak açacaktır";
 
 // MARK: - Link open
 
@@ -218,9 +214,7 @@
 "preferences_appearance_status_bar_ongoing_title" = "Devam eden etkinliği göster";
 "preferences_appearance_status_bar_ongoing_time_ten_after_value" = "10 dk boyunca";
 "preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "Sonraki etkinlikten 10 dk öncesine kadar";
-"general_end_of_event_notification_toggle" = "Bir etkinlik bittiğinde uyar";
 "general_refresh" = "Yenile";
-"general_when_event_ends" = "Etkinlik sona erdiğinde";
 "message_clipboard_empty_text" = "Pano boş olduğu için toplantı başlatılamıyor.";
 "message_clipboard_empty_title" = "Pano boş";
 "message_clipboard_invalid_text" = "Panoda toplantı bağlantısı olmadığı için toplantı başlatılamıyor.";
@@ -248,7 +242,6 @@
 "preferences_calendar_source_title" = "Takvim Kaynağı";
 "preferences_configure_browsers_help" = "Toplantı bağlantılarını açmak için özel tarayıcı, profil veya uygulama ekleyin.";
 "preferences_meeting_opening_behavior_title" = "Toplantı bağlantılarını aç";
-"preferences_notifications_automation_title" = "Otomatik Katılım";
 "preferences_section_apple_script_hooks_title" = "AppleScript Kancaları";
 "preferences_section_general_settings_title" = "Kurulum";
 "preferences_section_regex_filters_title" = "Regex Filtreleri";
@@ -276,8 +269,6 @@
 "status_bar_join_with_other_link" = "Başka bağlantıyla katıl";
 "timeline_accessibility_label" = "%d etkinlikli zaman çizelgesi";
 "fullscreen_notification_dismiss_action" = "Kapat";
-"shared_fullscreen_notification_without_link_toggle" = "Toplantı bağlantısı olmayan etkinlikler için de";
-"shared_fullscreen_notification_without_link_help" = "Toplantı bağlantısı olmayan etkinlikler yalnızca Kapat eylemiyle tam ekran hatırlatıcı gösterir.";
 "preferences_advanced_script_link_only_help" = "Yalnızca toplantı bağlantısı olan etkinlikler için çalışır.";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Mevcut olduğunda yüklü Chrome PWA aracılığıyla Google Meet'i açar. Aksi takdirde tarayıcıya geri döner.";
@@ -330,13 +321,8 @@
 "status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "En fazla uzunluk";
 "preferences_appearance_status_bar_next_event_window" = "Şu süre içinde başlayan";
-"notifications_event_start_title" = "Etkinlik başlangıcı";
-"notifications_event_start_toggle" = "Bir etkinlik başladığında uyar";
-"notifications_event_end_title" = "Etkinlik bitişi";
 "notifications_alert_style_title" = "Uyarı türü";
 "notifications_alert_style_system" = "Sistem bildirimi";
-"notifications_alert_style_fullscreen" = "Tam ekran";
-"notifications_alert_style_both" = "İkisi de";
 "notifications_timing_title" = "Zamanlama";
 "preferences_calendars_refresh_failed" = "Yenilenemedi — bilinen son toplantılar gösteriliyor";
 "preferences_calendars_all" = "Tüm takvimler";
@@ -353,3 +339,14 @@
 "preferences_appearance_status_bar_ongoing_duration_title" = "Süre";
 "preferences_appearance_status_bar_time_next_to_title_value" = "Başlığın yanında";
 "preferences_appearance_status_bar_time_under_title_value" = "Başlığın altında";
+"notifications_alert_style_fullscreen" = "Tam ekran bildirimi";
+"notifications_section_event_start" = "Bir etkinlik başladığında";
+"notifications_section_event_end" = "Bir etkinlik bittiğinde";
+"notifications_timing_at_start" = "başlangıç saatinde";
+"notifications_timing_at_end" = "bitiş saatinde";
+"notifications_include_without_link" = "Toplantı bağlantısı olmayan etkinlikleri dahil et";
+"notifications_include_without_guests" = "Davetlisi olmayan etkinlikleri dahil et";
+"notifications_disabled_warning" = "Soon bildirimleri macOS'te kapalı, bu yüzden sistem bildirimleri görünmeyecek.";
+"notifications_open_system_settings_button" = "Bildirim Ayarlarını Aç";
+"notifications_add_button" = "Bildirim Ekle";
+"notifications_list_empty" = "Bildirim yok";
