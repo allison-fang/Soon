@@ -79,26 +79,13 @@
 
 // MARK: - Preferences Services
 
-"preferences_services_link_meeting_title" = "Otwórz wszystkie linki spotkań w";
 "preferences_services_link_default_browser_value" = "Domyślna przeglądarka internetowa";
+"preferences_services_link_add_rule" = "Dodaj regułę linków do spotkań";
+"preferences_services_link_default_browser_named" = "Domyślna przeglądarka (%@)";
 "preferences_services_create_meeting_custom_url_placeholder" = "Proszę wpisać prawidłowy adres URL (z http:// lub https://)";
 
 // MARK: - Preferences Services Browsers Configuration
 
-"preferences_configure_browsers_button" = "Skonfiguruj przeglądarki internetowe";
-"preferences_configure_browsers_delete_alert_title" = "Usunąć konfigurację przeglądarek internetowych?";
-"preferences_configure_browsers_delete_alert_message" = "Usunąć konfigurację przeglądarki %@?";
-"preferences_configure_browsers_add_button_browser_title" = "Przeglądarka internetowa";
-"preferences_configure_browsers_add_button_all_system_title" = "Wszystkie systemowe przeglądarki internetowe";
-"preferences_configure_browsers_modal_add_browser_title" = "Dodaj przeglądarkę internetową";
-"preferences_configure_browsers_modal_edit_browser_title" = "Edytuj przeglądarkę internetową";
-"preferences_configure_browsers_modal_add_browser_name" = "Nazwa";
-"preferences_configure_browsers_modal_add_browser_path" = "Ścieżka";
-"preferences_configure_browsers_modal_add_browser_choose_browser_button_title" = "Wybierz przeglądarkę internetową";
-"preferences_configure_browsers_modal_alert_title" = "Nie można dodać konfiguracji przeglądarki";
-"preferences_configure_browsers_choose_browser_panel_title" = "Wybierz aplikację przeglądarki internetowej";
-"preferences_configure_browsers_choose_browser_panel_prompt" = "Wybierz przeglądarkę internetową";
-"preferences_configure_browsers_choose_browser_panel_message" = "Wybierz miejsce uruchomienia przeglądarki internetowej.";
 
 
 
@@ -258,15 +245,11 @@
 "preferences_advanced_regex_test_placeholder" = "Wklej przykładowy tekst wydarzenia";
 "preferences_advanced_regex_test_title" = "Testuj regex linku do spotkania";
 "preferences_calendar_source_title" = "Źródło kalendarza";
-"preferences_configure_browsers_help" = "Dodaj niestandardowe przeglądarki, profile lub aplikacje do otwierania linków spotkań.";
-"preferences_meeting_opening_behavior_title" = "Otwórz linki do spotkań";
 "preferences_notifications_automation_title" = "Automatyczne dołączanie";
 "preferences_section_apple_script_hooks_title" = "Hooki AppleScript";
 "preferences_section_general_settings_title" = "Ustawienia ogólne";
 "preferences_section_regex_filters_title" = "Filtry regex";
 "preferences_section_shortcuts_title" = "Skróty klawiaturowe";
-"preferences_services_link_default_help" = "Ta przeglądarka jest używana, jeśli nie ustawiono zastąpienia specyficznego dla dostawcy.";
-"preferences_services_link_overrides_title" = "Zastąpienia dostawcy";
 "preferences_status_copy_diagnostics" = "Kopiuj diagnostykę";
 "preferences_status_open_calendar_settings" = "Otwórz ustawienia kalendarza";
 "preferences_status_reconnect" = "Połącz ponownie";

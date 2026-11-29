@@ -62,8 +62,6 @@
 // MARK: - Preferences Advanced
 
 "preferences_calendars_provider_gcalendar_change_account" = "Change Google Account";
-"preferences_configure_browsers_choose_browser_panel_message" = "Velg en nettleser fra hvilken som helst sti.";
-"preferences_configure_browsers_delete_alert_message" = "Ønsker du å slette %@-nettleseroppsettet?";
 "preferences_appearance_status_bar_next_event_toggle" = "Vis bare hendelser som starter snart";
 "preferences_appearance_status_bar_next_event_stepper" = "%d minutter";
 "preferences_appearance_status_bar_title_dot_value" = "Punkt (•)";
@@ -139,28 +137,17 @@
 
 
 
-"preferences_configure_browsers_choose_browser_panel_prompt" = "Velg nettleser";
-"preferences_configure_browsers_choose_browser_panel_title" = "Velg et gyldig nettleserprogram";
-"preferences_configure_browsers_modal_alert_title" = "Kan ikke legge til nettleseroppsett";
-"preferences_configure_browsers_modal_add_browser_choose_browser_button_title" = "Velg nettleser";
-"preferences_configure_browsers_modal_add_browser_path" = "Sti";
-"preferences_configure_browsers_modal_add_browser_name" = "Navn";
-"preferences_configure_browsers_modal_edit_browser_title" = "Rediger nettleser";
-"preferences_configure_browsers_modal_add_browser_title" = "Legg til nettleser";
-"preferences_configure_browsers_add_button_all_system_title" = "Alle systemnettlesere";
-"preferences_configure_browsers_add_button_browser_title" = "Nettleser";
-"preferences_configure_browsers_delete_alert_title" = "Slett nettleseroppsett?";
 
 // MARK: - Preferences Services Browsers Configuration
 
-"preferences_configure_browsers_button" = "Sett opp nettlesere";
 "preferences_services_create_meeting_custom_url_placeholder" = "Skriv inn en gyldig nettadresse (med nettadressedirigering, f.eks https://)";
 "preferences_services_link_default_browser_value" = "Forvalgt nettleser";
+"preferences_services_link_add_rule" = "Legg til regel for møtelenker";
+"preferences_services_link_default_browser_named" = "Standardnettleser (%@)";
 "preferences_services_link_service_title" = "Åpne %@-lenker i";
 
 // MARK: - Preferences Services
 
-"preferences_services_link_meeting_title" = "Åpne alle møtelenker i";
 "preferences_appearance_menu_time_format_24_hour_value" = "24-timersklokke";
 "preferences_appearance_menu_time_format_12_hour_value" = "12-timersklokke";
 "preferences_appearance_menu_time_format_title" = "Tidsformat:;";
@@ -251,15 +238,11 @@
 "preferences_advanced_regex_test_placeholder" = "Lim inn eksempeltekst for hendelse";
 "preferences_advanced_regex_test_title" = "Test regex for møtekobling";
 "preferences_calendar_source_title" = "Kalenderkilde";
-"preferences_configure_browsers_help" = "Legg til egendefinerte nettlesere, profiler eller apper for å åpne møtekoblinger.";
-"preferences_meeting_opening_behavior_title" = "Åpne møtekoblinger";
 "preferences_notifications_automation_title" = "Automatisk deltakelse";
 "preferences_section_apple_script_hooks_title" = "AppleScript-kroker";
 "preferences_section_general_settings_title" = "Generelle innstillinger";
 "preferences_section_regex_filters_title" = "Regex-filtre";
 "preferences_section_shortcuts_title" = "Tastatursnarveier";
-"preferences_services_link_default_help" = "Denne nettleseren brukes med mindre en leverandørspesifikk overstyring er angitt.";
-"preferences_services_link_overrides_title" = "Leverandøroverstyringer";
 "preferences_status_copy_diagnostics" = "Kopier diagnostikk";
 "preferences_status_open_calendar_settings" = "Åpne kalenderinnstillinger";
 "preferences_status_reconnect" = "Koble til på nytt";

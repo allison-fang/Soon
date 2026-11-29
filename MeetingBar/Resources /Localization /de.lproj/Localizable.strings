@@ -20,24 +20,12 @@
 "notifications_meetingbar_join_event_action" = "Beitreten";
 "constants_meeting_service_url" = "URL";
 "constants_meeting_service_other" = "Andere";
-"preferences_configure_browsers_choose_browser_panel_message" = "Festlegen, von wo der Webbrowser starten soll.";
-"preferences_configure_browsers_choose_browser_panel_prompt" = "Webbrowser auswählen";
-"preferences_configure_browsers_choose_browser_panel_title" = "Webbrowser-App auswählen";
-"preferences_configure_browsers_modal_alert_title" = "Webbrowser-Konfiguration kann nicht hinzugefügt werden";
-"preferences_configure_browsers_modal_add_browser_choose_browser_button_title" = "Webbrowser auswählen";
-"preferences_configure_browsers_modal_add_browser_path" = "Pfad";
-"preferences_configure_browsers_modal_add_browser_name" = "Name";
-"preferences_configure_browsers_modal_edit_browser_title" = "Webbrowser bearbeiten";
-"preferences_configure_browsers_modal_add_browser_title" = "Webbrowser hinzufügen";
-"preferences_configure_browsers_add_button_all_system_title" = "Alle System-Webbrowser";
-"preferences_configure_browsers_add_button_browser_title" = "Webbrowser";
-"preferences_configure_browsers_delete_alert_title" = "Webbrowser-Konfiguration löschen?";
-"preferences_configure_browsers_delete_alert_message" = "Webbrowser-Konfiguration %@ löschen?";
 
 // MARK: - Preferences Services Browsers Configuration
 
-"preferences_configure_browsers_button" = "Webbrowser konfigurieren";
 "preferences_services_link_default_browser_value" = "Standard-Webbrowser";
+"preferences_services_link_add_rule" = "Regel für Meeting-Links hinzufügen";
+"preferences_services_link_default_browser_named" = "Standardbrowser (%@)";
 
 // MARK: - Link open
 
@@ -171,7 +159,6 @@
 
 // MARK: - Preferences Services
 
-"preferences_services_link_meeting_title" = "Standard-Browser für Meeting-Links";
 "preferences_appearance_menu_time_format_24_hour_value" = "24-Stunden";
 "preferences_appearance_menu_time_format_12_hour_value" = "12-Stunden";
 "preferences_appearance_menu_time_format_title" = "Zeitformat:";
@@ -249,16 +236,12 @@
 "preferences_section_apple_script_hooks_title" = "AppleScript-Hooks";
 "preferences_section_regex_filters_title" = "Regex-Filter";
 "preferences_calendar_source_title" = "Kalenderquelle";
-"preferences_meeting_opening_behavior_title" = "Meeting-Links öffnen";
 "preferences_notifications_automation_title" = "Automatischer Beitritt";
 "preferences_status_state_ok" = "Aktuell";
 "preferences_status_state_error" = "Deine Kalender konnten nicht geladen werden";
 "preferences_status_reconnect" = "Erneut verbinden";
 "preferences_status_open_calendar_settings" = "Kalendereinstellungen öffnen";
 "preferences_status_copy_diagnostics" = "Diagnose kopieren";
-"preferences_configure_browsers_help" = "Benutzerdefinierte Browser, Profile oder Apps zum Öffnen von Meeting-Links hinzufügen.";
-"preferences_services_link_default_help" = "Dieser Browser wird verwendet, sofern keine anbieterspezifische Überschreibung festgelegt ist.";
-"preferences_services_link_overrides_title" = "Anbieter-Überschreibungen";
 "preferences_advanced_regex_duplicate_error" = "Dieser reguläre Ausdruck existiert bereits.";
 "preferences_advanced_regex_test_title" = "Meeting-Link-Regex testen";
 "preferences_advanced_regex_test_placeholder" = "Beispielereignistext einfügen";

@@ -33,21 +33,41 @@ func compareVersions(_ versionX: String, _ versionY: String) -> Bool {
     versionX.compare(versionY, options: .numeric) == .orderedDescending
 }
 
-func addInstalledBrowser() {
-    let existingBrowsers = Defaults[.browsers]
-
-    var appUrls =
-        LSCopyApplicationURLsForURL(URL(string: "https:")! as CFURL, .all)?.takeRetainedValue()
-        as? [URL]
-
-    if !appUrls!.isEmpty {
-        appUrls = appUrls?.sorted { $0.path.fileName() < $1.path.fileName() }
-        appUrls?.forEach {
-            let browser = Browser(name: $0.path.fileName(), path: $0.path)
-            if !existingBrowsers.contains(where: { $0.name == browser.path.fileName() }) {
-                Defaults[.browsers].append(browser)
+enum InstalledBrowsers {
+    /// Apps that can open `https` links, one per bundle ID, sorted by name.
+    static func detect(
+        appURLs: [URL] = NSWorkspace.shared.urlsForApplications(toOpen: URL(string: "https://example.com")!),
+        bundleID: (URL) -> String? = { Bundle(url: $0)?.bundleIdentifier },
+        ownBundleID: String? = Bundle.main.bundleIdentifier
+    ) -> [Browser] {
+        var seen = Set<String>()
+        return appURLs
+            .filter { url in
+                let id = bundleID(url) ?? url.path
+                guard id != ownBundleID else { return false }
+                return seen.insert(id).inserted
             }
+            .map { Browser(name: $0.path.fileName(), path: $0.path) }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    /// Name of the app macOS opens `https` links with, if any.
+    static func systemDefaultName() -> String? {
+        NSWorkspace.shared.urlForApplication(toOpen: URL(string: "https://example.com")!)?
+            .path.fileName()
+    }
+}
+
+enum InstalledMeetingApps {
+    /// Opening modes whose service app is installed.
+    static func detect(
+        handlesScheme: (String) -> Bool = { scheme in
+            URL(string: "\(scheme)://").flatMap { NSWorkspace.shared.urlForApplication(toOpen: $0) } != nil
         }
+    ) -> Set<MeetingOpeningMode> {
+        Set(MeetingOpeningMode.allCases.filter { mode in
+            mode.appURLScheme.map(handlesScheme) ?? false
+        })
     }
 }
 

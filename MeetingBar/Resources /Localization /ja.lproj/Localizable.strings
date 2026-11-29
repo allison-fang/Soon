@@ -84,28 +84,15 @@
 // MARK: - Preferences Services
 
 
-"preferences_services_link_meeting_title" = "ミーティングリンクを開くブラウザ";
 "preferences_services_link_service_title" = "%@";
 "preferences_services_link_default_browser_value" = "標準のウェブブラウザー";
+"preferences_services_link_add_rule" = "ミーティングリンクのルールを追加";
+"preferences_services_link_default_browser_named" = "デフォルトのブラウザ（%@）";
 "preferences_services_create_meeting_custom_url_placeholder" = "正しい URL を入力してください (http:// や https:// などのスキーマも必要です)";
 
 // MARK: - Preferences Services Browsers Configuration
 
 
-"preferences_configure_browsers_button" = "ウェブブラウザーの設定";
-"preferences_configure_browsers_delete_alert_title" = "ウェブブラウザー設定を削除しますか？";
-"preferences_configure_browsers_delete_alert_message" = "%@ のウェブブラウザー設定を削除しますか？";
-"preferences_configure_browsers_add_button_browser_title" = "ウェブブラウザー";
-"preferences_configure_browsers_add_button_all_system_title" = "すべてのシステムウェブブラウザー";
-"preferences_configure_browsers_modal_add_browser_title" = "ウェブブラウザーを追加する";
-"preferences_configure_browsers_modal_edit_browser_title" = "ウェブブラウザーの編集";
-"preferences_configure_browsers_modal_add_browser_name" = "名前";
-"preferences_configure_browsers_modal_add_browser_path" = "パス";
-"preferences_configure_browsers_modal_add_browser_choose_browser_button_title" = "ウェブブラウザーの選択";
-"preferences_configure_browsers_modal_alert_title" = "ブラウザー設定を追加できませんでした";
-"preferences_configure_browsers_choose_browser_panel_title" = "ブラウザーアプリを選択してください";
-"preferences_configure_browsers_choose_browser_panel_prompt" = "ブラウザーの選択";
-"preferences_configure_browsers_choose_browser_panel_message" = "ブラウザーをどこから起動するか選択します。";
 
 
 
@@ -266,15 +253,11 @@
 "preferences_advanced_regex_test_placeholder" = "サンプルイベントテキストを貼り付ける";
 "preferences_advanced_regex_test_title" = "ミーティングリンク正規表現をテスト";
 "preferences_calendar_source_title" = "カレンダーソース";
-"preferences_configure_browsers_help" = "ミーティングリンクを開くためのカスタムブラウザ、プロファイル、またはアプリを追加します。";
-"preferences_meeting_opening_behavior_title" = "ミーティングリンクを開く";
 "preferences_notifications_automation_title" = "自動参加";
 "preferences_section_apple_script_hooks_title" = "AppleScriptフック";
 "preferences_section_general_settings_title" = "一般設定";
 "preferences_section_regex_filters_title" = "正規表現フィルター";
 "preferences_section_shortcuts_title" = "キーボードショートカット";
-"preferences_services_link_default_help" = "プロバイダー固有の上書きが設定されている場合を除き、このブラウザが使用されます。";
-"preferences_services_link_overrides_title" = "サービス固有のオープン";
 "preferences_status_copy_diagnostics" = "診断情報をコピー";
 "preferences_status_open_calendar_settings" = "カレンダー設定を開く";
 "preferences_status_reconnect" = "再接続";

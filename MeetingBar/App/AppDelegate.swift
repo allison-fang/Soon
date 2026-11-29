@@ -44,6 +44,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         // Migrate legacy per-provider browser keys → providerBrowsers map
         MeetingOpenPreferencesMigration.migrateDefaultsIfNeeded()
+        MeetingOpenPreferencesMigration.migrateToPerServiceListIfNeeded()
         StatusBarTitleFormatMigration.migrateDefaultsIfNeeded()
         EventAppearanceMigration.migrateDefaultsIfNeeded()
         EventStartAlertPreferences.migrateDefaultsIfNeeded()
@@ -194,9 +195,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         startAsyncLoops()
-        if Defaults[.browsers].isEmpty {
-            addInstalledBrowser()
-        }
 
         lifecycleObserver.onScreenLocked = { [weak self] in
             self?.appModel?.handleScreenLock()

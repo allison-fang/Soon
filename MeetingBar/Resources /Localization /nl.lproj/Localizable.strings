@@ -42,6 +42,8 @@
 "preferences_appearance_menu_time_format_12_hour_value" = "12 uur";
 "preferences_appearance_menu_time_format_24_hour_value" = "24 uur";
 "preferences_services_link_default_browser_value" = "Standaardbrowser";
+"preferences_services_link_add_rule" = "Regel voor vergaderlinks toevoegen";
+"preferences_services_link_default_browser_named" = "Standaardbrowser (%@)";
 "general_ok" = "Oke";
 "general_cancel" = "Annuleren";
 "general_close" = "Sluiten";
@@ -73,7 +75,6 @@
 "preferences_appearance_status_bar_time_hide_value" = "Verberg";
 // MARK: - Preferences Services
 
-"preferences_services_link_meeting_title" = "Standaardbrowser voor alle meeting links";
 "next_meeting_empty_title" = "Er zijn vandaag geen geplande meetings";
 "preferences_appearance_events_declined_title" = "Afgewezen meetings:";
 "preferences_appearance_status_bar_next_event_toggle" = "Alleen meetings tonen die binnenkort beginnen";
@@ -83,20 +84,6 @@
 
 // MARK: - Preferences Services Browsers Configuration
 
-"preferences_configure_browsers_button" = "Configureer browsers…";
-"preferences_configure_browsers_delete_alert_message" = "De %@ browserconfiguratie verwijderen?";
-"preferences_configure_browsers_add_button_browser_title" = "Browser";
-"preferences_configure_browsers_add_button_all_system_title" = "Alle systeembrowsers";
-"preferences_configure_browsers_modal_edit_browser_title" = "Browser bewerken";
-"preferences_configure_browsers_modal_alert_title" = "Kan browserconfiguratie niet toevoegen";
-"preferences_configure_browsers_delete_alert_title" = "Browserconfiguratie verwijderen?";
-"preferences_configure_browsers_modal_add_browser_title" = "Browser toevoegen";
-"preferences_configure_browsers_modal_add_browser_name" = "Naam";
-"preferences_configure_browsers_modal_add_browser_path" = "Locatie";
-"preferences_configure_browsers_modal_add_browser_choose_browser_button_title" = "Kies browser";
-"preferences_configure_browsers_choose_browser_panel_title" = "Kies een browserapp";
-"preferences_configure_browsers_choose_browser_panel_prompt" = "Kies een browser";
-"preferences_configure_browsers_choose_browser_panel_message" = "Selecteer waar de browser start.";
 
 
 "preferences_calendars_provider_gcalendar_change_account" = "Verander Google-account";
@@ -246,16 +233,12 @@
 "preferences_section_apple_script_hooks_title" = "AppleScript-hooks";
 "preferences_section_regex_filters_title" = "Regex-filters";
 "preferences_calendar_source_title" = "Agendabron";
-"preferences_meeting_opening_behavior_title" = "Meetinglinks openen";
 "preferences_notifications_automation_title" = "Automatisch deelnemen";
 "preferences_status_state_ok" = "Bijgewerkt";
 "preferences_status_state_error" = "Je agenda’s konden niet worden geladen";
 "preferences_status_reconnect" = "Opnieuw verbinden";
 "preferences_status_open_calendar_settings" = "Agenda-instellingen openen";
 "preferences_status_copy_diagnostics" = "Diagnose kopiëren";
-"preferences_configure_browsers_help" = "Voeg aangepaste browsers, profielen of apps toe voor het openen van meetinglinks.";
-"preferences_services_link_default_help" = "Deze browser wordt gebruikt tenzij een provider-specifieke overschrijving is ingesteld.";
-"preferences_services_link_overrides_title" = "Provider-overschrijvingen";
 "preferences_advanced_regex_duplicate_error" = "Deze regex bestaat al.";
 "preferences_advanced_regex_test_title" = "Meetinglink-regex testen";
 "preferences_advanced_regex_test_placeholder" = "Plak voorbeeldtekst van een meeting";

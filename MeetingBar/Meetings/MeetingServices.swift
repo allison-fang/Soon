@@ -38,7 +38,7 @@ func openMeetingURL(
 ) {
     let opening = settings.resolvedOpening(for: service, explicit: browser)
     openStrategy(for: service).open(
-        url: url, opening: opening, defaultBrowser: settings.defaultBrowser)
+        url: url, opening: opening, defaultBrowser: systemDefaultBrowser)
 }
 
 private nonisolated(unsafe) var iconCache: [MeetingServices?: NSImage] = [:]

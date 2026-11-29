@@ -69,8 +69,6 @@ struct NotificationSettings: Equatable {
 }
 
 struct MeetingSettings: Equatable {
-    var browsers: [Browser]
-    var defaultBrowser: Browser
     /// Unified per-provider browser preferences (keyed by provider ID).
     /// Replaces the individual meetBrowser/zoomBrowser/… fields.
     var providerBrowsers: [String: Browser]
@@ -225,8 +223,6 @@ extension AppSettings {
                     Defaults[.fullscreenNotificationsForEventsWithoutMeetingLink]
             ),
             meetings: MeetingSettings(
-                browsers: Defaults[.browsers],
-                defaultBrowser: Defaults[.defaultBrowser],
                 providerBrowsers: Defaults[.providerBrowsers],
                 providerOpeningModes: Defaults[.providerOpeningModes]
             ),
@@ -285,8 +281,6 @@ extension AppSettings {
                 fullscreenNotificationsForEventsWithoutMeetingLink: false
             ),
             meetings: MeetingSettings(
-                browsers: [],
-                defaultBrowser: systemDefaultBrowser,
                 providerBrowsers: [:],
                 providerOpeningModes: [:]
             ),

@@ -10,67 +10,77 @@ import Defaults
 import SwiftUI
 
 struct LinksTab: View {
-    @Default(.defaultBrowser) var defaultBrowser
-    @Default(.browsers) var allBrowser
+    @Default(.providerBrowsers) private var providerBrowsers
+    @Default(.providerOpeningModes) private var providerOpeningModes
 
-    @State var showBrowserConfiguration = false
+    @State private var installedBrowsers: [Browser] = []
+    @State private var systemDefaultName: String?
+    @State private var installedApps: Set<MeetingOpeningMode> = []
 
-    private var defaultBrowserOptions: [Browser] {
-        BrowserPickerOptions.make(
-            configured: allBrowser,
-            selected: defaultBrowser
+    private var addableProviders: [MeetingProvider] { MeetingProvider.addableInPreferences }
+
+    private func hasRule(_ provider: MeetingProvider) -> Bool {
+        MeetingProviderOpeningSelectionPolicy.hasRule(
+            provider: provider,
+            providerBrowsers: providerBrowsers,
+            providerOpeningModes: providerOpeningModes
         )
     }
 
     var body: some View {
         PreferencesGroupedForm {
-            Section(header: Text("preferences_meeting_opening_behavior_title".loco())) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("preferences_services_link_meeting_title".loco())
-                        Text("preferences_services_link_default_help".loco())
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Picker(
-                        "preferences_services_link_meeting_title".loco(),
-                        selection: BrowserPickerOptions.selection($defaultBrowser)
-                    ) {
-                        ForEach(defaultBrowserOptions, id: \.self) { (browser: Browser) in
-                            Text(browser.name).tag(browser)
-                        }
-                    }
-                    .labelsHidden()
-                    .fixedSize()
+            Section {
+                ForEach(MeetingProvider.fixedInPreferences, id: \.id) { provider in
+                    picker(for: provider)
                 }
+                ForEach(addableProviders.filter(hasRule), id: \.id) { provider in
+                    picker(for: provider, onRemove: { removeRule(for: provider) })
+                }
+                Menu("preferences_services_link_add_rule".loco()) {
+                    ForEach(addableProviders.filter { !hasRule($0) }, id: \.id) { provider in
+                        Button(provider.displayName) { addRule(for: provider) }
+                    }
+                }
+                .fixedSize()
             }
-
-            Section(header: Text("preferences_services_link_overrides_title".loco())) {
-                ForEach(
-                    MeetingProvider.all.filter { !$0.openingModes.isEmpty }, id: \.id
-                ) { provider in
-                    MeetingProviderOpeningPicker(provider: provider)
-                }
-
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Button(
-                        "preferences_configure_browsers_button".loco(),
-                        action: clickConfigureBrowser
-                    )
-                    .sheet(isPresented: $showBrowserConfiguration) {
-                        BrowserConfigView()
-                    }
-                    Text("preferences_configure_browsers_help".loco())
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
+        }
+        .onAppear {
+            installedBrowsers = InstalledBrowsers.detect()
+            systemDefaultName = InstalledBrowsers.systemDefaultName()
+            installedApps = InstalledMeetingApps.detect()
         }
     }
 
-    func clickConfigureBrowser() {
-        showBrowserConfiguration.toggle()
+    private func picker(for provider: MeetingProvider, onRemove: (() -> Void)? = nil) -> some View {
+        MeetingProviderOpeningPicker(
+            provider: provider,
+            installedBrowsers: installedBrowsers,
+            installedApps: installedApps,
+            systemDefaultName: systemDefaultName,
+            onRemove: onRemove
+        )
+    }
+
+    private func addRule(for provider: MeetingProvider) {
+        apply(MeetingProviderOpeningSelectionPolicy.addingRule(
+            provider: provider,
+            installedApps: installedApps,
+            providerBrowsers: providerBrowsers,
+            providerOpeningModes: providerOpeningModes
+        ))
+    }
+
+    private func removeRule(for provider: MeetingProvider) {
+        apply(MeetingProviderOpeningSelectionPolicy.removingRule(
+            provider: provider,
+            providerBrowsers: providerBrowsers,
+            providerOpeningModes: providerOpeningModes
+        ))
+    }
+
+    private func apply(_ preferences: MeetingProviderOpeningPreferences) {
+        providerBrowsers = preferences.providerBrowsers
+        providerOpeningModes = preferences.providerOpeningModes
     }
 }
 
@@ -80,15 +90,20 @@ struct MeetingProviderOpeningPicker: View {
     /// the picker renders as a regular form row with a natural label.
     var labelWidth: CGFloat?
 
+    var installedBrowsers: [Browser] = []
+    var installedApps: Set<MeetingOpeningMode> = []
+    var systemDefaultName: String?
+    var onRemove: (() -> Void)?
+
     @Default(.providerBrowsers) private var providerBrowsers
     @Default(.providerOpeningModes) private var providerOpeningModes
-    @Default(.browsers) private var allBrowsers
 
     private var selectedValue: MeetingProviderOpeningSelection {
         MeetingProviderOpeningSelectionPolicy.selected(
             provider: provider,
             providerBrowsers: providerBrowsers,
-            providerOpeningModes: providerOpeningModes
+            providerOpeningModes: providerOpeningModes,
+            installedApps: installedApps
         )
     }
 
@@ -117,21 +132,24 @@ struct MeetingProviderOpeningPicker: View {
             selectedBrowser = systemDefaultBrowser
         }
         return BrowserPickerOptions.make(
-            configured: allBrowsers,
+            configured: installedBrowsers,
             selected: selectedBrowser
         )
     }
 
     var body: some View {
-        Picker(selection: selection, label: pickerLabel) {
-            ForEach(provider.openingModes, id: \.self) { mode in
-                Text(mode.titleKey.loco()).tag(
-                    MeetingProviderOpeningSelection.mode(mode)
-                )
+        if let onRemove {
+            HStack {
+                picker
+                Button(action: onRemove) {
+                    Image(systemName: "minus.circle")
+                }
+                .buttonStyle(.borderless)
+                .help("general_delete".loco())
+                .accessibilityLabel("general_delete".loco())
             }
-            ForEach(browserOptions, id: \.self) { browser in
-                Text(browser.name).tag(MeetingProviderOpeningSelection.browser(browser))
-            }
+        } else {
+            picker
         }
 
         if case let .mode(mode) = selectedValue,
@@ -140,6 +158,20 @@ struct MeetingProviderOpeningPicker: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .padding(.leading, labelWidth.map { $0 + 8 } ?? 16)
+        }
+    }
+
+    private var picker: some View {
+        Picker(selection: selection, label: pickerLabel) {
+            ForEach(provider.openingModes, id: \.self) { mode in
+                Text(mode.titleKey.loco()).tag(
+                    MeetingProviderOpeningSelection.mode(mode)
+                )
+            }
+            ForEach(browserOptions, id: \.self) { browser in
+                Text(browser.pickerTitle(systemDefaultName: systemDefaultName))
+                    .tag(MeetingProviderOpeningSelection.browser(browser))
+            }
         }
     }
 

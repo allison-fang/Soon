@@ -370,6 +370,14 @@ extension Browser {
     /// Older settings saved that choice under other names, such as "Default
     /// Browser", so pickers show every such value as the one system option.
     var pickerValue: Browser { path.isEmpty ? systemDefaultBrowser : self }
+
+    func pickerTitle(systemDefaultName: String?) -> String {
+        guard path.isEmpty else { return name }
+        guard let systemDefaultName else {
+            return "preferences_services_link_default_browser_value".loco()
+        }
+        return "preferences_services_link_default_browser_named".loco(systemDefaultName)
+    }
 }
 
 enum BrowserPickerOptions {
@@ -476,10 +484,49 @@ struct MeetingProviderOpeningPreferences: Equatable {
 }
 
 enum MeetingProviderOpeningSelectionPolicy {
-    static func selected(
+    static func hasRule(
         provider: MeetingProvider,
         providerBrowsers: [String: Browser],
         providerOpeningModes: [String: String]
+    ) -> Bool {
+        providerBrowsers[provider.id] != nil || providerOpeningModes[provider.id] != nil
+    }
+
+    /// A new rule starts on the service's app if it is installed.
+    static func addingRule(
+        provider: MeetingProvider,
+        installedApps: Set<MeetingOpeningMode>,
+        providerBrowsers: [String: Browser],
+        providerOpeningModes: [String: String]
+    ) -> MeetingProviderOpeningPreferences {
+        let selection: MeetingProviderOpeningSelection = provider
+            .defaultOpeningMode(installedApps: installedApps)
+            .map { .mode($0) } ?? .browser(systemDefaultBrowser)
+        return updating(
+            provider: provider,
+            selection: selection,
+            providerBrowsers: providerBrowsers,
+            providerOpeningModes: providerOpeningModes
+        )
+    }
+
+    static func removingRule(
+        provider: MeetingProvider,
+        providerBrowsers: [String: Browser],
+        providerOpeningModes: [String: String]
+    ) -> MeetingProviderOpeningPreferences {
+        var browsers = providerBrowsers
+        var modes = providerOpeningModes
+        browsers.removeValue(forKey: provider.id)
+        modes.removeValue(forKey: provider.id)
+        return MeetingProviderOpeningPreferences(providerBrowsers: browsers, providerOpeningModes: modes)
+    }
+
+    static func selected(
+        provider: MeetingProvider,
+        providerBrowsers: [String: Browser],
+        providerOpeningModes: [String: String],
+        installedApps: Set<MeetingOpeningMode> = []
     ) -> MeetingProviderOpeningSelection {
         if let modeID = providerOpeningModes[provider.id],
            let mode = MeetingOpeningMode(rawValue: modeID),
@@ -491,6 +538,9 @@ enum MeetingProviderOpeningSelectionPolicy {
                 return .mode(mode)
             }
             return .browser(browser.pickerValue)
+        }
+        if let mode = provider.defaultOpeningMode(installedApps: installedApps) {
+            return .mode(mode)
         }
         return .browser(systemDefaultBrowser)
     }
@@ -507,11 +557,8 @@ enum MeetingProviderOpeningSelectionPolicy {
         switch selection {
         case .browser(let browser):
             modes.removeValue(forKey: provider.id)
-            if browser == systemDefaultBrowser {
-                browsers.removeValue(forKey: provider.id)
-            } else {
-                browsers[provider.id] = browser
-            }
+            // Saved even for the default browser, so an installed app doesn't take over.
+            browsers[provider.id] = browser
         case .mode(let mode):
             guard provider.openingModes.contains(mode) else {
                 modes.removeValue(forKey: provider.id)

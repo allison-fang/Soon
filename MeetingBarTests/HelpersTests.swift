@@ -312,15 +312,59 @@ final class MeetingOpenerTests: BaseTestCase {
     }
 }
 
+final class InstalledMeetingAppsTests: XCTestCase {
+    func testDetectReturnsModesWhoseAppSchemeIsHandled() {
+        XCTAssertEqual(
+            InstalledMeetingApps.detect { ["zoommtg", "slack"].contains($0) },
+            [.zoomApp, .slackApp]
+        )
+    }
+
+    func testDefaultOpeningModeSkipsWebAndThirdPartyModes() {
+        let meet = MeetingProvider.provider(for: .meet)!
+        XCTAssertNil(meet.defaultOpeningMode(installedApps: Set(MeetingOpeningMode.allCases)))
+
+        let zoom = MeetingProvider.provider(for: .zoom)!
+        XCTAssertNil(zoom.defaultOpeningMode(installedApps: [.zoomWebApp]))
+        XCTAssertEqual(zoom.defaultOpeningMode(installedApps: [.zoomApp, .zoomWebApp]), .zoomApp)
+    }
+}
+
+final class InstalledBrowsersTests: XCTestCase {
+    func testDetectDedupesByBundleIDSkipsOwnAppAndSortsByName() {
+        let urls = [
+            URL(fileURLWithPath: "/Applications/Safari.app"),
+            URL(fileURLWithPath: "/Applications/Arc.app"),
+            URL(fileURLWithPath: "/Users/me/Applications/Arc.app"),
+            URL(fileURLWithPath: "/Applications/Soon.app")
+        ]
+        let ids = [
+            "/Applications/Safari.app": "com.apple.Safari",
+            "/Applications/Arc.app": "company.thebrowser.Browser",
+            "/Users/me/Applications/Arc.app": "company.thebrowser.Browser",
+            "/Applications/Soon.app": "com.allisonfang.Soon"
+        ]
+
+        let browsers = InstalledBrowsers.detect(
+            appURLs: urls,
+            bundleID: { ids[$0.path] },
+            ownBundleID: "com.allisonfang.Soon"
+        )
+
+        XCTAssertEqual(browsers, [
+            Browser(name: "Arc", path: "/Applications/Arc.app"),
+            Browser(name: "Safari", path: "/Applications/Safari.app")
+        ])
+    }
+}
+
 final class MeetingOpenSettingsTests: BaseTestCase {
     private let zoom = Browser(name: "Zoom", path: "")
     private let chrome = Browser(name: "Chrome", path: "/Applications/Google Chrome.app")
     private let safari = Browser(name: "Safari", path: "/Applications/Safari.app")
 
-    private func settings(providerBrowsers: [String: Browser], defaultBrowser: Browser)
-        -> MeetingOpenSettings {
+    private func settings(providerBrowsers: [String: Browser]) -> MeetingOpenSettings {
         MeetingOpenSettings(
-            defaultBrowser: defaultBrowser,
             providerBrowsers: providerBrowsers,
             runJoinEventScript: false,
             joinEventScriptLocation: nil
@@ -329,11 +373,9 @@ final class MeetingOpenSettingsTests: BaseTestCase {
 
     private func settings(
         providerBrowsers: [String: Browser],
-        providerOpeningModes: [String: String],
-        defaultBrowser: Browser
+        providerOpeningModes: [String: String]
     ) -> MeetingOpenSettings {
         MeetingOpenSettings(
-            defaultBrowser: defaultBrowser,
             providerBrowsers: providerBrowsers,
             providerOpeningModes: providerOpeningModes,
             runJoinEventScript: false,
@@ -343,30 +385,67 @@ final class MeetingOpenSettingsTests: BaseTestCase {
 
     func test_resolvedBrowserPrefersExplicitOverride() {
         let snapshot = settings(
-            providerBrowsers: [MeetingServices.zoom.rawValue: zoom], defaultBrowser: safari)
+            providerBrowsers: [MeetingServices.zoom.rawValue: zoom])
         // Explicit choice wins over both the per-provider preference and the default.
         XCTAssertEqual(snapshot.resolvedBrowser(for: .zoom, explicit: chrome), chrome)
     }
 
     func test_resolvedBrowserUsesPerProviderPreferenceWhenNoExplicit() {
         let snapshot = settings(
-            providerBrowsers: [MeetingServices.zoom.rawValue: zoom], defaultBrowser: safari)
+            providerBrowsers: [MeetingServices.zoom.rawValue: zoom])
         XCTAssertEqual(snapshot.resolvedBrowser(for: .zoom, explicit: nil), zoom)
     }
 
-    func test_resolvedBrowserFallsBackToDefaultWhenNoProviderPreference() {
-        let snapshot = settings(providerBrowsers: [:], defaultBrowser: safari)
-        XCTAssertEqual(snapshot.resolvedBrowser(for: .teams, explicit: nil), safari)
+    func test_resolvedBrowserUsesSystemDefaultForListedServiceWithoutPreference() {
+        let snapshot = settings(providerBrowsers: [:])
+        XCTAssertEqual(snapshot.resolvedBrowser(for: .teams, explicit: nil), systemDefaultBrowser)
+    }
+
+    func test_resolvedOpeningUsesSystemDefaultForServiceWithoutRule() {
+        var snapshot = settings(providerBrowsers: [:])
+        snapshot.installedApps = [.jitsiApp]
+        XCTAssertEqual(snapshot.resolvedBrowser(for: .webex, explicit: nil), systemDefaultBrowser)
+        XCTAssertEqual(
+            snapshot.resolvedOpening(for: .jitsi, explicit: nil),
+            ResolvedMeetingOpening(mode: nil, browser: systemDefaultBrowser)
+        )
+    }
+
+    func test_resolvedOpeningUsesRuleForAddedService() {
+        let snapshot = settings(providerBrowsers: [MeetingServices.webex.rawValue: safari])
+        XCTAssertEqual(
+            snapshot.resolvedOpening(for: .webex, explicit: nil),
+            ResolvedMeetingOpening(mode: nil, browser: safari)
+        )
+    }
+
+    func test_resolvedOpeningUsesInstalledAppWhenNothingChosen() {
+        var snapshot = settings(providerBrowsers: [:])
+        snapshot.installedApps = [.zoomApp]
+        XCTAssertEqual(
+            snapshot.resolvedOpening(for: .zoom, explicit: nil),
+            ResolvedMeetingOpening(mode: .zoomApp, browser: systemDefaultBrowser)
+        )
+    }
+
+    func test_resolvedOpeningKeepsChosenBrowserOverInstalledApp() {
+        var snapshot = settings(
+            providerBrowsers: [MeetingServices.zoom.rawValue: systemDefaultBrowser]
+        )
+        snapshot.installedApps = [.zoomApp]
+        XCTAssertEqual(
+            snapshot.resolvedOpening(for: .zoom, explicit: nil),
+            ResolvedMeetingOpening(mode: nil, browser: systemDefaultBrowser)
+        )
     }
 
     func test_resolvedBrowserFallsBackToDefaultForNilService() {
         let snapshot = settings(
-            providerBrowsers: [MeetingServices.zoom.rawValue: zoom], defaultBrowser: safari)
-        XCTAssertEqual(snapshot.resolvedBrowser(for: nil, explicit: nil), safari)
+            providerBrowsers: [MeetingServices.zoom.rawValue: zoom])
+        XCTAssertEqual(snapshot.resolvedBrowser(for: nil, explicit: nil), systemDefaultBrowser)
     }
 
     func test_currentMapsDefaults() {
-        Defaults[.defaultBrowser] = chrome
         Defaults[.providerBrowsers] = [MeetingServices.zoom.rawValue: zoom]
         Defaults[.providerOpeningModes] = [
             MeetingServices.zoom.rawValue: MeetingOpeningMode.zoomWebApp.rawValue
@@ -374,7 +453,6 @@ final class MeetingOpenSettingsTests: BaseTestCase {
         Defaults[.runJoinEventScript] = true
 
         let snapshot = MeetingOpenSettings.current
-        XCTAssertEqual(snapshot.defaultBrowser, chrome)
         XCTAssertEqual(snapshot.providerBrowsers[MeetingServices.zoom.rawValue], zoom)
         XCTAssertEqual(
             snapshot.providerOpeningModes[MeetingServices.zoom.rawValue],
@@ -387,25 +465,23 @@ final class MeetingOpenSettingsTests: BaseTestCase {
 
     func test_resolvedOpeningRestoresLegacyNativeAppSentinel() {
         let snapshot = settings(
-            providerBrowsers: [MeetingServices.zoom.rawValue: zoomAppBrowser],
-            defaultBrowser: safari
+            providerBrowsers: [MeetingServices.zoom.rawValue: zoomAppBrowser]
         )
 
         XCTAssertEqual(
             snapshot.resolvedOpening(for: .zoom, explicit: nil),
-            ResolvedMeetingOpening(mode: .zoomApp, browser: safari)
+            ResolvedMeetingOpening(mode: .zoomApp, browser: systemDefaultBrowser)
         )
     }
 
     func test_resolvedOpeningKeepsExistingMeetInOneSentinelBehavior() {
         let snapshot = settings(
-            providerBrowsers: [MeetingServices.meet.rawValue: meetInOneBrowser],
-            defaultBrowser: safari
+            providerBrowsers: [MeetingServices.meet.rawValue: meetInOneBrowser]
         )
 
         XCTAssertEqual(
             snapshot.resolvedOpening(for: .meet, explicit: nil),
-            ResolvedMeetingOpening(mode: .meetInOne, browser: safari)
+            ResolvedMeetingOpening(mode: .meetInOne, browser: systemDefaultBrowser)
         )
     }
 
@@ -414,8 +490,7 @@ final class MeetingOpenSettingsTests: BaseTestCase {
             providerBrowsers: [MeetingServices.zoom.rawValue: chrome],
             providerOpeningModes: [
                 MeetingServices.zoom.rawValue: MeetingOpeningMode.zoomWebApp.rawValue
-            ],
-            defaultBrowser: safari
+            ]
         )
 
         XCTAssertEqual(
@@ -427,15 +502,13 @@ final class MeetingOpenSettingsTests: BaseTestCase {
     func test_resolvedOpeningIgnoresUnknownOrUnsupportedMode() {
         let unknown = settings(
             providerBrowsers: [MeetingServices.zoom.rawValue: chrome],
-            providerOpeningModes: [MeetingServices.zoom.rawValue: "removed-mode"],
-            defaultBrowser: safari
+            providerOpeningModes: [MeetingServices.zoom.rawValue: "removed-mode"]
         )
         let unsupported = settings(
             providerBrowsers: [MeetingServices.zoom.rawValue: chrome],
             providerOpeningModes: [
                 MeetingServices.zoom.rawValue: MeetingOpeningMode.googleMeetPWA.rawValue
-            ],
-            defaultBrowser: safari
+            ]
         )
 
         XCTAssertEqual(
@@ -453,8 +526,7 @@ final class MeetingOpenSettingsTests: BaseTestCase {
             providerBrowsers: [:],
             providerOpeningModes: [
                 MeetingServices.meet.rawValue: MeetingOpeningMode.googleMeetPWA.rawValue
-            ],
-            defaultBrowser: safari
+            ]
         )
 
         XCTAssertEqual(
@@ -464,11 +536,11 @@ final class MeetingOpenSettingsTests: BaseTestCase {
     }
 
     func test_explicitLegacySentinelKeepsNativeAppBehavior() {
-        let snapshot = settings(providerBrowsers: [:], defaultBrowser: safari)
+        let snapshot = settings(providerBrowsers: [:])
 
         XCTAssertEqual(
             snapshot.resolvedOpening(for: .teams, explicit: teamsAppBrowser),
-            ResolvedMeetingOpening(mode: .teamsApp, browser: safari)
+            ResolvedMeetingOpening(mode: .teamsApp, browser: systemDefaultBrowser)
         )
     }
 }

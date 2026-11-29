@@ -86,27 +86,14 @@
 
 // MARK: - Preferences Services
 
-"preferences_services_link_meeting_title" = "Отваряй всички връзки за срещи в";
 "preferences_services_link_service_title" = "Отваряй връзките за %@ в";
 "preferences_services_link_default_browser_value" = "уеб браузъра по подразбиране";
+"preferences_services_link_add_rule" = "Добавяне на правило за връзки към срещи";
+"preferences_services_link_default_browser_named" = "Браузър по подразбиране (%@)";
 "preferences_services_create_meeting_custom_url_placeholder" = "Въведи валиден URL (с http:// или https://)";
 
 // MARK: - Preferences Services Browsers Configuration
 
-"preferences_configure_browsers_button" = "Настрой браузъри";
-"preferences_configure_browsers_delete_alert_title" = "Изтриване на настройката за браузър?";
-"preferences_configure_browsers_delete_alert_message" = "Да се изтрие ли настройката за браузъра %@?";
-"preferences_configure_browsers_add_button_browser_title" = "Уеб браузър";
-"preferences_configure_browsers_add_button_all_system_title" = "Всички системни уеб браузъри";
-"preferences_configure_browsers_modal_add_browser_title" = "Добавяне на уеб браузър";
-"preferences_configure_browsers_modal_edit_browser_title" = "Редактиране на уеб браузър";
-"preferences_configure_browsers_modal_add_browser_name" = "Име";
-"preferences_configure_browsers_modal_add_browser_path" = "Път";
-"preferences_configure_browsers_modal_add_browser_choose_browser_button_title" = "Избери уеб браузър";
-"preferences_configure_browsers_modal_alert_title" = "Не може да се добави настройка за браузър";
-"preferences_configure_browsers_choose_browser_panel_title" = "Избери приложение за уеб браузър";
-"preferences_configure_browsers_choose_browser_panel_prompt" = "Избери уеб браузър";
-"preferences_configure_browsers_choose_browser_panel_message" = "Избери откъде да се стартира уеб браузърът.";
 
 
 
@@ -257,15 +244,11 @@
 "preferences_advanced_regex_test_placeholder" = "Поставете примерен текст на събитие";
 "preferences_advanced_regex_test_title" = "Тествай regex на връзка към среща";
 "preferences_calendar_source_title" = "Източник на календар";
-"preferences_configure_browsers_help" = "Добавете персонализирани браузъри, профили или приложения за отваряне на връзки към срещи.";
-"preferences_meeting_opening_behavior_title" = "Отвори връзки към срещи";
 "preferences_notifications_automation_title" = "Автоматично присъединяване";
 "preferences_section_apple_script_hooks_title" = "AppleScript куки";
 "preferences_section_general_settings_title" = "Общи настройки";
 "preferences_section_regex_filters_title" = "Regex филтри";
 "preferences_section_shortcuts_title" = "Клавишни комбинации";
-"preferences_services_link_default_help" = "Този браузър се използва, освен ако не е зададено заместване за конкретен доставчик.";
-"preferences_services_link_overrides_title" = "Замествания по доставчик";
 "preferences_status_copy_diagnostics" = "Копирай диагностика";
 "preferences_status_open_calendar_settings" = "Отвори настройките на календара";
 "preferences_status_reconnect" = "Свържи отново";

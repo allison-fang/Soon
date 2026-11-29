@@ -120,29 +120,16 @@
 
 
 
-"preferences_configure_browsers_choose_browser_panel_message" = "Vyberte umístění aplikace webového prohlížeče.";
-"preferences_configure_browsers_choose_browser_panel_prompt" = "Vybrat prohlížeč";
-"preferences_configure_browsers_choose_browser_panel_title" = "Vyberte aplikaci webového prohlížeče";
-"preferences_configure_browsers_modal_alert_title" = "Nelze přidat nastavení prohlížeče";
-"preferences_configure_browsers_modal_add_browser_choose_browser_button_title" = "Vybrat webový prohlížeč";
-"preferences_configure_browsers_modal_add_browser_path" = "Cesta";
-"preferences_configure_browsers_modal_add_browser_name" = "Název";
-"preferences_configure_browsers_modal_edit_browser_title" = "Upravit webový prohlížeč";
-"preferences_configure_browsers_modal_add_browser_title" = "Přidat webový prohlížeč";
-"preferences_configure_browsers_add_button_all_system_title" = "Všechny webové prohlížeče v systému";
-"preferences_configure_browsers_add_button_browser_title" = "Webový prohlížeč";
-"preferences_configure_browsers_delete_alert_message" = "Odstranit nastavení prohlížeče %@?";
-"preferences_configure_browsers_delete_alert_title" = "Odstranit nastavení webového prohlížeče?";
 
 // MARK: - Preferences Services Browsers Configuration
 
-"preferences_configure_browsers_button" = "Spravovat prohlížeče…";
 "preferences_services_link_default_browser_value" = "Výchozí webový prohlížeč";
+"preferences_services_link_add_rule" = "Přidat pravidlo pro odkazy na schůzky";
+"preferences_services_link_default_browser_named" = "Výchozí prohlížeč (%@)";
 "preferences_services_link_service_title" = "%@";
 
 // MARK: - Preferences Services
 
-"preferences_services_link_meeting_title" = "Výchozí prohlížeč pro odkazy na schůzky";
 "preferences_appearance_menu_time_format_24_hour_value" = "24hodinový";
 "preferences_appearance_menu_time_format_12_hour_value" = "12hodinový";
 "preferences_appearance_menu_time_format_title" = "Formát času:";
@@ -250,15 +237,11 @@
 "preferences_advanced_regex_test_placeholder" = "Vložte ukázkový text události";
 "preferences_advanced_regex_test_title" = "Test regulárních výrazů pro odkazy na schůzky";
 "preferences_calendar_source_title" = "Zdroj kalendářů";
-"preferences_configure_browsers_help" = "Přidejte vlastní prohlížeče, profily nebo aplikace pro otevírání odkazů na schůzky.";
-"preferences_meeting_opening_behavior_title" = "Otevírání odkazů na schůzky";
 "preferences_notifications_automation_title" = "Automatické připojování";
 "preferences_section_apple_script_hooks_title" = "Automatizace pomocí AppleScriptu";
 "preferences_section_general_settings_title" = "Obecná nastavení";
 "preferences_section_regex_filters_title" = "Filtry s regulárními výrazy";
 "preferences_section_shortcuts_title" = "Klávesové zkratky";
-"preferences_services_link_default_help" = "Tento prohlížeč se použije, pokud pro danou službu nezvolíte jinou možnost.";
-"preferences_services_link_overrides_title" = "Otevírání podle služby";
 "preferences_status_copy_diagnostics" = "Zkopírovat diagnostické údaje";
 "preferences_status_open_calendar_settings" = "Otevřít nastavení Kalendáře";
 "preferences_status_reconnect" = "Znovu připojit";

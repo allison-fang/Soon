@@ -19,56 +19,57 @@ struct ResolvedMeetingOpening: Equatable {
 /// instead of reaching into `Defaults` themselves. This collapses what used to
 /// be ~20 scattered `Defaults[…]` reads into one boundary.
 struct MeetingOpenSettings {
-    var defaultBrowser: Browser
     var providerBrowsers: [String: Browser]
     var providerOpeningModes: [String: String]
+    var installedApps: Set<MeetingOpeningMode>
     var runJoinEventScript: Bool
     var joinEventScriptLocation: URL?
 
     init(
-        defaultBrowser: Browser,
         providerBrowsers: [String: Browser],
         providerOpeningModes: [String: String] = [:],
+        installedApps: Set<MeetingOpeningMode> = [],
         runJoinEventScript: Bool,
         joinEventScriptLocation: URL?
     ) {
-        self.defaultBrowser = defaultBrowser
         self.providerBrowsers = providerBrowsers
         self.providerOpeningModes = providerOpeningModes
+        self.installedApps = installedApps
         self.runJoinEventScript = runJoinEventScript
         self.joinEventScriptLocation = joinEventScriptLocation
     }
 
     /// Resolves which browser to use for a service: an explicit override wins,
-    /// then the per-provider preference, then the app-wide default browser.
+    /// then the per-provider preference, then the Mac's default browser.
     func resolvedBrowser(for service: MeetingServices?, explicit: Browser?) -> Browser {
         if let explicit { return explicit }
         if let service, let preferred = providerBrowsers[service.rawValue] { return preferred }
-        return defaultBrowser
+        return systemDefaultBrowser
     }
 
     func resolvedOpening(
         for service: MeetingServices?,
         explicit browser: Browser?
     ) -> ResolvedMeetingOpening {
+        let serviceFallback = systemDefaultBrowser
         if let browser {
             if let service,
                let provider = MeetingProvider.provider(for: service),
                let mode = legacyOpeningMode(for: provider, browser: browser) {
-                return ResolvedMeetingOpening(mode: mode, browser: defaultBrowser)
+                return ResolvedMeetingOpening(mode: mode, browser: serviceFallback)
             }
             return ResolvedMeetingOpening(mode: nil, browser: browser)
         }
         guard let service,
               let provider = MeetingProvider.provider(for: service)
         else {
-            return ResolvedMeetingOpening(mode: nil, browser: defaultBrowser)
+            return ResolvedMeetingOpening(mode: nil, browser: serviceFallback)
         }
 
         let providerBrowser = providerBrowsers[provider.id]
         let fallbackBrowser = providerBrowser.flatMap {
             legacyOpeningMode(for: provider, browser: $0) == nil ? $0 : nil
-        } ?? defaultBrowser
+        } ?? serviceFallback
 
         if let storedID = providerOpeningModes[provider.id],
            let mode = MeetingOpeningMode(rawValue: storedID),
@@ -77,16 +78,21 @@ struct MeetingOpenSettings {
         }
         if let providerBrowser,
            let mode = legacyOpeningMode(for: provider, browser: providerBrowser) {
-            return ResolvedMeetingOpening(mode: mode, browser: defaultBrowser)
+            return ResolvedMeetingOpening(mode: mode, browser: serviceFallback)
+        }
+        if providerBrowser == nil,
+           provider.isFixedInPreferences,
+           let mode = provider.defaultOpeningMode(installedApps: installedApps) {
+            return ResolvedMeetingOpening(mode: mode, browser: serviceFallback)
         }
         return ResolvedMeetingOpening(mode: nil, browser: fallbackBrowser)
     }
 
     static var current: MeetingOpenSettings {
         MeetingOpenSettings(
-            defaultBrowser: Defaults[.defaultBrowser],
             providerBrowsers: Defaults[.providerBrowsers],
             providerOpeningModes: Defaults[.providerOpeningModes],
+            installedApps: InstalledMeetingApps.detect(),
             runJoinEventScript: Defaults[.runJoinEventScript],
             joinEventScriptLocation: Defaults[.joinEventScriptLocation]
         )
