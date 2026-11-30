@@ -41,6 +41,7 @@ public class CalendarSync: ObservableObject {
     @Published public private(set) var calendars: [MBCalendar] = []
     @Published public private(set) var events: [MBEvent] = []
     @Published public private(set) var providerHealth = ProviderHealth()
+    @Published public private(set) var isRefreshing = false
 
     var repository: CalendarRepository
     private let refreshInterval: TimeInterval
@@ -53,6 +54,10 @@ public class CalendarSync: ObservableObject {
     private var refreshCycleTask: Task<Void, Never>?
     private var providerGeneration = 0
     private var providerSwitchGeneration = 0
+    /// A queued fetch can start before the previous result reaches the sink.
+    private var refreshesInFlight = 0 {
+        didSet { isRefreshing = refreshesInFlight > 0 }
+    }
     /// Accounts added since their calendars were last listed. Each starts
     /// with every calendar on.
     private var newAccountIDs = Set<String>()
@@ -234,6 +239,7 @@ public class CalendarSync: ObservableObject {
         storeChangeCancellable?.cancel()
         storeChangeCancellable = nil
         cancellables.removeAll()
+        refreshesInFlight = 0
         repository.stop()
     }
 
@@ -279,7 +285,7 @@ public class CalendarSync: ObservableObject {
             throw CalendarSyncError.eventFetchFailed(error)
         }
 
-        let deduplicatedEvents = rawEvents.deduplicatedPreferringResolvedAttendee()
+        let deduplicatedEvents = rawEvents.deduplicatedPerCalendar()
 
         if !AppSettings.current.events.dismissedEvents.isEmpty {
             AppSettings.refreshDismissedEvents(using: deduplicatedEvents)
@@ -343,6 +349,7 @@ public class CalendarSync: ObservableObject {
                 let preservedEvents = self.events
                 let previousHealth = self.providerHealth
                 let providerGeneration = self.providerGeneration
+                self.refreshesInFlight += 1
                 return Deferred {
                     Future<RefreshResult, Never> { promise in
                         self.refreshCycleTask = Task { [weak self] in
@@ -414,10 +421,9 @@ public class CalendarSync: ObservableObject {
             }
             .receive(on: RunLoop.main)
             .sink { [weak self] result in
-                guard let self,
-                      result.providerGeneration == self.providerGeneration else {
-                    return
-                }
+                guard let self else { return }
+                self.refreshesInFlight = max(0, self.refreshesInFlight - 1)
+                guard result.providerGeneration == self.providerGeneration else { return }
                 self.calendars = result.calendars
                 self.events = result.events
                 self.providerHealth = result.health

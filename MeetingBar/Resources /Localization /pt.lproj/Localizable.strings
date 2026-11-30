@@ -188,6 +188,7 @@
 "timeline_accessibility_label" = "Linha do tempo com %d eventos";
 "preferences_appearance_events_no_meeting_link_title" = "Mostrar eventos sem ligação de reunião";
 "status_bar_popover_zoom_in" = "Ampliar";
+"status_bar_popover_updating" = "A atualizar…";
 "status_bar_popover_more" = "Mais";
 "status_bar_popover_open_google_calendar" = "Abrir Google Calendar";
 "status_bar_popover_open_fantastical" = "Abrir Fantastical";

@@ -115,7 +115,7 @@ final class GoogleCalendarAccountsReader {
         }
 
         return try GoogleAccountResults.combine(perAccount).values
-            .deduplicatedPreferringResolvedAttendee()
+            .deduplicatedPerCalendar()
     }
 
     /// Drops everything kept for a removed account.

@@ -231,6 +231,25 @@ final class NotificationSchedulerTests: BaseTestCase {
             })
     }
 
+    func testReconcileNotifiesOnceForMeetingOnTwoCalendars() async {
+        let sink = FakeNotificationRequestSink()
+        let scheduler = NotificationScheduler(sink: sink)
+        let copies = ["organizer@example.com", "guest@example.com"].map { calendarID in
+            makeFakeEvent(
+                id: "shared",
+                start: now.addingTimeInterval(600),
+                end: now.addingTimeInterval(2400),
+                withLink: true,
+                calendarID: calendarID
+            )
+        }.deduplicatedPerCalendar()
+
+        await scheduler.reconcile(events: copies, settings: allEnabled, now: now)
+
+        XCTAssertEqual(copies.count, 2)
+        XCTAssertEqual(sink.addedIdentifiers.count, 2, "one start + one end notification for the shared meeting")
+    }
+
     func testReconcileEmitsNothingWhenAllDisabled() async {
         let sink = FakeNotificationRequestSink()
         let scheduler = NotificationScheduler(sink: sink)

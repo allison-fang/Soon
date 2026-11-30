@@ -236,6 +236,7 @@
 "onboarding_setup_title" = "Soon configuratie";
 "onboarding_back" = "Terug";
 "status_bar_popover_zoom_in" = "Zoom in";
+"status_bar_popover_updating" = "Bijwerken…";
 "status_bar_popover_more" = "Meer";
 "status_bar_popover_open_google_calendar" = "Open Google Agenda";
 "status_bar_popover_open_fantastical" = "Open Fantastical";

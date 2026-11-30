@@ -238,6 +238,7 @@
 "status_bar_control_next_meeting" = "Sljedeći sastanak";
 "preferences_appearance_events_no_meeting_link_title" = "Prikaži događaje bez poveznice na sastanak";
 "status_bar_popover_zoom_in" = "Povećaj";
+"status_bar_popover_updating" = "Ažuriranje…";
 "status_bar_popover_more" = "Više";
 "status_bar_popover_open_google_calendar" = "Otvori Google kalendar";
 "status_bar_popover_open_fantastical" = "Otvori Fantastical";

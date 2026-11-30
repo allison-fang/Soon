@@ -44,6 +44,7 @@ struct AppState: Equatable {
     var activeProvider: EventStoreProvider = .macOSEventKit
     var providerChangeInProgress = false
     var providerHealth = ProviderHealth()
+    var isRefreshing = false
     /// An account add or reconnect is waiting for the user to finish signing in.
     var accountAuthorizationInProgress = false
     /// Why the latest account add or reconnect failed, until the next attempt.
@@ -110,6 +111,7 @@ enum AppAction {
     case eventsLoaded([MBEvent])
     case selectedCalendarsChanged([String])
     case providerHealthChanged(ProviderHealth)
+    case refreshActivityChanged(Bool)
     case calendarRefreshFailed(Error)
     case providerChanged(EventStoreProvider)
     case selectCalendar(id: String, selected: Bool)
@@ -168,6 +170,9 @@ struct AppEnvironment {
 
     /// Live connection and refresh health for the active provider.
     var providerHealthPublisher: AnyPublisher<ProviderHealth, Never>
+
+    /// Whether the active provider is fetching right now.
+    var refreshActivityPublisher: AnyPublisher<Bool, Never>
 
     /// Live selected-calendar IDs for the active provider.
     var selectedCalendarIDsPublisher: AnyPublisher<[String], Never>
@@ -254,6 +259,7 @@ struct AppEnvironment {
                 }
                 .eraseToAnyPublisher(),
             providerHealthPublisher: calendarSync.$providerHealth.eraseToAnyPublisher(),
+            refreshActivityPublisher: calendarSync.$isRefreshing.eraseToAnyPublisher(),
             selectedCalendarIDsPublisher: Defaults.publisher(
                 .selectedCalendarIDs,
                 options: [.initial]
@@ -337,10 +343,15 @@ struct AppEnvironment {
 /// All side effects are performed through `AppEnvironment`.
 @MainActor
 final class AppModel: ObservableObject {
+    /// Keeps "Updating…" readable instead of flickering on fast refreshes.
+    static let minimumRefreshIndicatorDuration: TimeInterval = 0.6
+
     @Published private(set) var state: AppState = AppState()
 
     private let environment: AppEnvironment
     private var refreshTask: Task<Void, Never>?
+    private var refreshIndicatorStart: Date?
+    private var refreshIndicatorTask: Task<Void, Never>?
     private var providerChangeTask: Task<Void, Never>?
     private var providerChangeGeneration = 0
     private var accountAuthorizationTask: Task<Void, Never>?
@@ -374,6 +385,14 @@ final class AppModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] health in
                 self?.send(.providerHealthChanged(health))
+            }
+            .store(in: &cancellables)
+
+        environment.refreshActivityPublisher
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] isRefreshing in
+                self?.send(.refreshActivityChanged(isRefreshing))
             }
             .store(in: &cancellables)
 
@@ -411,7 +430,7 @@ final class AppModel: ObservableObject {
             handleLifecycleAction(action)
         case .calendarStoreChanged, .refreshCalendars, .calendarsLoaded,
              .eventsLoaded, .selectedCalendarsChanged, .providerHealthChanged,
-             .calendarRefreshFailed, .providerChanged,
+             .refreshActivityChanged, .calendarRefreshFailed, .providerChanged,
              .selectCalendar, .changeProvider, .settingsChanged,
              .toggleMeetingTitleVisibility:
             handleCalendarAction(action)
@@ -551,6 +570,8 @@ final class AppModel: ObservableObject {
             state.selectedCalendarIDs = selectedCalendarIDs
         case .providerHealthChanged(let health):
             state.providerHealth = health
+        case .refreshActivityChanged(let isRefreshing):
+            updateRefreshIndicator(isRefreshing: isRefreshing)
         case .calendarRefreshFailed:
             break
         case .providerChanged(let provider):
@@ -751,6 +772,28 @@ final class AppModel: ObservableObject {
         }
     }
 
+    private func updateRefreshIndicator(isRefreshing: Bool) {
+        refreshIndicatorTask?.cancel()
+        refreshIndicatorTask = nil
+        if isRefreshing {
+            if !state.isRefreshing { refreshIndicatorStart = environment.clock.now() }
+            state.isRefreshing = true
+            return
+        }
+        guard state.isRefreshing else { return }
+        let shown = refreshIndicatorStart.map { environment.clock.now().timeIntervalSince($0) } ?? 0
+        let remaining = Self.minimumRefreshIndicatorDuration - shown
+        guard remaining > 0 else {
+            state.isRefreshing = false
+            return
+        }
+        refreshIndicatorTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(remaining * Double(NSEC_PER_SEC)))
+            guard let self, !Task.isCancelled else { return }
+            state.isRefreshing = false
+        }
+    }
+
     private func scheduleSnooze(
         eventID: String,
         action: NotificationEventTimeAction
@@ -766,6 +809,8 @@ final class AppModel: ObservableObject {
     private func cancelPendingOperations() {
         refreshTask?.cancel()
         refreshTask = nil
+        refreshIndicatorTask?.cancel()
+        refreshIndicatorTask = nil
         providerChangeTask?.cancel()
         providerChangeTask = nil
         providerChangeGeneration += 1

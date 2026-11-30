@@ -298,6 +298,35 @@ final class AppModelTests: BaseTestCase {
         XCTAssertEqual(harness.model.state.providerHealth, health)
     }
 
+    func testRefreshIndicatorStaysUpForTheMinimumDuration() async throws {
+        let harness = AppModelTestHarness()
+        _ = harness.model
+
+        harness.publishRefreshActivity(true)
+        await harness.flushAsyncActions()
+        XCTAssertTrue(harness.model.state.isRefreshing)
+
+        harness.publishRefreshActivity(false)
+        await harness.flushAsyncActions()
+        XCTAssertTrue(harness.model.state.isRefreshing)
+
+        try await Task.sleep(nanoseconds: UInt64((AppModel.minimumRefreshIndicatorDuration + 0.3) * 1e9))
+        XCTAssertFalse(harness.model.state.isRefreshing)
+    }
+
+    func testRefreshStartingDuringTheHoldKeepsTheIndicatorUp() async throws {
+        let harness = AppModelTestHarness()
+        _ = harness.model
+
+        harness.publishRefreshActivity(true)
+        harness.publishRefreshActivity(false)
+        harness.publishRefreshActivity(true)
+        await harness.flushAsyncActions()
+
+        try await Task.sleep(nanoseconds: UInt64((AppModel.minimumRefreshIndicatorDuration + 0.3) * 1e9))
+        XCTAssertTrue(harness.model.state.isRefreshing)
+    }
+
     func testNearestEventUsesInjectedClock() {
         let now = Date(timeIntervalSince1970: 1_700_000_000)
         let harness = AppModelTestHarness(now: now)

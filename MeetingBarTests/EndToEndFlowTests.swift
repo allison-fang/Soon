@@ -67,6 +67,7 @@ private final class EndToEndHarness {
                 .map { ($0, sync.repository.activeProviderName) }
                 .eraseToAnyPublisher(),
             providerHealthPublisher: sync.$providerHealth.eraseToAnyPublisher(),
+            refreshActivityPublisher: sync.$isRefreshing.eraseToAnyPublisher(),
             selectedCalendarIDsPublisher: Defaults.publisher(
                 .selectedCalendarIDs,
                 options: [.initial]
