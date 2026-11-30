@@ -18,10 +18,12 @@ public enum MBEventStatus: Int, Sendable {
 public struct MBEventOrganizer: Hashable, Sendable {
     let name: String
     let email: String?
+    let isCurrentUser: Bool
 
-    init(email: String? = nil, name: String?) {
+    init(email: String? = nil, name: String?, isCurrentUser: Bool = false) {
         self.email = email
         self.name = name ?? email ?? "status_bar_submenu_attendees_no_name".loco()
+        self.isCurrentUser = isCurrentUser
     }
 }
 

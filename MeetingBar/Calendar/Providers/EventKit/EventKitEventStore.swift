@@ -242,7 +242,11 @@ func mbEvent(from rawEvent: EKEvent, calendar: MBCalendar, customRegexes: [Strin
         status = .none
     }
 
-    let organizer = MBEventOrganizer(email: rawEvent.organizer?.url.absoluteString, name: rawEvent.organizer?.name)
+    let organizer = MBEventOrganizer(
+        email: rawEvent.organizer?.url.absoluteString,
+        name: rawEvent.organizer?.name,
+        isCurrentUser: rawEvent.organizer?.isCurrentUser ?? false
+    )
 
     var attendees: [MBEventAttendee] = []
 

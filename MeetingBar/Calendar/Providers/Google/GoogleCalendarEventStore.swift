@@ -654,7 +654,11 @@ final class GCEventStore: NSObject,
             }
 
             let organizerRaw = item["organizer"] as? [String: Any]
-            let organizer = MBEventOrganizer(email: organizerRaw?["email"] as? String, name: organizerRaw?["name"] as? String)
+            let organizer = MBEventOrganizer(
+                email: organizerRaw?["email"] as? String,
+                name: organizerRaw?["name"] as? String,
+                isCurrentUser: organizerRaw?["self"] as? Bool ?? false
+            )
 
             var attendees: [MBEventAttendee] = []
             let rawAttendees = item["attendees"] as? [[String: Any]] ?? []

@@ -52,6 +52,7 @@ final class GoogleCalendarParserTests: XCTestCase {
         XCTAssertEqual(event?.title, "Standup")
         XCTAssertEqual(event?.status, .confirmed)
         XCTAssertEqual(event?.organizer?.email, "organizer@example.com")
+        XCTAssertEqual(event?.organizer?.isCurrentUser, false)
         XCTAssertEqual(event?.attendees.first?.status, .accepted)
         // Phase 3 PR-B: Google conferenceData URL now flows through the
         // dedicated `conferenceURL` field instead of `url`. The plain
@@ -69,6 +70,20 @@ final class GoogleCalendarParserTests: XCTestCase {
         )
         XCTAssertEqual(event?.meetingLink?.service, .meet)
         XCTAssertFalse(event?.isAllDay ?? true)
+    }
+
+    func testOrganizerSelfMarksOrganizerCopy() {
+        let event = GCEventStore.GCParser.event(
+            from: [
+                "id": "event-organized",
+                "start": ["dateTime": "2026-04-24T10:00:00Z"],
+                "end": ["dateTime": "2026-04-24T10:30:00Z"],
+                "organizer": ["email": "user@example.com", "self": true]
+            ],
+            calendar: calendar
+        )
+
+        XCTAssertEqual(event?.organizer?.isCurrentUser, true)
     }
 
     func testHtmlLinkBecomesCalendarOpenURL() {
