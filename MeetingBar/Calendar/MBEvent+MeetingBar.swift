@@ -28,24 +28,42 @@ func getEventDateString(_ event: MBEvent) -> String {
 // MARK: - Filtering / next-event helpers
 
 public extension Array where Element == MBEvent {
-    /// Deduplicates events by `id`, keeping the copy that actually resolved
-    /// the current user's attendee entry.
+    /// Drops repeat fetches of an event through the same calendar, and keeps
+    /// every calendar's own copy of a shared meeting.
     ///
-    /// The same event can be fetched twice when it's visible through more
-    /// than one selected calendar (e.g. a work calendar also subscribed to
-    /// from a personal account). Both copies share the same event `id`, but
-    /// only the copy fetched through the calendar the user was actually
-    /// invited on resolves their attendee record — the other calendar's copy
-    /// has no matching attendee, so its `participationStatus` falls back to
-    /// `.unknown`/`.active` instead of the user's real RSVP. Picking whichever
-    /// copy happened to be fetched first (as a plain `Dictionary` uniquing
-    /// would) silently keeps the wrong one at random.
-    func deduplicatedPreferringResolvedAttendee() -> [MBEvent] {
-        Array(Dictionary(map { ($0.id, $0) }, uniquingKeysWith: { first, second in
-            let firstResolved = first.attendees.contains { $0.isCurrentUser }
-            let secondResolved = second.attendees.contains { $0.isCurrentUser }
-            return (secondResolved && !firstResolved) ? second : first
-        }).values)
+    /// Google gives every guest's copy of an event the same id, so an event
+    /// organized on one selected calendar and awaiting a reply on another
+    /// arrives twice with one id. Ids must stay unique, so every copy except
+    /// `preferredMeetingCopy` gets its calendar id appended.
+    func deduplicatedPerCalendar() -> [MBEvent] {
+        let perCalendar = Dictionary(
+            map { ("\($0.calendar.id)\n\($0.id)", $0) },
+            uniquingKeysWith: { first, _ in first }
+        ).values
+        return Dictionary(grouping: perCalendar, by: \.id).values.flatMap { copies -> [MBEvent] in
+            guard copies.count > 1, let kept = copies.preferredMeetingCopy else { return copies }
+            return copies.map { copy in
+                guard copy.calendar.id != kept.calendar.id else { return copy }
+                var renamed = copy
+                renamed.id = "\(copy.id):\(copy.calendar.id)"
+                return renamed
+            }
+        }
+    }
+
+    /// One copy of each meeting that appears on several selected calendars,
+    /// so it is notified and acted on once.
+    func oneCopyPerMeeting() -> [MBEvent] {
+        let kept = Set(
+            Dictionary(grouping: self) { MeetingKey(identifier: $0.scriptIdentifier, start: $0.startDate) }
+                .values.compactMap(\.preferredMeetingCopy?.id)
+        )
+        return filter { kept.contains($0.id) }
+    }
+
+    /// The organizer's copy, else the first calendar's, so the choice is stable across refreshes.
+    var preferredMeetingCopy: MBEvent? {
+        first { $0.organizer?.isCurrentUser == true } ?? self.min { $0.calendar.id < $1.calendar.id }
     }
 
     /// Returns only those events that pass all the user's Defaults filters.
@@ -77,4 +95,9 @@ public extension Array where Element == MBEvent {
         }
         return self[selected.sourceIndex]
     }
+}
+
+private struct MeetingKey: Hashable {
+    let identifier: String
+    let start: Date
 }

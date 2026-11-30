@@ -8,39 +8,71 @@ import XCTest
 @testable import MeetingBar
 
 final class MBEventDeduplicationTests: BaseTestCase {
-    func testPrefersCopyWithResolvedCurrentUserAttendee() {
-        let start = Date()
-        let end = start.addingTimeInterval(1800)
+    private let start = Date()
+    private var end: Date { start.addingTimeInterval(1800) }
 
-        // Same event ("Jordan / Dalila Recurring") fetched twice because it's
-        // visible through two selected calendars. Only the copy fetched via
-        // the calendar the user was actually invited on resolves their own
-        // attendee record.
-        let unresolvedCopy = makeFakeEvent(
-            id: "dalila-recurring-0917",
+    /// Google gives the organizer's and the guest's copies the same id.
+    private func organizerCopy() -> MBEvent {
+        makeFakeEvent(
+            id: "shared-meeting",
             start: start,
             end: end,
-            attendees: [
-                MBEventAttendee(email: "dalila@example.com", status: .accepted)
-            ]
+            calendarID: "organizer@example.com",
+            organizer: MBEventOrganizer(email: "organizer@example.com", name: "Organizer", isCurrentUser: true)
         )
-        let resolvedCopy = makeFakeEvent(
-            id: "dalila-recurring-0917",
+    }
+
+    private func guestCopy() -> MBEvent {
+        makeFakeEvent(
+            id: "shared-meeting",
             start: start,
             end: end,
-            attendees: [
-                MBEventAttendee(email: "dalila@example.com", status: .accepted),
-                MBEventAttendee(email: "jordan@example.com", status: .accepted, isCurrentUser: true)
-            ]
+            participationStatus: .pending,
+            calendarID: "guest@example.com",
+            organizer: MBEventOrganizer(email: "organizer@example.com", name: "Organizer")
         )
+    }
 
-        let result = [unresolvedCopy, resolvedCopy].deduplicatedPreferringResolvedAttendee()
-        XCTAssertEqual(result.count, 1)
-        XCTAssertTrue(result[0].attendees.contains { $0.isCurrentUser })
+    func testKeepsEachCalendarsCopyOfSharedMeeting() {
+        for events in [[organizerCopy(), guestCopy()], [guestCopy(), organizerCopy()]] {
+            let result = events.deduplicatedPerCalendar()
 
-        // Order shouldn't matter.
-        let reversedResult = [resolvedCopy, unresolvedCopy].deduplicatedPreferringResolvedAttendee()
-        XCTAssertEqual(reversedResult.count, 1)
-        XCTAssertTrue(reversedResult[0].attendees.contains { $0.isCurrentUser })
+            XCTAssertEqual(result.count, 2)
+            let organizer = result.first { $0.calendar.id == "organizer@example.com" }
+            let guest = result.first { $0.calendar.id == "guest@example.com" }
+            XCTAssertEqual(organizer?.id, "shared-meeting")
+            XCTAssertEqual(guest?.id, "shared-meeting:guest@example.com")
+            XCTAssertEqual(guest?.participationStatus, .pending)
+            XCTAssertEqual(guest?.scriptIdentifier, "shared-meeting")
+        }
+    }
+
+    func testDeduplicationIsStableWhenRepeated() {
+        let once = [organizerCopy(), guestCopy()].deduplicatedPerCalendar()
+        let twice = once.deduplicatedPerCalendar()
+
+        XCTAssertEqual(Set(twice.map(\.id)), Set(once.map(\.id)))
+    }
+
+    func testCollapsesRepeatFetchThroughSameCalendar() {
+        let result = [guestCopy(), guestCopy()].deduplicatedPerCalendar()
+
+        XCTAssertEqual(result.map(\.id), ["shared-meeting"])
+    }
+
+    func testOneCopyPerMeetingPrefersOrganizerCopy() {
+        let events = [guestCopy(), organizerCopy()].deduplicatedPerCalendar()
+
+        let result = events.oneCopyPerMeeting()
+
+        XCTAssertEqual(result.map(\.calendar.id), ["organizer@example.com"])
+    }
+
+    func testOneCopyPerMeetingKeepsSeparateMeetings() {
+        let other = makeFakeEvent(id: "other-meeting", start: start, end: end)
+
+        let result = [guestCopy(), other].oneCopyPerMeeting()
+
+        XCTAssertEqual(Set(result.map(\.id)), ["shared-meeting", "other-meeting"])
     }
 }

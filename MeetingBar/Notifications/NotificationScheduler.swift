@@ -113,6 +113,7 @@ final class NotificationScheduler {
         now: Date = Date()
     ) async {
         guard !isStopped, !Task.isCancelled else { return }
+        let events = events.oneCopyPerMeeting()
         let planningEvents = events.map(NotificationPlanningEvent.init(event:))
         let plans =
             NotificationPlanner

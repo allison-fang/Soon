@@ -75,7 +75,7 @@ struct GoogleCalendarDataReader {
         }
 
         return try GoogleCalendarBatchPolicy.finish(
-            events: events.deduplicatedPreferringResolvedAttendee(),
+            events: events.deduplicatedPerCalendar(),
             successfulCalendars: successfulCalendars,
             forbiddenErrors: forbiddenErrors
         )

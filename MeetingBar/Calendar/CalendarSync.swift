@@ -279,7 +279,7 @@ public class CalendarSync: ObservableObject {
             throw CalendarSyncError.eventFetchFailed(error)
         }
 
-        let deduplicatedEvents = rawEvents.deduplicatedPreferringResolvedAttendee()
+        let deduplicatedEvents = rawEvents.deduplicatedPerCalendar()
 
         if !AppSettings.current.events.dismissedEvents.isEmpty {
             AppSettings.refreshDismissedEvents(using: deduplicatedEvents)
