@@ -131,16 +131,14 @@ private final class EndToEndHarness {
 
     /// Installs the real in-app action sink (`NotificationActionHandler`) wired
     /// to this harness's model, holding it strongly (the runner keeps only a
-    /// weak reference). Used to exercise the fullscreen / script
+    /// weak reference). Used to exercise the fullscreen
     /// action path and its screen-lock gating end to end.
     func installActionSink(
-        showFullscreen: @escaping (MBEvent) -> Void = { _ in },
-        runEventStartScript: @escaping (MBEvent) -> Void = { _ in }
+        showFullscreen: @escaping (MBEvent) -> Void = { _ in }
     ) {
         let handler = NotificationActionHandler(
             isScreenLocked: { [weak self] in self?.model.state.screenIsLocked ?? false },
-            showFullscreen: { event, _ in showFullscreen(event) },
-            runEventStartScript: runEventStartScript
+            showFullscreen: { event, _ in showFullscreen(event) }
         )
         actionSink = handler
         scheduler.setActionSink(handler)

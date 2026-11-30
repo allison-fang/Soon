@@ -19,12 +19,10 @@ enum PermissionReporter {
         let googleAuthStatus: PermissionSnapshot.GoogleAuthStatus = provider == .googleCalendar
             ? (GCEventStore.shared.isAuthorized ? .authorized : .notAuthorized)
             : .notActive
-        let scriptFileExists = scriptExists()
         return PermissionSnapshot(
             calendarAccess: calendarAccess,
             notificationAccess: notificationAccess,
-            googleAuthStatus: googleAuthStatus,
-            scriptFileExists: scriptFileExists
+            googleAuthStatus: googleAuthStatus
         )
     }
 
@@ -63,15 +61,5 @@ enum PermissionReporter {
         case .provisional, .ephemeral: return .provisional
         @unknown default: return .notDetermined
         }
-    }
-
-    private static func scriptExists() -> Bool {
-        guard let dir = try? FileManager.default.url(
-            for: .applicationScriptsDirectory,
-            in: .userDomainMask,
-            appropriateFor: nil,
-            create: false
-        ) else { return false }
-        return FileManager.default.fileExists(atPath: dir.appendingPathComponent("eventStartScript.scpt").path)
     }
 }

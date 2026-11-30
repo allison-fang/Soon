@@ -9,7 +9,6 @@ import Foundation
 extension EventFilterSettings {
     static var current: EventFilterSettings {
         EventFilterSettings(
-            filterEventRegexes: Defaults[.filterEventRegexes],
             allDayEvents: EventFilterAllDayMode(Defaults[.allDayEvents]),
             eventsWithoutMeetingLink: EventFilterMeetingLinkMode(Defaults[.nonAllDayEvents]),
             hidesPendingEvents: Defaults[.showPendingEvents] == .hide,

@@ -10,7 +10,6 @@
 "window_title_preferences" = "Soon instellingen";
 "window_title_onboarding" = "Welkom bij Soon";
 "preferences_tab_calendars" = "Agenda's";
-"preferences_tab_advanced" = "Geavanceerd";
 
 // MARK: - Preferences General
 
@@ -18,7 +17,6 @@
 "preferences_general_option_preferred_language_title" = "Taal:";
 "preferences_general_option_preferred_language_system_value" = "Systeem";
 "general_meeting" = "Meeting";
-"general_when_event_starts" = "Wanneer meeting start";
 "preferences_general_shortcut_open_menu" = "Menu openen:";
 "preferences_general_shortcut_join_next" = "Deelnemen aan volgende meeting:";
 "preferences_general_shortcut_join_from_clipboard" = "Deelnemen aan meeting vanaf het klembord:";
@@ -79,18 +77,6 @@
 
 // MARK: - Preferences Advanced
 
-"preferences_advanced_apple_script_checkmark" = "Voer AppleScript uit bij het deelnemen";
-"preferences_advanced_apple_script_placeholder" = "# schrijf hier je script\nvertel de applicatie \"Muziek\" om te pauzeren";
-"preferences_advanced_test_script_on_next_event" = "Test bij de volgende meeting";
-"preferences_advanced_edit_script" = "Script bewerken";
-"preferences_advanced_save_script_button" = "Bewaar script";
-"preferences_advanced_wrong_location_title" = "Verkeerde locatie";
-"preferences_advanced_wrong_location_message" = "Kies alsjeblieft de Gebruiker → Bibliotheek → Application Scripts → com.allisonfang.Soon map";
-"preferences_advanced_event_regex_title" = "Aangepaste regexes om meeting uit te filteren";
-"preferences_advanced_regex_title" = "Aangepaste regexes voor meetinglink";
-"preferences_advanced_regex_add_button" = "Regex toevoegen";
-"preferences_advanced_regex_new_title" = "Voer regex in";
-"preferences_advanced_regex_new_cant_save_title" = "Kan regex niet opslaan";
 
 // MARK: - Status bar
 
@@ -114,8 +100,6 @@
 
 // MARK: - Preferences Calendars
 
-"preferences_advanced_wrong_location_button" = "Begrepen!";
-"preferences_advanced_regex_edit_button" = "Bewerken";
 "status_bar_section_join_current_meeting" = "Direct deelnemen aan huidige meeting";
 "status_bar_section_refresh_sources" = "Ververs bronnen";
 "notification_next_meeting_dismissed_message" = "Je kan afgewezen niet verwijderen uit snelle acties";
@@ -188,7 +172,6 @@
 "calendars_screen_select_calendar_title" = "Selecteer minimaal één agenda";
 "access_screen_access_denied_system_preferences_button" = "Systeeminstellingen";
 "status_bar_no_title" = "Geen titel";
-"status_bar_error_apple_script_title" = "AppleScrift fout";
 "status_bar_event_status_in" = "in %@";
 "preferences_appearance_status_bar_ongoing_title" = "Lopende activiteit tonen";
 "preferences_appearance_status_bar_ongoing_time_ten_after_value" = "10 min lang";
@@ -201,10 +184,6 @@
 "message_clipboard_invalid_text" = "Het klembord bevat geen meetinglink, dus de meeting kan niet worden gestart.";
 "message_clipboard_empty_title" = "Klembord is leeg";
 "message_clipboard_empty_text" = "Het klembord bevat geen inhoud, dus de meeting kan niet worden gestart.";
-"message_event_script_execution_failed_title" = "AppleScript-uitvoering mislukt";
-"message_event_script_execution_failed_text" = "Het script in %@ is mislukt: %@";
-"message_event_script_file_missing_title" = "AppleScript-bestand niet gevonden";
-"message_event_script_file_missing_text" = "Het bestand eventStartScript.scpt bestaat niet in %@.";
 "message_google_account_connected_title" = "Google-account verbonden";
 "message_google_account_connected_text" = "%@ is verbonden";
 "preferences_tab_meeting_opening" = "Meetinglinks";
@@ -212,20 +191,12 @@
 "preferences_tab_notifications" = "Meldingen";
 "preferences_section_general_settings_title" = "Instellen";
 "preferences_section_shortcuts_title" = "Sneltoetsen";
-"preferences_section_apple_script_hooks_title" = "AppleScript-hooks";
-"preferences_section_regex_filters_title" = "Regex-filters";
 "preferences_calendar_source_title" = "Agendabron";
 "preferences_status_state_ok" = "Bijgewerkt";
 "preferences_status_state_error" = "Je agenda’s konden niet worden geladen";
 "preferences_status_reconnect" = "Opnieuw verbinden";
 "preferences_status_open_calendar_settings" = "Agenda-instellingen openen";
 "preferences_status_copy_diagnostics" = "Diagnose kopiëren";
-"preferences_advanced_regex_duplicate_error" = "Deze regex bestaat al.";
-"preferences_advanced_regex_test_title" = "Meetinglink-regex testen";
-"preferences_advanced_regex_test_placeholder" = "Plak voorbeeldtekst van een meeting";
-"preferences_advanced_regex_test_button" = "Regex testen";
-"preferences_advanced_regex_test_match" = "Overeenkomst %@";
-"preferences_advanced_regex_test_no_match" = "Geen overeenkomst";
 "onboarding_continue" = "Doorgaan";
 "onboarding_done" = "Klaar";
 "onboarding_welcome_title" = "Welkom bij Soon";
@@ -246,7 +217,6 @@
 "status_bar_control_no_upcoming" = "Geen aankomende meetings";
 "status_bar_join_with_other_link" = "Deelnemen met andere link";
 "fullscreen_notification_dismiss_action" = "Sluiten";
-"preferences_advanced_script_link_only_help" = "Wordt alleen uitgevoerd voor evenementen met vergaderlinks.";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Opent Google Meet via de geïnstalleerde Chrome PWA indien beschikbaar. Valt anders terug op uw browser.";
 "preferences_meeting_opening_mode_jitsi_app" = "Jitsi App";

@@ -41,6 +41,8 @@ struct LinksTab: View {
                         Button(provider.displayName) { addRule(for: provider) }
                     }
                 }
+                .menuStyle(.borderedButton)
+                .menuIndicator(.hidden)
                 .fixedSize()
             }
         }

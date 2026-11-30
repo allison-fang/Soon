@@ -11,32 +11,11 @@ final class MeetingOpenerContractTests: XCTestCase {
         name: "Google Chrome", path: "/Applications/Google Chrome.app"
     )
 
-    private func settings(
-        script: Bool = false, modes: [String: String] = [:]
-    ) -> MeetingOpenSettings {
-        MeetingOpenSettings(
-            providerBrowsers: [:],
-            providerOpeningModes: modes,
-            runJoinEventScript: script,
-            joinEventScriptLocation: nil
-        )
+    private func settings(modes: [String: String] = [:]) -> MeetingOpenSettings {
+        MeetingOpenSettings(providerBrowsers: [:], providerOpeningModes: modes)
     }
 
-    func testEventOpeningRunsConfiguredScriptBeforeCorrectMeetingLink() throws {
-        let event = makeFakeEvent(
-            id: "zoom", start: now, end: now.addingTimeInterval(1800), withLink: true
-        )
-        let recorder = RecordingMeetingOpeningPerformer()
-
-        MeetingOpener.open(event: event, settings: settings(script: true), performer: recorder)
-
-        XCTAssertEqual(recorder.actions, [
-            .script("zoom"),
-            .meeting(.zoom, URL(string: "https://zoom.us/j/5551112222")!)
-        ])
-    }
-
-    func testDisabledScriptNeverRunsButMeetingStillOpens() {
+    func testEventOpeningOpensMeetingLink() {
         let event = makeFakeEvent(
             id: "zoom", start: now, end: now.addingTimeInterval(1800), withLink: true
         )
@@ -49,7 +28,7 @@ final class MeetingOpenerContractTests: XCTestCase {
         ])
     }
 
-    func testEventURLFallbackSkipsJoinScript() {
+    func testEventOpeningFallsBackToEventURL() {
         let fallbackURL = URL(string: "https://calendar.example.test/events/123")!
         let event = MBEvent(
             id: "calendar-only",
@@ -70,7 +49,7 @@ final class MeetingOpenerContractTests: XCTestCase {
         )
         let recorder = RecordingMeetingOpeningPerformer()
 
-        MeetingOpener.open(event: event, settings: settings(script: true), performer: recorder)
+        MeetingOpener.open(event: event, settings: settings(), performer: recorder)
 
         XCTAssertEqual(recorder.actions, [.eventURL(fallbackURL)])
     }
@@ -81,18 +60,18 @@ final class MeetingOpenerContractTests: XCTestCase {
         )
         let recorder = RecordingMeetingOpeningPerformer()
 
-        MeetingOpener.open(event: event, settings: settings(script: true), performer: recorder)
+        MeetingOpener.open(event: event, settings: settings(), performer: recorder)
 
         XCTAssertEqual(recorder.actions, [.missing("Event no-link")])
     }
 
-    func testOpenDirectMeetingLinkDoesNotRunJoinScript() {
+    func testOpenDirectMeetingLink() {
         let recorder = RecordingMeetingOpeningPerformer()
         let url = URL(string: "https://meet.google.com/abc-defg-hij")!
 
         MeetingOpener.open(
             meetingLink: MeetingLink(service: .meet, url: url),
-            settings: settings(script: true),
+            settings: settings(),
             performer: recorder
         )
 
@@ -225,9 +204,7 @@ final class MeetingOpenerContractTests: XCTestCase {
             providerBrowsers: [MeetingServices.meet.rawValue: alternateBrowser],
             providerOpeningModes: [
                 MeetingServices.meet.rawValue: MeetingOpeningMode.googleMeetPWA.rawValue
-            ],
-            runJoinEventScript: false,
-            joinEventScriptLocation: nil
+            ]
         )
 
         let opening = selected.resolvedOpening(for: .meet, explicit: nil)
@@ -238,17 +215,12 @@ final class MeetingOpenerContractTests: XCTestCase {
 
 private final class RecordingMeetingOpeningPerformer: MeetingOpeningPerforming {
     enum Action: Equatable {
-        case script(String)
         case meeting(MeetingServices?, URL)
         case eventURL(URL)
         case missing(String)
     }
 
     private(set) var actions: [Action] = []
-
-    func runJoinEventScriptIfConfigured(event: MBEvent) {
-        actions.append(.script(event.id))
-    }
 
     func openMeetingLink(_ service: MeetingServices?, _ url: URL) {
         actions.append(.meeting(service, url))

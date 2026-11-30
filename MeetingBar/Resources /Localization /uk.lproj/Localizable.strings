@@ -25,7 +25,6 @@
 
 "preferences_tab_general" = "Загальні";
 "preferences_tab_calendars" = "Календарі";
-"preferences_tab_advanced" = "Розширені";
 
 // MARK: - Preferences General
 
@@ -90,20 +89,6 @@
 
 // MARK: - Preferences Advanced
 
-"preferences_advanced_apple_script_checkmark" = "Запускати AppleScript при приєднанні до зустрічі";
-"preferences_advanced_apple_script_placeholder" = "# введіть свій скрипт тут\ntell application \"Music\" to pause";
-"preferences_advanced_test_script_on_next_event" = "Тестувати на наступній зустрічі";
-"preferences_advanced_edit_script" = "Редагувати скрипт";
-"preferences_advanced_save_script_button" = "Зберегти скрипт";
-"preferences_advanced_wrong_location_title" = "Некоректне розташування";
-"preferences_advanced_wrong_location_message" = "Будь ласка, виберіть теку User > Library > Application Scripts > com.allisonfang.Soon";
-"preferences_advanced_wrong_location_button" = "Зрозуміло!";
-"preferences_advanced_regex_title" = "Власні regex для посилань на зустрічі";
-"preferences_advanced_regex_add_button" = "Додати regex";
-"preferences_advanced_regex_edit_button" = "Редагувати";
-"preferences_advanced_regex_new_title" = "Введіть regex";
-"preferences_advanced_regex_new_cant_save_title" = "Ой леле! Не вдалось зберегти regex";
-"preferences_advanced_event_regex_title" = "Власні regex для відсіювання зустрічей";
 
 
 // MARK: - Status bar
@@ -148,7 +133,6 @@
 "status_bar_no_title" = "Без заголовка";
 "status_bar_event_status_now" = "триває (ще %@)";
 "status_bar_event_status_in" = "через %@";
-"status_bar_error_apple_script_title" = "AppleScript повернув помилку";
 "status_bar_error_link_missed_title" = "Ой леле! Не вдалось долучитись до %@";
 "status_bar_error_link_missed_message" = "Посилання не знайдено, або цей сервіс для зустрічей ще не підтримується";
 "status_bar_error_app_link_title" = "Ой леле! Не вдалось відкрити посилання на зустріч у застосунку %@";
@@ -164,7 +148,6 @@
 
 // MARK: - Shared
 
-"general_when_event_starts" = "Коли зустріч розпочинається";
 "general_one_minute_before" = "за 1 хвилину до початку";
 "general_three_minute_before" = "за 3 хвилини до початку";
 "general_five_minute_before" = "за 5 хвилин до початку";
@@ -213,10 +196,6 @@
 "message_clipboard_invalid_text" = "У буфері обміну немає посилання на зустріч, тому неможливо розпочати зустріч.";
 "message_clipboard_empty_title" = "Буфер обміну порожній";
 "message_clipboard_empty_text" = "Буфер обміну порожній, тому неможливо розпочати зустріч.";
-"message_event_script_execution_failed_title" = "Помилка виконання AppleScript";
-"message_event_script_execution_failed_text" = "Скрипт у %@ повернув помилку: %@";
-"message_event_script_file_missing_title" = "Файл AppleScript не знайдено";
-"message_event_script_file_missing_text" = "Файл eventStartScript.scpt не існує в %@.";
 "message_google_account_connected_title" = "Google акаунт підключено";
 "message_google_account_connected_text" = "%@ підключено";
 "preferences_tab_meeting_opening" = "Посилання на зустрічі";
@@ -224,20 +203,12 @@
 "preferences_tab_notifications" = "Сповіщення";
 "preferences_section_general_settings_title" = "Початкові налаштування";
 "preferences_section_shortcuts_title" = "Клавіатурні скорочення";
-"preferences_section_apple_script_hooks_title" = "AppleScript хуки";
-"preferences_section_regex_filters_title" = "Regex фільтри";
 "preferences_calendar_source_title" = "Джерело календаря";
 "preferences_status_state_ok" = "Актуально";
 "preferences_status_state_error" = "Не вдалося завантажити ваші календарі";
 "preferences_status_reconnect" = "Перепідключитись";
 "preferences_status_open_calendar_settings" = "Відкрити налаштування Календаря";
 "preferences_status_copy_diagnostics" = "Скопіювати діагностику";
-"preferences_advanced_regex_duplicate_error" = "Цей regex вже існує.";
-"preferences_advanced_regex_test_title" = "Тестувати regex для посилань на зустрічі";
-"preferences_advanced_regex_test_placeholder" = "Вставте текст події для перевірки";
-"preferences_advanced_regex_test_button" = "Тестувати regex";
-"preferences_advanced_regex_test_match" = "Знайдено збіг: %@";
-"preferences_advanced_regex_test_no_match" = "Збігів не знайдено";
 "status_bar_join_with_other_link" = "Приєднатись з іншим посиланням";
 "status_bar_control_actions" = "Дії зі зустріччю";
 "status_bar_control_stale" = "Оновлення не вдалось — відображаються останні відомі дані";
@@ -258,7 +229,6 @@
 "onboarding_calendar_selection_permission" = "Soon потрібен дозвіл, щоб бачити ваші календарі. Увімкніть його в Системних параметрах, а потім натисніть Оновити.";
 "onboarding_calendar_selection_reconnect" = "Google Calendar потребує повторного підключення.";
 "fullscreen_notification_dismiss_action" = "Закрити";
-"preferences_advanced_script_link_only_help" = "Виконується лише для подій із посиланнями на зустрічі.";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Відкриває Google Meet через встановлений Chrome PWA, якщо доступний. Інакше повертається до браузера.";
 "preferences_meeting_opening_mode_jitsi_app" = "Jitsi App";

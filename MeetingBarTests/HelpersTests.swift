@@ -165,17 +165,12 @@ final class DiagnosticsAdapterTests: BaseTestCase {
 
 private final class FakeMeetingOpeningPerformer: MeetingOpeningPerforming {
     enum Event: Equatable {
-        case script(eventID: String)
         case meetingLink(MeetingServices?, URL)
         case eventURL(URL)
         case missingLink(String)
     }
 
     private(set) var events: [Event] = []
-
-    func runJoinEventScriptIfConfigured(event: MBEvent) {
-        events.append(.script(eventID: event.id))
-    }
 
     func openMeetingLink(_ service: MeetingServices?, _ url: URL) {
         events.append(.meetingLink(service, url))
@@ -191,34 +186,12 @@ private final class FakeMeetingOpeningPerformer: MeetingOpeningPerforming {
 }
 
 final class MeetingOpenerTests: BaseTestCase {
-    func test_performRunsJoinScriptBeforeOpeningMeetingLinkWhenRequested() {
-        let performer = FakeMeetingOpeningPerformer()
-        let link = MeetingLink(service: .zoom, url: URL(string: "https://zoom.us/j/5551112222")!)
-        let event = makeFakeEvent(
-            id: "join-script",
-            start: Date().addingTimeInterval(60),
-            end: Date().addingTimeInterval(600),
-            withLink: true
-        )
-
-        MeetingOpener.perform(
-            .openMeetingLink(link, runJoinScript: true),
-            event: event,
-            performer: performer
-        )
-
-        XCTAssertEqual(performer.events, [
-            .script(eventID: event.id),
-            .meetingLink(.zoom, link.url)
-        ])
-    }
-
-    func test_performSkipsJoinScriptWhenOpeningMeetingLinkWithoutScript() {
+    func test_performOpensMeetingLink() {
         let performer = FakeMeetingOpeningPerformer()
         let link = MeetingLink(service: .meet, url: URL(string: "https://meet.google.com/abc-defg-hij")!)
 
         MeetingOpener.perform(
-            .openMeetingLink(link, runJoinScript: false),
+            .openMeetingLink(link),
             performer: performer
         )
 
@@ -244,8 +217,7 @@ final class MeetingOpenerTests: BaseTestCase {
         XCTAssertEqual(performer.events, [.missingLink("Planning")])
     }
 
-    func test_openEventBuildsActionFromEventAndDefaults() {
-        Defaults[.runJoinEventScript] = true
+    func test_openEventBuildsActionFromEvent() {
         let performer = FakeMeetingOpeningPerformer()
         let event = makeFakeEvent(
             id: "OPEN",
@@ -257,13 +229,11 @@ final class MeetingOpenerTests: BaseTestCase {
         MeetingOpener.open(event: event, performer: performer)
 
         XCTAssertEqual(performer.events, [
-            .script(eventID: event.id),
             .meetingLink(.zoom, URL(string: "https://zoom.us/j/5551112222")!)
         ])
     }
 
     func test_detectedTeamsURLsUseTeamsOpeningFlow() throws {
-        Defaults[.runJoinEventScript] = false
         let urls = [
             URL(string: "https://teams.microsoft.com/l/meetup-join/abc")!,
             URL(string: "https://teams.microsoft.com/meet/1234567890123?p=Aa1Bb2Cc3Dd4Ee5")!
@@ -282,20 +252,7 @@ final class MeetingOpenerTests: BaseTestCase {
         }
     }
 
-    func test_openMeetingLinkWithoutEventPayloadDoesNotRunJoinScript() {
-        Defaults[.runJoinEventScript] = true
-        let performer = FakeMeetingOpeningPerformer()
-        let link = MeetingLink(service: .meet, url: URL(string: "https://meet.google.com/abc-defg-hij")!)
-
-        MeetingOpener.open(meetingLink: link, performer: performer)
-
-        XCTAssertEqual(performer.events, [
-            .meetingLink(.meet, link.url)
-        ])
-    }
-
-    func test_openNoLinkEventDoesNotRunJoinScript() {
-        Defaults[.runJoinEventScript] = true
+    func test_openNoLinkEventNotifiesMissingLink() {
         let performer = FakeMeetingOpeningPerformer()
         let event = makeFakeEvent(
             id: "no-link",
@@ -365,9 +322,7 @@ final class MeetingOpenSettingsTests: BaseTestCase {
 
     private func settings(providerBrowsers: [String: Browser]) -> MeetingOpenSettings {
         MeetingOpenSettings(
-            providerBrowsers: providerBrowsers,
-            runJoinEventScript: false,
-            joinEventScriptLocation: nil
+            providerBrowsers: providerBrowsers
         )
     }
 
@@ -377,9 +332,7 @@ final class MeetingOpenSettingsTests: BaseTestCase {
     ) -> MeetingOpenSettings {
         MeetingOpenSettings(
             providerBrowsers: providerBrowsers,
-            providerOpeningModes: providerOpeningModes,
-            runJoinEventScript: false,
-            joinEventScriptLocation: nil
+            providerOpeningModes: providerOpeningModes
         )
     }
 
@@ -450,7 +403,6 @@ final class MeetingOpenSettingsTests: BaseTestCase {
         Defaults[.providerOpeningModes] = [
             MeetingServices.zoom.rawValue: MeetingOpeningMode.zoomWebApp.rawValue
         ]
-        Defaults[.runJoinEventScript] = true
 
         let snapshot = MeetingOpenSettings.current
         XCTAssertEqual(snapshot.providerBrowsers[MeetingServices.zoom.rawValue], zoom)
@@ -458,7 +410,6 @@ final class MeetingOpenSettingsTests: BaseTestCase {
             snapshot.providerOpeningModes[MeetingServices.zoom.rawValue],
             MeetingOpeningMode.zoomWebApp.rawValue
         )
-        XCTAssertTrue(snapshot.runJoinEventScript)
         // The per-provider preference still resolves through the snapshot.
         XCTAssertEqual(snapshot.resolvedBrowser(for: .zoom, explicit: nil), zoom)
     }
@@ -933,48 +884,6 @@ final class CalendarOpenURLTests: BaseTestCase {
             eventKitCalendarOpenURL(for: "EVENT-ID"),
             URL(string: "ical://ekevent/EVENT-ID")
         )
-    }
-}
-
-final class ScriptParameterTests: BaseTestCase {
-    func test_scriptParametersContainExpectedFieldCount() {
-        let event = makeFakeEvent(
-            id: "SP",
-            start: Date().addingTimeInterval(60),
-            end: Date().addingTimeInterval(600),
-            withLink: true
-        )
-        let params = createAppleScriptParametersForEvent(event: event)
-        // 14 fields: id, title, allDay, start, end, location, recurrent, attendeeCount,
-        // meetingURL, service, notes, calendarTitle, calendarSource, attendeesList
-        XCTAssertEqual(params.numberOfItems, 14)
-    }
-
-    func test_scriptParametersContainEventTitle() {
-        let event = makeFakeEvent(
-            id: "SP2",
-            start: Date().addingTimeInterval(60),
-            end: Date().addingTimeInterval(600),
-            withLink: false
-        )
-        let params = createAppleScriptParametersForEvent(event: event)
-        // Items are inserted at index 0 (end-of-list), so first inserted (id) is at index 1,
-        // second inserted (title) is at index 2.
-        let titleDescriptor = params.atIndex(2)
-        XCTAssertEqual(titleDescriptor?.stringValue, event.title)
-    }
-
-    func test_scriptParametersUsesEmptyPlaceholderWhenNoMeetingLink() {
-        let event = makeFakeEvent(
-            id: "SP3",
-            start: Date().addingTimeInterval(60),
-            end: Date().addingTimeInterval(600),
-            withLink: false
-        )
-        let params = createAppleScriptParametersForEvent(event: event)
-        // When no meeting link, params 9 (meetingURL) and 10 (service) are "EMPTY"
-        XCTAssertEqual(params.atIndex(9)?.stringValue, "EMPTY")
-        XCTAssertEqual(params.atIndex(10)?.stringValue, "EMPTY")
     }
 }
 

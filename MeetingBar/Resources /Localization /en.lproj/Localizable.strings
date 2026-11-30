@@ -12,7 +12,6 @@
 "general_delete" = "Delete";
 "general_save" = "Save";
 "general_meeting" = "Meeting";
-"general_when_event_starts" = "When event starts";
 "general_one_minute_before" = "1 minute before";
 "general_three_minute_before" = "3 minutes before";
 "general_five_minute_before" = "5 minutes before";
@@ -24,10 +23,6 @@
 "message_clipboard_invalid_text" = "Clipboard has no meeting link, so the meeting cannot be started.";
 "message_clipboard_empty_title" = "Clipboard is empty";
 "message_clipboard_empty_text" = "Clipboard has no content, so the meeting cannot be started.";
-"message_event_script_execution_failed_title" = "AppleScript execution failed";
-"message_event_script_execution_failed_text" = "The script in %@ failed: %@";
-"message_event_script_file_missing_title" = "AppleScript file not found";
-"message_event_script_file_missing_text" = "The eventStartScript.scpt file does not exist in %@.";
 "message_google_account_connected_title" = "Google Account connected";
 "message_google_account_connected_text" = "%@ is connected";
 
@@ -43,14 +38,11 @@
 "preferences_tab_meeting_opening" = "Meeting Links";
 "preferences_tab_menu_bar" = "Display";
 "preferences_tab_notifications" = "Notifications";
-"preferences_tab_advanced" = "Advanced";
 
 // MARK: - Preferences section titles
 
 "preferences_section_general_settings_title" = "Setup";
 "preferences_section_shortcuts_title" = "Keyboard shortcuts";
-"preferences_section_apple_script_hooks_title" = "AppleScript hooks";
-"preferences_section_regex_filters_title" = "Regex filters";
 
 // MARK: - Preferences Status
 
@@ -169,30 +161,6 @@
 
 // MARK: - Preferences Advanced
 
-"preferences_advanced_apple_script_checkmark" = "Run AppleScript when joining";
-"preferences_advanced_apple_script_placeholder" = "# write your script here\ntell application \"Music\" to pause";
-"preferences_advanced_run_script_before_event_start" = "Run AppleScript before events";
-"preferences_advanced_script_link_only_help" = "Runs only for events with meeting links.";
-"preferences_advanced_test_script_on_next_event" = "Test on next event";
-"preferences_advanced_edit_script" = "Edit script";
-"preferences_advanced_save_script_button" = "Save script";
-"preferences_advanced_wrong_location_title" = "Wrong location";
-"preferences_advanced_wrong_location_message" = "Please select the User → Library → Application Scripts → com.allisonfang.Soon folder";
-"preferences_advanced_wrong_location_button" = "Got it!";
-"preferences_advanced_script_save_failed_title" = "Cannot save AppleScript";
-"preferences_advanced_script_save_failed_message" = "Your changes have been kept. Please check access to the Application Scripts folder and try again. %@";
-"preferences_advanced_event_regex_title" = "Custom regexes to filter out meetings";
-"preferences_advanced_regex_title" = "Custom regexes for meeting link";
-"preferences_advanced_regex_add_button" = "Add regex";
-"preferences_advanced_regex_edit_button" = "Edit";
-"preferences_advanced_regex_new_title" = "Enter regex";
-"preferences_advanced_regex_new_cant_save_title" = "Can't save regex";
-"preferences_advanced_regex_duplicate_error" = "This regex already exists.";
-"preferences_advanced_regex_test_title" = "Test meeting link regex";
-"preferences_advanced_regex_test_placeholder" = "Paste sample event text";
-"preferences_advanced_regex_test_button" = "Test regex";
-"preferences_advanced_regex_test_match" = "Matched %@";
-"preferences_advanced_regex_test_no_match" = "No match";
 
 // MARK: - Status bar
 
@@ -278,7 +246,6 @@
 "status_bar_no_title" = "No title";
 "status_bar_event_status_now" = "now (%@ left)";
 "status_bar_event_status_in" = "in %@";
-"status_bar_error_apple_script_title" = "AppleScript error";
 "status_bar_error_link_missed_title" = "Ouch! Can't join the %@";
 "status_bar_error_link_missed_message" = "Link not found, or your meeting service is not yet supported";
 "status_bar_error_app_link_title" = "Oops! Unable to open the link in the %@";
@@ -343,7 +310,6 @@
 "link_url_cant_open_message" = "Ensure you have %@ installed, or open such links in a web browser from the preferences instead.";
 
 
-"preferences_advanced_script_hooks_help" = "Event-start scripts also run for events without meeting links. Join scripts run only when joining a meeting.";
 
 "preferences_meeting_opening_mode_tuple_app" = "Tuple app";
 

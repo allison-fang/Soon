@@ -213,9 +213,9 @@ final class WindowCoordinatorTests: XCTestCase {
         defer { window.close() }
         XCTAssertEqual(coordinator.preferencesNavigation.selectedTab, .general)
 
-        coordinator.preferencesNavigation.selectedTab = .advanced
+        coordinator.preferencesNavigation.selectedTab = .notifications
         open()
-        XCTAssertEqual(coordinator.preferencesNavigation.selectedTab, .advanced)
+        XCTAssertEqual(coordinator.preferencesNavigation.selectedTab, .notifications)
 
         open(.general)
         XCTAssertTrue(coordinator.preferencesWindow === window)

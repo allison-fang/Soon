@@ -9,7 +9,6 @@ import XCTest
 
 final class EventFilteringTests: XCTestCase {
     private func settings(
-        filterEventRegexes: [String] = [],
         allDayEvents: EventFilterAllDayMode = .show,
         eventsWithoutMeetingLink: EventFilterMeetingLinkMode = .show,
         hidesPendingEvents: Bool = false,
@@ -17,7 +16,6 @@ final class EventFilteringTests: XCTestCase {
         hidesDeclinedEvents: Bool = false
     ) -> EventFilterSettings {
         EventFilterSettings(
-            filterEventRegexes: filterEventRegexes,
             allDayEvents: allDayEvents,
             eventsWithoutMeetingLink: eventsWithoutMeetingLink,
             hidesPendingEvents: hidesPendingEvents,
@@ -118,16 +116,5 @@ final class EventFilteringTests: XCTestCase {
         let canceled = event(id: "canceled")
         let confirmed = event(id: "confirmed")
         XCTAssertEqual(filteredIDs([canceled, confirmed]), ["canceled", "confirmed"])
-    }
-
-    func testFilteredExcludesAllEventsMatchingRegex() {
-        let first = event(id: "filterout1", title: "filterout")
-        let second = event(id: "filterout2", title: "filterout")
-        let other = event(id: "other")
-
-        XCTAssertEqual(
-            filteredIDs([first, second, other], settings: settings(filterEventRegexes: ["filterout"])),
-            ["other"]
-        )
     }
 }

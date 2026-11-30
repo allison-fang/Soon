@@ -138,8 +138,7 @@ func openLinkFromClipboard() {
     let clipboardContent = pasteboard.string(forType: .string) ?? ""
 
     if !clipboardContent.isEmpty {
-        let meetingLink = detectMeetingLink(
-            clipboardContent, customRegexes: Defaults[.customRegexes])
+        let meetingLink = detectMeetingLink(clipboardContent)
 
         if let meetingLink = meetingLink {
             MeetingOpener.open(meetingLink: meetingLink)

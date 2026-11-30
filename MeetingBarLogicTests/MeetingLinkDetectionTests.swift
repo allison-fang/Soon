@@ -63,25 +63,4 @@ class MeetingLinkDetectionTests: XCTestCase {
             XCTAssertEqual(result, meeting)
         }
     }
-
-    func testDetectMeetingLinkUsesCustomRegexesFirst() throws {
-        let result = detectMeetingLink(
-            "Join https://example.test/rooms/weekly",
-            customRegexes: [#"https://example\.test/rooms/[^\s]+"#]
-        )
-
-        XCTAssertEqual(result?.service, .other)
-        XCTAssertEqual(result?.url.absoluteString, "https://example.test/rooms/weekly")
-    }
-
-    func testDetectMeetingLinkIgnoresInvalidCustomRegexes() throws {
-        let result = detectMeetingLink(
-            "Join https://meet.google.com/abc-defg-hij",
-            customRegexes: ["["]
-        )
-
-        XCTAssertEqual(result?.service, .meet)
-        XCTAssertEqual(result?.url.absoluteString, "https://meet.google.com/abc-defg-hij")
-    }
-
 }

@@ -119,16 +119,12 @@ final class NotificationSettingsFlowTests: BaseTestCase {
             NotificationRule(trigger: .eventStart, timing: .atTime, presentation: .system),
             NotificationRule(trigger: .eventStart, timing: .atTime, presentation: .fullscreen)
         ]
-        Defaults[.runEventStartScript] = true
-        Defaults[.eventStartScriptTime] = .atStart
-        Defaults[.eventStartScriptLocation] = URL(fileURLWithPath: "/tmp/meetingbar-settings-test.scpt")
         let harness = NotificationSettingsHarness(startsIn: 8)
         defer { harness.stop() }
         // A system request is added after the same reconcile schedules the in-app tasks.
         try await waitUntil { harness.sink.currentPendingRequests().count == 1 }
 
         Defaults[.notificationRules] = []
-        Defaults[.eventStartScriptLocation] = nil
         try await waitUntil { harness.sink.currentPendingRequests().isEmpty }
         let delay = max(harness.event.startDate.timeIntervalSinceNow + 0.2, 0)
         try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))

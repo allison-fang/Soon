@@ -6,7 +6,6 @@
 "general_delete" = "Töröl";
 "general_add" = "Hozzáad";
 "general_save" = "Ment";
-"general_when_event_starts" = "Esemény kezdetekor";
 "general_one_minute_before" = "1 perccel előtte";
 "general_three_minute_before" = "3 perccel előtte";
 "general_five_minute_before" = "5 perccel előtte";
@@ -16,12 +15,10 @@
 // MARK: - Preferences tabs
 
 "preferences_tab_general" = "Általános";
-"preferences_advanced_edit_script" = "Script szerkesztése";
 "preferences_appearance_events_tentative_title" = "Feltételes események megjelenítése";
 "preferences_appearance_status_bar_title_shorten_stepper" = "%d karakterre";
 "preferences_appearance_status_bar_next_event_toggle" = "Csak a hamarosan kezdődő események mutatása";
 "preferences_appearance_status_bar_next_event_stepper" = "%d perc";
-"preferences_advanced_apple_script_checkmark" = "AppleScript futtatása találkozóhoz való csatlakozásnál";
 "status_bar_section_tomorrow" = "Holnap";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "Ma és holnap";
 "preferences_appearance_events_past_title" = "Korábbi események megjelenítése";
@@ -34,12 +31,8 @@
 "preferences_appearance_menu_time_format_title" = "Időformátum:";
 "preferences_services_create_meeting_custom_url_placeholder" = "Légy szíves érvényes URL-t megadni (http:// vagy https://)";
 "preferences_calendars_provider_gcalendar_change_account" = "Google Fiók Váltása";
-"preferences_advanced_wrong_location_title" = "Téves hely";
-"preferences_advanced_wrong_location_button" = "Megértettem!";
-"preferences_advanced_regex_edit_button" = "Szerkesztés";
 "status_bar_section_today" = "Ma";
 "preferences_tab_calendars" = "Naptárak";
-"preferences_tab_advanced" = "Speciális";
 "preferences_general_option_login_launch" = "Indítás bejelentkezés után";
 "preferences_general_option_preferred_language_title" = "Nyelv:";
 "preferences_general_option_preferred_language_system_value" = "Rendszer";
@@ -54,7 +47,6 @@
 "preferences_services_link_default_browser_value" = "Alapértelmezett böngésző";
 "preferences_services_link_add_rule" = "Értekezlethivatkozás-szabály hozzáadása";
 "preferences_services_link_default_browser_named" = "Alapértelmezett böngésző (%@)";
-"preferences_advanced_wrong_location_message" = "Kérjük, válassza ki a Felhasználó → Könyvtár → Alkalmazás Scriptek → com.allisonfang.Soon mappa";
 "window_title_preferences" = "Soon Preferenciák";
 "preferences_general_shortcut_join_from_clipboard" = "Csatlakozás a találkozóhoz vágólapról:";
 "preferences_general_meeting_bar_description" = "Értekezlet-alkalmazás a Mac menüsorához. Lássa a következő értekezletét, élő visszaszámlálást és a napirendjét.";
@@ -63,8 +55,6 @@
 "preferences_appearance_status_bar_title_event_title_value" = "Esemény címe";
 "preferences_appearance_menu_time_format_12_hour_value" = "12 órás";
 "preferences_services_link_service_title" = "%@ linkek megnyitása ebben";
-"preferences_advanced_test_script_on_next_event" = "Tesztelés a következő eseményen";
-"preferences_advanced_save_script_button" = "Script mentése";
 "status_bar_menu_dismiss_next_meeting" = "Következő találkozó elbocsátása";
 "status_bar_section_refresh_sources" = "Források frissítése";
 "status_bar_menu_dismiss_curent_meeting" = "Jelenlegi találkozó elbocsátása";
@@ -86,10 +76,6 @@
 "message_clipboard_empty_title" = "A vágólap üres";
 "message_clipboard_invalid_text" = "A vágólap nem tartalmaz értekezlet-hivatkozást, ezért az értekezlet nem indítható el.";
 "message_clipboard_invalid_title" = "Érvénytelen URL";
-"message_event_script_execution_failed_text" = "A(z) %@ szkript sikertelen volt: %@";
-"message_event_script_execution_failed_title" = "AppleScript végrehajtása sikertelen";
-"message_event_script_file_missing_text" = "Az eventStartScript.scpt fájl nem létezik a(z) %@ könyvtárban.";
-"message_event_script_file_missing_title" = "AppleScript-fájl nem található";
 "message_google_account_connected_text" = "%@ csatlakoztatva";
 "message_google_account_connected_title" = "Google-fiók csatlakoztatva";
 "next_meeting_empty_message" = "Hurrá! Itt az ideje kakaót főzni";
@@ -118,18 +104,6 @@
 "onboarding_done" = "Kész";
 "onboarding_google_calendar_title" = "Google Naptár";
 "onboarding_welcome_title" = "Üdvözöljük a Soon-ban";
-"preferences_advanced_apple_script_placeholder" = "# írja ide a szkriptet\ntell application \"Music\" to pause";
-"preferences_advanced_event_regex_title" = "Egyéni reguláris kifejezések az értekezletek szűréséhez";
-"preferences_advanced_regex_add_button" = "Regex hozzáadása";
-"preferences_advanced_regex_duplicate_error" = "Ez a reguláris kifejezés már létezik.";
-"preferences_advanced_regex_new_cant_save_title" = "A regex nem menthető";
-"preferences_advanced_regex_new_title" = "Regex megadása";
-"preferences_advanced_regex_test_button" = "Regex tesztelése";
-"preferences_advanced_regex_test_match" = "Találat: %@";
-"preferences_advanced_regex_test_no_match" = "Nincs találat";
-"preferences_advanced_regex_test_placeholder" = "Illesszen be minta eseményszöveget";
-"preferences_advanced_regex_test_title" = "Értekezlet-hivatkozás regex tesztelése";
-"preferences_advanced_regex_title" = "Egyéni reguláris kifejezések az értekezlet-hivatkozáshoz";
 "preferences_appearance_events_show_events_for_title" = "Események megjelenítése ennyi időre:";
 "preferences_appearance_status_bar_icon_app_icon_value" = "\U00A0Soon";
 "preferences_appearance_status_bar_ongoing_time_ten_after_value" = "10 percig";
@@ -149,9 +123,7 @@
 "preferences_meeting_opening_mode_zoom_app" = "Zoom App";
 "preferences_meeting_opening_mode_zoom_web_app" = "Zoom Web App";
 "preferences_meeting_opening_mode_zoom_web_app_help" = "Megnyitja a támogatott Zoom értekezlet-hivatkozásokat a Zoom webes ügyfélben.";
-"preferences_section_apple_script_hooks_title" = "AppleScript horgok";
 "preferences_section_general_settings_title" = "Beállítás";
-"preferences_section_regex_filters_title" = "Regex-szűrők";
 "preferences_section_shortcuts_title" = "Billentyűparancsok";
 "preferences_status_copy_diagnostics" = "Diagnosztika másolása";
 "preferences_status_open_calendar_settings" = "Naptárbeállítások megnyitása";
@@ -175,7 +147,6 @@
 "status_bar_control_stale" = "A naptárfrissítés sikertelen volt – az utolsó ismert adatok megjelenítése";
 "status_bar_error_app_link_message" = "Győződjön meg arról, hogy a(z) %@ alkalmazás telepítve van, vagy nyissa meg az ilyen hivatkozásokat webböngészőben a beállításokban.";
 "status_bar_error_app_link_title" = "Hoppá! Nem sikerült megnyitni a hivatkozást a(z) %@-ban";
-"status_bar_error_apple_script_title" = "AppleScript hiba";
 "status_bar_error_link_missed_message" = "A hivatkozás nem található, vagy az értekezlet-szolgáltatás még nem támogatott";
 "status_bar_error_link_missed_title" = "Jaj! Nem sikerül csatlakozni a következőhöz: %@";
 "status_bar_event_dismissed_mark" = "értesítések kikapcsolva";
@@ -220,7 +191,6 @@
 "status_bar_submenu_undismiss_meeting" = "Értesítések bekapcsolása";
 "status_bar_whats_new" = "Mi újság?";
 "timeline_accessibility_label" = "Idővonal %d eseménnyel";
-"preferences_advanced_script_link_only_help" = "Csak értekezlet-hivatkozással rendelkező eseményeknél fut.";
 "preferences_appearance_events_no_meeting_link_title" = "Megbeszéléslink nélküli események megjelenítése";
 "status_bar_popover_zoom_in" = "Nagyítás";
 "status_bar_popover_more" = "Továbbiak";

@@ -187,21 +187,4 @@ final class GoogleRedirectCleanupTests: XCTestCase {
         let link = try XCTUnwrap(detectMeetingLink(text))
         XCTAssertEqual(link.url.absoluteString, "https://acme.zoom.us/j/555000111?pwd=ZzTop.1&jst=2")
     }
-
-    /// The custom-regex candidate source built its own text and cleaned
-    /// nothing, so for a self-hosted service — the reason custom regexes exist
-    /// — the only candidate carried an unparseable passcode.
-    func testCustomRegexCandidateIsCleanedToo() throws {
-        let notes = "Join https://www.google.com/url"
-            + "?q=https://meet.acmecorp.internal/room/42?pwd%3DAbCdEf.1%26jst%3D2&amp;sa=D&amp;usg=A1\n"
-        let pattern = #"https://meet\.acmecorp\.internal/[^\s]*"#
-
-        let link = try XCTUnwrap(MeetingLinkDetector.detect(
-            location: nil, eventURL: nil, notes: notes,
-            calendarEmail: nil, currentUserEmail: nil, customRegexes: [pattern]))
-
-        let pwd = URLComponents(url: link.url, resolvingAgainstBaseURL: false)?
-            .queryItems?.first { $0.name == "pwd" }?.value
-        XCTAssertEqual(pwd, "AbCdEf.1", "custom-regex candidate must carry a parseable pwd")
-    }
 }

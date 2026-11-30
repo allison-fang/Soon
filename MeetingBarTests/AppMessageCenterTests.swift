@@ -18,13 +18,6 @@ final class AppMessageMappingTests: XCTestCase {
             )
         )
     }
-
-    func testScriptFailuresRequireAlertPresentation() {
-        XCTAssertEqual(
-            AppMessage.eventScriptFileMissing(path: "/scripts").content.presentation,
-            .alert
-        )
-    }
 }
 
 final class AppMessageCenterTests: XCTestCase {
@@ -65,17 +58,6 @@ final class AppMessageCenterTests: XCTestCase {
         let center = makeCenter(notificationsEnabled: false, recorder: recorder)
 
         await center.present(.nextMeetingMissing)
-
-        let snapshot = await recorder.snapshot()
-        XCTAssertTrue(snapshot.notifications.isEmpty)
-        XCTAssertEqual(snapshot.alerts.count, 1)
-    }
-
-    func testForcedAlertSkipsNotificationCheck() async {
-        let recorder = MessageRecorder()
-        let center = makeCenter(notificationsEnabled: true, recorder: recorder)
-
-        await center.present(.eventScriptFileMissing(path: "/scripts"))
 
         let snapshot = await recorder.snapshot()
         XCTAssertTrue(snapshot.notifications.isEmpty)

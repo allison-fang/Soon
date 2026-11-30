@@ -27,7 +27,6 @@
 
 "preferences_tab_general" = "一般";
 "preferences_tab_calendars" = "カレンダー";
-"preferences_tab_advanced" = "高度な設定";
 
 // MARK: - Preferences General
 
@@ -94,19 +93,6 @@
 // MARK: - Preferences Advanced
 
 
-"preferences_advanced_apple_script_checkmark" = "参加時にAppleScriptを実行する";
-"preferences_advanced_apple_script_placeholder" = "# ここにスクリプトを書いてください\ntell application \"Music\" to pause";
-"preferences_advanced_test_script_on_next_event" = "次のイベントをテストする";
-"preferences_advanced_edit_script" = "スクリプトを編集";
-"preferences_advanced_save_script_button" = "保存";
-"preferences_advanced_wrong_location_title" = "場所が誤っています";
-"preferences_advanced_wrong_location_message" = "User > Library → Application Scripts → com.allisonfang.Soon フォルダを選択してください";
-"preferences_advanced_wrong_location_button" = "了解！";
-"preferences_advanced_regex_title" = "ミーティングリンク用のカスタム正規表現";
-"preferences_advanced_regex_add_button" = "正規表現を追加";
-"preferences_advanced_regex_edit_button" = "編集";
-"preferences_advanced_regex_new_title" = "正規表現を入力する";
-"preferences_advanced_regex_new_cant_save_title" = "正規表現を保存できませんでした";
 
 // MARK: - Status bar
 
@@ -151,7 +137,6 @@
 "status_bar_no_title" = "タイトルなし";
 "status_bar_event_status_now" = "現在 (残り %@)";
 "status_bar_event_status_in" = "まで%@";
-"status_bar_error_apple_script_title" = "AppleScriptエラー";
 "status_bar_error_link_missed_title" = "ギャー！%@ に参加できませんでした";
 "status_bar_error_link_missed_message" = "ミーティングリンクが登録されていないか、サポートされていないサービスです";
 "status_bar_error_app_link_title" = "おっと！ %@ アプリでリンクを開けません";
@@ -169,7 +154,6 @@
 // MARK: - Shared
 
 
-"general_when_event_starts" = "イベント開始時";
 "general_one_minute_before" = "1分前";
 "general_three_minute_before" = "3分前";
 "general_five_minute_before" = "5分前";
@@ -200,7 +184,6 @@
 
 "link_url_cant_open_title" = "ひえー！ %@ のリンクを開くことが出来ませんでした";
 "link_url_cant_open_message" = "%@ がインストールされていることを確認するか、代わりにウェブブラウザーでリンクを開いてください。";
-"preferences_advanced_event_regex_title" = "ミーティングをフィルターするための正規表現";
 "status_bar_menu_dismiss_curent_meeting" = "現在のミーティングを閉じる";
 "status_bar_menu_dismiss_next_meeting" = "次のミーティングを閉じる";
 "status_bar_menu_remove_all_dismissals" = "閉じたミーティングをすべて元に戻す";
@@ -215,10 +198,6 @@
 "message_clipboard_empty_title" = "クリップボードが空です";
 "message_clipboard_invalid_text" = "クリップボードにミーティングリンクがないため、ミーティングを開始できません。";
 "message_clipboard_invalid_title" = "有効なURLがありません";
-"message_event_script_execution_failed_text" = "%@ のスクリプトが失敗しました: %@";
-"message_event_script_execution_failed_title" = "AppleScriptの実行に失敗しました";
-"message_event_script_file_missing_text" = "eventStartScript.scptファイルが %@ に存在しません。";
-"message_event_script_file_missing_title" = "AppleScriptファイルが見つかりません";
 "message_google_account_connected_text" = "%@ が接続されました";
 "message_google_account_connected_title" = "Googleアカウントが接続されました";
 "onboarding_apple_calendar_title" = "Apple カレンダー";
@@ -229,16 +208,8 @@
 "onboarding_done" = "完了";
 "onboarding_google_calendar_title" = "Google カレンダー";
 "onboarding_welcome_title" = "Soonへようこそ";
-"preferences_advanced_regex_duplicate_error" = "この正規表現はすでに存在します。";
-"preferences_advanced_regex_test_button" = "正規表現をテスト";
-"preferences_advanced_regex_test_match" = "%@ が一致しました";
-"preferences_advanced_regex_test_no_match" = "一致なし";
-"preferences_advanced_regex_test_placeholder" = "サンプルイベントテキストを貼り付ける";
-"preferences_advanced_regex_test_title" = "ミーティングリンク正規表現をテスト";
 "preferences_calendar_source_title" = "カレンダーソース";
-"preferences_section_apple_script_hooks_title" = "AppleScriptフック";
 "preferences_section_general_settings_title" = "セットアップ";
-"preferences_section_regex_filters_title" = "正規表現フィルター";
 "preferences_section_shortcuts_title" = "キーボードショートカット";
 "preferences_status_copy_diagnostics" = "診断情報をコピー";
 "preferences_status_open_calendar_settings" = "カレンダー設定を開く";
@@ -265,7 +236,6 @@
 "preferences_appearance_status_bar_ongoing_time_ten_after_value" = "10分間";
 "preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "次のイベントの10分前まで";
 "preferences_appearance_status_bar_ongoing_title" = "進行中のイベントを表示";
-"preferences_advanced_script_link_only_help" = "ミーティングリンクがあるイベントのみ実行されます。";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "利用可能な場合、インストール済みのChrome PWAを通じてGoogle Meetを開きます。利用できない場合はブラウザに戻ります。";
 "preferences_meeting_opening_mode_jitsi_app" = "Jitsi App";

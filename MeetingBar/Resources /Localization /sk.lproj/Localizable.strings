@@ -7,7 +7,6 @@
 "general_delete" = "Odstrániť";
 "general_save" = "Uložiť";
 "general_meeting" = "Stretnutie";
-"general_when_event_starts" = "Pri začatí udalosti";
 "general_one_minute_before" = "1 minútu predtým";
 "general_three_minute_before" = "3 minúty predtým";
 "general_five_minute_before" = "5 minút predtým";
@@ -37,7 +36,6 @@
 // MARK: - Preferences Calendars
 
 "preferences_calendars_provider_gcalendar_change_account" = "Zmeniť Google účet";
-"preferences_advanced_regex_title" = "Vlastné regexy pre odkaz na stretnutie";
 
 // MARK: - Status bar
 
@@ -72,7 +70,6 @@
 
 "preferences_tab_general" = "Všeobecné";
 "preferences_tab_calendars" = "Kalendáre";
-"preferences_tab_advanced" = "Pokročilé";
 "preferences_general_shortcut_open_menu" = "Otvoriť menu:";
 "preferences_general_shortcut_join_next" = "Pripojiť sa k nasledujúcemu stretnutiu:";
 "preferences_general_shortcut_join_from_clipboard" = "Pripojiť sa k stretnutiu zo schránky:";
@@ -122,18 +119,6 @@
 
 // MARK: - Constants
 "next_meeting_empty_message" = "Hurá! Čas spraviť si kakao";
-"preferences_advanced_apple_script_checkmark" = "Pri pripájaní k schôdzi spustiť AppleScript";
-"preferences_advanced_apple_script_placeholder" = "# sem napíš svoj skript\ntell application \"Music\" to pause";
-"preferences_advanced_test_script_on_next_event" = "Vyskúšať pri nasledujúcej udalosti";
-"preferences_advanced_edit_script" = "Upraviť skript";
-"preferences_advanced_wrong_location_title" = "Nesprávne umiestnenie";
-"preferences_advanced_wrong_location_message" = "Vyber priečinok Užívateľ → Knižnica → Aplication Scripts → com.allisonfang.Soon";
-"preferences_advanced_wrong_location_button" = "Rozumiem!";
-"preferences_advanced_event_regex_title" = "Vlastné regexy na filtrovanie stretnutí";
-"preferences_advanced_regex_add_button" = "Pridať regex";
-"preferences_advanced_regex_edit_button" = "Upraviť";
-"preferences_advanced_regex_new_title" = "Zadaj regex";
-"preferences_advanced_regex_new_cant_save_title" = "Nie je možné uložiť regex";
 "status_bar_section_tomorrow" = "Zajtra";
 "status_bar_section_join_current_meeting" = "Pripojiť sa k aktuálnemu stretnutiu";
 "status_bar_menu_dismiss_curent_meeting" = "Zrušiť aktuálne stretnutie";
@@ -162,7 +147,6 @@
 "status_bar_no_title" = "Žiadny názov";
 "status_bar_event_status_now" = "teraz (zostáva %@)";
 "status_bar_event_status_in" = "za %@";
-"status_bar_error_apple_script_title" = "Chyba AppleScriptu";
 "status_bar_error_link_missed_message" = "Odkaz sa nenašiel alebo poskytovateľ vášho stretnutia ešte nie je podporovaný";
 "constants_meeting_service_phone" = "Telefónne číslo";
 
@@ -182,7 +166,6 @@
 "notifications_snooze_until_start" = "Odložiť do začatia";
 "notifications_snooze_for" = "Odložiť o %@ min";
 "notifications_meetingbar_join_event_action" = "Pripojiť sa";
-"preferences_advanced_save_script_button" = "Uložiť skript";
 "status_bar_submenu_status_pending" = " ⏳ Čakajúce";
 "status_bar_submenu_duration_all_day" = "%@ - %@ (%@ minút)";
 "status_bar_submenu_status_accepted" = " 👍 Prijaté";
@@ -204,10 +187,6 @@
 "message_clipboard_empty_title" = "Schránka je prázdna";
 "message_clipboard_invalid_text" = "Schránka neobsahuje odkaz na stretnutie, preto nie je možné spustiť stretnutie.";
 "message_clipboard_invalid_title" = "Neplatná URL";
-"message_event_script_execution_failed_text" = "Skript v %@ zlyhal: %@";
-"message_event_script_execution_failed_title" = "Spustenie AppleScript zlyhalo";
-"message_event_script_file_missing_text" = "Súbor eventStartScript.scpt neexistuje v %@.";
-"message_event_script_file_missing_title" = "Súbor AppleScript sa nenašiel";
 "message_google_account_connected_text" = "%@ je pripojený";
 "message_google_account_connected_title" = "Účet Google pripojený";
 "onboarding_apple_calendar_title" = "Kalendár Apple";
@@ -218,16 +197,8 @@
 "onboarding_done" = "Hotovo";
 "onboarding_google_calendar_title" = "Kalendár Google";
 "onboarding_welcome_title" = "Vitajte v Soon";
-"preferences_advanced_regex_duplicate_error" = "Tento regulárny výraz už existuje.";
-"preferences_advanced_regex_test_button" = "Testovať regex";
-"preferences_advanced_regex_test_match" = "Zhoda: %@";
-"preferences_advanced_regex_test_no_match" = "Žiadna zhoda";
-"preferences_advanced_regex_test_placeholder" = "Vložte vzorový text udalosti";
-"preferences_advanced_regex_test_title" = "Testovať regex odkazu na stretnutie";
 "preferences_calendar_source_title" = "Zdroj kalendára";
-"preferences_section_apple_script_hooks_title" = "Háčiky AppleScript";
 "preferences_section_general_settings_title" = "Úvodné nastavenie";
-"preferences_section_regex_filters_title" = "Filtre regex";
 "preferences_section_shortcuts_title" = "Klávesové skratky";
 "preferences_status_copy_diagnostics" = "Kopírovať diagnostiku";
 "preferences_status_open_calendar_settings" = "Otvoriť nastavenia kalendára";
@@ -250,7 +221,6 @@
 "status_bar_join_with_other_link" = "Pripojiť sa iným odkazom";
 "timeline_accessibility_label" = "Časová os s %d udalosťami";
 "fullscreen_notification_dismiss_action" = "Zamietnuť";
-"preferences_advanced_script_link_only_help" = "Spustí sa iba pre udalosti s odkazmi na stretnutia.";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Otvorí Google Meet cez nainštalovaný Chrome PWA, keď je dostupný. Inak sa vráti k prehliadaču.";
 "preferences_meeting_opening_mode_jitsi_app" = "Jitsi App";

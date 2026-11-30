@@ -180,8 +180,7 @@ final class DiagnosticsReportTests: XCTestCase {
             input.permissions = PermissionSnapshot(
                 calendarAccess: access,
                 notificationAccess: .authorized,
-                googleAuthStatus: .notActive,
-                scriptFileExists: false
+                googleAuthStatus: .notActive
             )
             let report = DiagnosticsReport.text(from: input)
             XCTAssertTrue(report.contains("Calendar permission: \(label)"))

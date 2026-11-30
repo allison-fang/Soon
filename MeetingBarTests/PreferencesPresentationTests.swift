@@ -51,8 +51,7 @@ final class PreferencesPresentationTests: XCTestCase {
                 .calendars,
                 .meetingOpening,
                 .menuBar,
-                .notifications,
-                .advanced
+                .notifications
             ]
         )
         XCTAssertEqual(
@@ -62,8 +61,7 @@ final class PreferencesPresentationTests: XCTestCase {
                 "preferences_tab_calendars",
                 "preferences_tab_meeting_opening",
                 "preferences_tab_menu_bar",
-                "preferences_tab_notifications",
-                "preferences_tab_advanced"
+                "preferences_tab_notifications"
             ]
         )
         XCTAssertEqual(
@@ -73,8 +71,7 @@ final class PreferencesPresentationTests: XCTestCase {
                 "calendar",
                 "arrow.up.right.square",
                 "menubar.rectangle",
-                "bell",
-                "slider.horizontal.3"
+                "bell"
             ]
         )
     }
@@ -86,7 +83,7 @@ final class PreferencesPresentationTests: XCTestCase {
     func testPreferencesSidebarListsTabsInProductOrder() {
         XCTAssertEqual(
             PreferencesTab.allCases,
-            [.general, .calendars, .meetingOpening, .menuBar, .notifications, .advanced]
+            [.general, .calendars, .meetingOpening, .menuBar, .notifications]
         )
     }
 
@@ -459,52 +456,6 @@ final class PreferencesPresentationTests: XCTestCase {
 
         XCTAssertEqual(presentation.connectionState, .accountsNeedAttention)
         XCTAssertNil(presentation.notice, "The account shows its own problem")
-    }
-
-    func testRegexDraftDoesNotMutateOriginalListBeforeSave() {
-        let regexes = ["meet\\.google\\.com", "zoom\\.us"]
-
-        let draft = RegexEditDraft.editing(regexes[0])
-
-        XCTAssertEqual(draft.originalValue, regexes[0])
-        XCTAssertEqual(draft.value, regexes[0])
-        XCTAssertEqual(regexes, ["meet\\.google\\.com", "zoom\\.us"])
-    }
-
-    func testSavingRegexDraftReplacesOriginalInPlace() {
-        var draft = RegexEditDraft.editing("meet\\.google\\.com")
-        draft.value = "teams\\.microsoft\\.com"
-
-        XCTAssertEqual(
-            RegexListEditingPolicy.saving(
-                draft,
-                in: ["meet\\.google\\.com", "zoom\\.us"]
-            ),
-            .saved(["teams\\.microsoft\\.com", "zoom\\.us"])
-        )
-    }
-
-    func testSavingRegexDraftPreventsDuplicates() {
-        var draft = RegexEditDraft.editing("meet\\.google\\.com")
-        draft.value = "zoom\\.us"
-
-        XCTAssertEqual(
-            RegexListEditingPolicy.saving(
-                draft,
-                in: ["meet\\.google\\.com", "zoom\\.us"]
-            ),
-            .duplicate
-        )
-    }
-
-    func testSavingNewRegexAppendsWithoutChangingExistingValues() {
-        var draft = RegexEditDraft.adding()
-        draft.value = "teams\\.microsoft\\.com"
-
-        XCTAssertEqual(
-            RegexListEditingPolicy.saving(draft, in: ["zoom\\.us"]),
-            .saved(["zoom\\.us", "teams\\.microsoft\\.com"])
-        )
     }
 
     func testMeetingProviderBrowserSelectionPersistsAndClearsOverrides() {

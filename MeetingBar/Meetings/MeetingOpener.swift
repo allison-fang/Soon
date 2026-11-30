@@ -12,7 +12,7 @@ struct ResolvedMeetingOpening: Equatable {
 }
 
 /// Value snapshot of the settings the opening path needs: per-provider browser
-/// preferences and the join-event script configuration.
+/// and opening-mode preferences.
 ///
 /// `current` is the single place opening-related `Defaults` are read; the
 /// strategies, performer, and `MeetingOpener.open` all receive this snapshot
@@ -22,21 +22,15 @@ struct MeetingOpenSettings {
     var providerBrowsers: [String: Browser]
     var providerOpeningModes: [String: String]
     var installedApps: Set<MeetingOpeningMode>
-    var runJoinEventScript: Bool
-    var joinEventScriptLocation: URL?
 
     init(
         providerBrowsers: [String: Browser],
         providerOpeningModes: [String: String] = [:],
-        installedApps: Set<MeetingOpeningMode> = [],
-        runJoinEventScript: Bool,
-        joinEventScriptLocation: URL?
+        installedApps: Set<MeetingOpeningMode> = []
     ) {
         self.providerBrowsers = providerBrowsers
         self.providerOpeningModes = providerOpeningModes
         self.installedApps = installedApps
-        self.runJoinEventScript = runJoinEventScript
-        self.joinEventScriptLocation = joinEventScriptLocation
     }
 
     /// Resolves which browser to use for a service: an explicit override wins,
@@ -92,9 +86,7 @@ struct MeetingOpenSettings {
         MeetingOpenSettings(
             providerBrowsers: Defaults[.providerBrowsers],
             providerOpeningModes: Defaults[.providerOpeningModes],
-            installedApps: InstalledMeetingApps.detect(),
-            runJoinEventScript: Defaults[.runJoinEventScript],
-            joinEventScriptLocation: Defaults[.joinEventScriptLocation]
+            installedApps: InstalledMeetingApps.detect()
         )
     }
 }
@@ -110,7 +102,6 @@ func legacyOpeningMode(
 }
 
 protocol MeetingOpeningPerforming {
-    func runJoinEventScriptIfConfigured(event: MBEvent)
     func openMeetingLink(_ service: MeetingServices?, _ url: URL)
     func openEventURL(_ url: URL)
     func notifyMissingLink(title: String)
@@ -118,34 +109,6 @@ protocol MeetingOpeningPerforming {
 
 struct SystemMeetingOpeningPerformer: MeetingOpeningPerforming {
     var settings: MeetingOpenSettings
-
-    func runJoinEventScriptIfConfigured(event: MBEvent) {
-        guard settings.runJoinEventScript,
-              let scriptLocation = settings.joinEventScriptLocation,
-              event.meetingLink != nil
-        else { return }
-        let scriptURL = scriptLocation.appendingPathComponent("joinEventScript.scpt")
-        let task: NSUserAppleScriptTask
-        do {
-            task = try NSUserAppleScriptTask(url: scriptURL)
-        } catch {
-            AppMessageCenter.shared.post(
-                .joinScriptFailed(description: error.localizedDescription)
-            )
-            return
-        }
-
-        // Join hooks use the same documented event payload contract as
-        // event-start hooks.
-        let appleEvent = createAppleScriptEvent(event: event, type: .meetingStart)
-        task.execute(withAppleEvent: appleEvent) { _, error in
-            if let error {
-                AppMessageCenter.shared.post(
-                    .joinScriptFailed(description: error.localizedDescription)
-                )
-            }
-        }
-    }
 
     func openMeetingLink(_ service: MeetingServices?, _ url: URL) {
         openMeetingURL(service, url, nil, settings: settings)
@@ -173,13 +136,11 @@ enum MeetingOpener {
                 title: event.title,
                 meetingLink: event.meetingLink,
                 eventURL: event.url
-            ),
-            runJoinEventScript: settings.runJoinEventScript
+            )
         )
 
         perform(
             action,
-            event: event,
             performer: performer ?? SystemMeetingOpeningPerformer(settings: settings)
         )
     }
@@ -190,21 +151,17 @@ enum MeetingOpener {
         performer: (any MeetingOpeningPerforming)? = nil
     ) {
         perform(
-            .openMeetingLink(meetingLink, runJoinScript: false),
+            .openMeetingLink(meetingLink),
             performer: performer ?? SystemMeetingOpeningPerformer(settings: settings)
         )
     }
 
     static func perform(
         _ action: MeetingOpeningAction,
-        event: MBEvent? = nil,
         performer: any MeetingOpeningPerforming
     ) {
         switch action {
-        case let .openMeetingLink(meetingLink, runJoinScript):
-            if runJoinScript, let event {
-                performer.runJoinEventScriptIfConfigured(event: event)
-            }
+        case let .openMeetingLink(meetingLink):
             performer.openMeetingLink(meetingLink.service, meetingLink.url)
         case let .openEventURL(eventURL):
             performer.openEventURL(eventURL)

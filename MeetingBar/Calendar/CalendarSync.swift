@@ -292,7 +292,6 @@ public class CalendarSync: ObservableObject {
         let defaultsPub = Defaults.publisher(keys:
             .selectedCalendarIDs,
             .showEventsForPeriod,
-            .customRegexes,
             .declinedEventsAppereance,
             .showPendingEvents,
             .showTentativeEvents,

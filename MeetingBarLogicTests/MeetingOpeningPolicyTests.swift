@@ -11,32 +11,17 @@ final class MeetingOpeningPolicyTests: XCTestCase {
     private let meetingURL = URL(string: "https://meet.google.com/abc-defg-hij")!
     private let eventURL = URL(string: "https://calendar.example.test/event")!
 
-    func testMeetingLinkWinsOverEventURLAndRunsJoinScriptWhenEnabled() {
+    func testMeetingLinkWinsOverEventURL() {
         let meetingLink = MeetingLink(service: .meet, url: meetingURL)
         let action = MeetingOpeningPolicy.action(
             for: MeetingOpeningEvent(
                 title: "Standup",
                 meetingLink: meetingLink,
                 eventURL: eventURL
-            ),
-            runJoinEventScript: true
+            )
         )
 
-        XCTAssertEqual(action, .openMeetingLink(meetingLink, runJoinScript: true))
-    }
-
-    func testMeetingLinkDoesNotRunJoinScriptWhenDisabled() {
-        let meetingLink = MeetingLink(service: .zoom, url: meetingURL)
-        let action = MeetingOpeningPolicy.action(
-            for: MeetingOpeningEvent(
-                title: "Standup",
-                meetingLink: meetingLink,
-                eventURL: nil
-            ),
-            runJoinEventScript: false
-        )
-
-        XCTAssertEqual(action, .openMeetingLink(meetingLink, runJoinScript: false))
+        XCTAssertEqual(action, .openMeetingLink(meetingLink))
     }
 
     func testEventURLIsFallbackWhenMeetingLinkMissing() {
@@ -45,8 +30,7 @@ final class MeetingOpeningPolicyTests: XCTestCase {
                 title: "Standup",
                 meetingLink: nil,
                 eventURL: eventURL
-            ),
-            runJoinEventScript: true
+            )
         )
 
         XCTAssertEqual(action, .openEventURL(eventURL))
@@ -58,8 +42,7 @@ final class MeetingOpeningPolicyTests: XCTestCase {
                 title: "Standup",
                 meetingLink: nil,
                 eventURL: nil
-            ),
-            runJoinEventScript: true
+            )
         )
 
         XCTAssertEqual(action, .notifyMissingLink(title: "Standup"))

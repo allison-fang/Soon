@@ -111,17 +111,6 @@ final class EventFilterSettingsAdapterTests: BaseTestCase {
         Defaults[.declinedEventsAppereance] = .show_inactive
         XCTAssertFalse(EventFilterSettings.current.hidesDeclinedEvents)
     }
-
-    // MARK: filterEventRegexes pass-through
-
-    func test_filterEventRegexes_passedThrough() {
-        Defaults[.filterEventRegexes] = ["standup", #"[Dd]aily"#]
-        XCTAssertEqual(EventFilterSettings.current.filterEventRegexes, ["standup", #"[Dd]aily"#])
-    }
-
-    func test_filterEventRegexes_emptyByDefault() {
-        XCTAssertTrue(EventFilterSettings.current.filterEventRegexes.isEmpty)
-    }
 }
 
 // MARK: - StatusBarPresentationSettings adapter

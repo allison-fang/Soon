@@ -372,12 +372,6 @@ final class AppSettingsTests: BaseTestCase {
 
     // MARK: - EventDisplaySettings
 
-    func testEventDisplaySettings_filterEventRegexes() {
-        Defaults[.filterEventRegexes] = ["standup", "lunch"]
-        XCTAssertEqual(
-            AppSettings.current.events.filterEventRegexes, ["standup", "lunch"])
-    }
-
     func testEventDisplaySettings_showEventsForPeriod() {
         Defaults[.showEventsForPeriod] = .today
         XCTAssertEqual(AppSettings.current.events.showEventsForPeriod, .today)
@@ -455,13 +449,6 @@ final class AppSettingsTests: BaseTestCase {
         XCTAssertEqual(refreshed?.lastModifiedDate, dismissedAt)
         // End date is refreshed from the current event.
         XCTAssertEqual(refreshed?.eventEndDate, currentEvent.endDate)
-    }
-
-    // MARK: - AdvancedSettings
-
-    func testAdvancedSettings_runJoinEventScript() {
-        Defaults[.runJoinEventScript] = true
-        XCTAssertTrue(AppSettings.current.advanced.runJoinEventScript)
     }
 
     // MARK: - currentForScheduler integration

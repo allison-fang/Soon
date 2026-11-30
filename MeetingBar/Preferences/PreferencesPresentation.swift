@@ -39,7 +39,6 @@ enum PreferencesTab: CaseIterable, Hashable {
     case meetingOpening
     case menuBar
     case notifications
-    case advanced
 
     static let defaultSelection: PreferencesTab = .general
 
@@ -57,8 +56,6 @@ enum PreferencesTab: CaseIterable, Hashable {
             "preferences_tab_menu_bar"
         case .notifications:
             "preferences_tab_notifications"
-        case .advanced:
-            "preferences_tab_advanced"
         }
     }
 
@@ -74,8 +71,6 @@ enum PreferencesTab: CaseIterable, Hashable {
             "menubar.rectangle"
         case .notifications:
             "bell"
-        case .advanced:
-            "slider.horizontal.3"
         }
     }
 
@@ -393,55 +388,6 @@ enum BrowserPickerOptions {
 
     static func selection(_ browser: Binding<Browser>) -> Binding<Browser> {
         Binding(get: { browser.wrappedValue.pickerValue }, set: { browser.wrappedValue = $0 })
-    }
-}
-
-struct RegexEditDraft: Equatable, Identifiable {
-    let originalValue: String?
-    var value: String
-
-    /// Identity for `.sheet(item:)` presentation. `nil` originalValue (an add)
-    /// gets a distinct id from any edit so the editor rebuilds with the right
-    /// seed value each time it is presented.
-    var id: String { originalValue ?? "" }
-
-    static func adding() -> RegexEditDraft {
-        RegexEditDraft(originalValue: nil, value: "")
-    }
-
-    static func editing(_ regex: String) -> RegexEditDraft {
-        RegexEditDraft(originalValue: regex, value: regex)
-    }
-}
-
-enum RegexListSaveResult: Equatable {
-    case saved([String])
-    case duplicate
-    case originalMissing
-}
-
-enum RegexListEditingPolicy {
-    static func saving(
-        _ draft: RegexEditDraft,
-        in regexes: [String]
-    ) -> RegexListSaveResult {
-        if let originalValue = draft.originalValue {
-            guard let index = regexes.firstIndex(of: originalValue) else {
-                return .originalMissing
-            }
-            guard draft.value == originalValue || !regexes.contains(draft.value) else {
-                return .duplicate
-            }
-
-            var updated = regexes
-            updated[index] = draft.value
-            return .saved(updated)
-        }
-
-        guard !regexes.contains(draft.value) else {
-            return .duplicate
-        }
-        return .saved(regexes + [draft.value])
     }
 }
 
