@@ -267,6 +267,7 @@
 "status_bar_control_next_meeting" = "Ďalšie stretnutie";
 "preferences_appearance_events_no_meeting_link_title" = "Zobraziť udalosti bez odkazu na stretnutie";
 "status_bar_popover_zoom_in" = "Zväčšiť";
+"status_bar_popover_updating" = "Aktualizuje sa…";
 "status_bar_popover_more" = "Ďalšie";
 "status_bar_popover_open_google_calendar" = "Otvoriť Kalendár Google";
 "status_bar_popover_open_fantastical" = "Otvoriť Fantastical";

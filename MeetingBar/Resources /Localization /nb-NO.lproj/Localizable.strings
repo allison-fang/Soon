@@ -267,6 +267,7 @@
 "status_bar_control_next_meeting" = "Neste møte";
 "preferences_appearance_events_no_meeting_link_title" = "Vis begivenheter uten møtelenke";
 "status_bar_popover_zoom_in" = "Zoom inn";
+"status_bar_popover_updating" = "Oppdaterer…";
 "status_bar_popover_more" = "Mer";
 "status_bar_popover_open_google_calendar" = "Åpne Google Kalender";
 "status_bar_popover_open_fantastical" = "Åpne Fantastical";

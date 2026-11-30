@@ -13,6 +13,7 @@ final class AppModelTestHarness {
     let eventsSubject = PassthroughSubject<[MBEvent], Never>()
     let calendarsSubject = PassthroughSubject<([MBCalendar], EventStoreProvider), Never>()
     let providerHealthSubject = PassthroughSubject<ProviderHealth, Never>()
+    let refreshActivitySubject = PassthroughSubject<Bool, Never>()
     let selectedCalendarIDsSubject = CurrentValueSubject<[String], Never>([])
 
     private(set) var refreshCallCount = 0
@@ -50,6 +51,7 @@ final class AppModelTestHarness {
         eventsPublisher: eventsSubject.eraseToAnyPublisher(),
         calendarsPublisher: calendarsSubject.eraseToAnyPublisher(),
         providerHealthPublisher: providerHealthSubject.eraseToAnyPublisher(),
+        refreshActivityPublisher: refreshActivitySubject.eraseToAnyPublisher(),
         selectedCalendarIDsPublisher: selectedCalendarIDsSubject.eraseToAnyPublisher(),
         triggerRefresh: { [weak self] in
             self?.refreshCallCount += 1
@@ -152,6 +154,10 @@ final class AppModelTestHarness {
 
     func publishProviderHealth(_ health: ProviderHealth) {
         providerHealthSubject.send(health)
+    }
+
+    func publishRefreshActivity(_ isRefreshing: Bool) {
+        refreshActivitySubject.send(isRefreshing)
     }
 
     func publishSelectedCalendarIDs(_ ids: [String]) {

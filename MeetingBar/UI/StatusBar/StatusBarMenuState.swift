@@ -49,6 +49,7 @@ struct StatusBarMenuState: Equatable {
 
     var activeProvider: EventStoreProvider = .macOSEventKit
     var providerHealth = ProviderHealth()
+    var isRefreshing = false
     var providerStatus: StatusBarProviderStatus = .initializing
     var providerWarning: StatusBarProviderWarning?
     var emptyStateReason: StatusBarEmptyStateReason?
@@ -145,6 +146,7 @@ extension StatusBarMenuState {
             nextEvent: nextEvent,
             activeProvider: activeProvider,
             providerHealth: providerHealth,
+            isRefreshing: appState.isRefreshing,
             providerStatus: providerStatus,
             providerWarning: providerWarning(for: providerStatus),
             emptyStateReason: emptyStateReason(
