@@ -286,6 +286,7 @@ func mbEvent(from rawEvent: EKEvent, calendar: MBCalendar) -> MBEvent {
     // dedup collapsing them (34293d6) without eating recurring occurrences.
     return MBEvent(
         id: "\(rawEvent.calendarItemIdentifier):\(Int(rawEvent.startDate.timeIntervalSince1970))",
+        meetingIdentifier: rawEvent.calendarItemIdentifier,
         lastModifiedDate: rawEvent.lastModifiedDate,
         title: rawEvent.title,
         status: status,

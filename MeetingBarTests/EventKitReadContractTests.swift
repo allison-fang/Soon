@@ -44,6 +44,7 @@ final class EventKitReadContractTests: XCTestCase {
         XCTAssertEqual(results.count, 1)
         XCTAssertEqual(results.first?.title, "Standup")
         XCTAssertEqual(results.first?.calendar.id, "cal-a")
+        XCTAssertEqual(results.first?.meetingIdentifier, raw.calendarItemIdentifier)
     }
 
     func testUnknownCalendarOccurrenceIsExcludedEvenWithDistinctEventID() throws {

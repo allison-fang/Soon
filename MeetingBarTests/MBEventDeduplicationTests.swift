@@ -43,7 +43,7 @@ final class MBEventDeduplicationTests: BaseTestCase {
             XCTAssertEqual(organizer?.id, "shared-meeting")
             XCTAssertEqual(guest?.id, "shared-meeting:guest@example.com")
             XCTAssertEqual(guest?.participationStatus, .pending)
-            XCTAssertEqual(guest?.scriptIdentifier, "shared-meeting")
+            XCTAssertEqual(guest?.meetingIdentifier, "shared-meeting")
         }
     }
 

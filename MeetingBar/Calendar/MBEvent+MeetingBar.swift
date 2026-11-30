@@ -55,7 +55,7 @@ public extension Array where Element == MBEvent {
     /// so it is notified and acted on once.
     func oneCopyPerMeeting() -> [MBEvent] {
         let kept = Set(
-            Dictionary(grouping: self) { MeetingKey(identifier: $0.scriptIdentifier, start: $0.startDate) }
+            Dictionary(grouping: self) { MeetingKey(identifier: $0.meetingIdentifier, start: $0.startDate) }
                 .values.compactMap(\.preferredMeetingCopy?.id)
         )
         return filter { kept.contains($0.id) }

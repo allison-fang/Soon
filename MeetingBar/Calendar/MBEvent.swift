@@ -57,6 +57,11 @@ public struct MBEventAttendee: Hashable, Sendable {
 public struct MBEvent: Identifiable, Hashable, Sendable {
     public var id: String
 
+    /// Identifies the same meeting across calendars. Defaults to `id`, but
+    /// EventKit uses the raw `calendarItemIdentifier`, since its `id` is
+    /// per-occurrence.
+    public let meetingIdentifier: String
+
     public let lastModifiedDate: Date?
     public let calendar: MBCalendar
     public let title: String
@@ -86,6 +91,7 @@ public struct MBEvent: Identifiable, Hashable, Sendable {
     public var attendees: [MBEventAttendee] = []
 
     init(id: String,
+         meetingIdentifier: String? = nil,
          lastModifiedDate: Date?,
          title: String?,
          status: MBEventStatus,
@@ -103,6 +109,7 @@ public struct MBEvent: Identifiable, Hashable, Sendable {
          calendar: MBCalendar) {
         self.calendar = calendar
         self.id = id
+        self.meetingIdentifier = meetingIdentifier ?? id
         self.lastModifiedDate = lastModifiedDate
         self.title = title ?? "status_bar_no_title".loco()
         self.status = status
