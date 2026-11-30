@@ -285,6 +285,7 @@
 "onboarding_back" = "もどる";
 "preferences_appearance_status_bar_title_generic_value" = "一般的なタイトル（会議）";
 "status_bar_popover_zoom_in" = "拡大";
+"status_bar_popover_updating" = "更新中…";
 "status_bar_popover_more" = "その他";
 "status_bar_popover_open_google_calendar" = "Google カレンダーを開く";
 "status_bar_popover_open_fantastical" = "Fantastical を開く";

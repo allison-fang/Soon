@@ -223,6 +223,7 @@
 "preferences_advanced_script_link_only_help" = "Csak értekezlet-hivatkozással rendelkező eseményeknél fut.";
 "preferences_appearance_events_no_meeting_link_title" = "Megbeszéléslink nélküli események megjelenítése";
 "status_bar_popover_zoom_in" = "Nagyítás";
+"status_bar_popover_updating" = "Frissítés…";
 "status_bar_popover_more" = "Továbbiak";
 "status_bar_popover_open_google_calendar" = "Google Naptár megnyitása";
 "status_bar_popover_open_fantastical" = "Fantastical megnyitása";

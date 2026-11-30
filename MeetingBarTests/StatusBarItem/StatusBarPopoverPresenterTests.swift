@@ -465,6 +465,20 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
         XCTAssertNotNil(presentation([], health: ProviderHealth(lastSuccessfulRefresh: now)).lastUpdatedText)
     }
 
+    func testRefreshInProgressReplacesTheLastUpdatedTime() {
+        var appState = AppState()
+        appState.selectedCalendarIDs = ["work"]
+        appState.isRefreshing = true
+        for health in [ProviderHealth(), ProviderHealth(lastSuccessfulRefresh: now)] {
+            appState.providerHealth = health
+            let presentation = StatusBarPopoverPresenter.presentation(
+                for: StatusBarMenuState.make(from: appState, settings: .current, now: now),
+                now: now
+            )
+            XCTAssertEqual(presentation.lastUpdatedText, "status_bar_popover_updating".loco())
+        }
+    }
+
     func testLastUpdatedUsesTwelveHourClockEvenWithTwentyFourHourSetting() throws {
         Defaults[.timeFormat] = .military
         let refresh = try XCTUnwrap(Calendar.current.date(bySettingHour: 23, minute: 7, second: 0, of: now))

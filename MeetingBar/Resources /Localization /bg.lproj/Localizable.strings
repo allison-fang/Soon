@@ -268,6 +268,7 @@
 "status_bar_control_next_meeting" = "Следваща среща";
 "preferences_appearance_events_no_meeting_link_title" = "Показване на събития без връзка за среща";
 "status_bar_popover_zoom_in" = "Увеличи";
+"status_bar_popover_updating" = "Обновяване…";
 "status_bar_popover_more" = "Още";
 "status_bar_popover_open_google_calendar" = "Отвори Google Календар";
 "status_bar_popover_open_fantastical" = "Отвори Fantastical";

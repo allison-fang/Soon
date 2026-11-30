@@ -131,9 +131,7 @@ struct StatusBarPopoverPresenter {
         var presentation = StatusBarPopoverPresentation(
             zoom: state.menu.resolvedTimelineZoom,
             notice: notice(),
-            lastUpdatedText: state.providerHealth.lastSuccessfulRefresh.map {
-                "status_bar_popover_updated".loco(lastUpdatedFormatter.string(from: $0))
-            },
+            lastUpdatedText: lastUpdatedText,
             updateAvailableText: state.availableUpdate.map { _ in
                 "status_bar_popover_update_available".loco()
             },
@@ -431,6 +429,15 @@ struct StatusBarPopoverPresenter {
     }
 
     /// Always 12-hour: readable by people who use either clock, unlike 24-hour.
+    private var lastUpdatedText: String? {
+        if state.isRefreshing {
+            return "status_bar_popover_updating".loco()
+        }
+        return state.providerHealth.lastSuccessfulRefresh.map {
+            "status_bar_popover_updated".loco(lastUpdatedFormatter.string(from: $0))
+        }
+    }
+
     private var lastUpdatedFormatter: DateFormatter {
         let formatter = DateFormatter()
         formatter.locale = I18N.instance.locale
