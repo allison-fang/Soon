@@ -748,8 +748,7 @@ final class GCEventStore: NSObject,
                 endDate: endDate,
                 isAllDay: isAllDay,
                 recurrent: recurrent,
-                calendar: calendar,
-                customRegexes: Defaults[.customRegexes]
+                calendar: calendar
             )
         }
     }

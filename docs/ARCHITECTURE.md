@@ -102,15 +102,15 @@ MeetingBar/                         (~76 .swift files)
 │   ├── MeetingProvider.swift       — struct + static all (single source of provider metadata) [SPM]
 │   ├── MeetingServices.swift       — enum extensions: localization, icons, opening
 │   ├── MeetingLinkDetector.swift   — MeetingServices enum + MeetingLink + helpers + Candidate + OpeningPolicy [SPM]
-│   ├── MeetingOpener.swift         — runs join script + opens URL + per-provider OpenStrategy structs
+│   ├── MeetingOpener.swift         — opens URL + per-provider OpenStrategy structs
 │   └── MeetingOpenPreferencesMigration.swift — migrates old per-provider browser prefs
 │
 ├── Notifications/                  — UN notification scheduling + actions
-│   ├── EventActionPolicy.swift     — should fullscreen / script fire? [SPM]
+│   ├── EventActionPolicy.swift     — should fullscreen fire? [SPM]
 │   ├── NotificationPlanner.swift   — desired UN requests for an event [SPM]
 │   ├── NotificationScheduler.swift — reconciles plans with UNUserNotificationCenter; owns content + action scheduling
-│   ├── NotificationActionRunner.swift    — executes fullscreen / script; owns processed-event records
-│   ├── NotificationActionHandler.swift   — dispatches fullscreen and event-start scripts
+│   ├── NotificationActionRunner.swift    — executes fullscreen; owns processed-event records
+│   ├── NotificationActionHandler.swift   — dispatches fullscreen notifications
 │   ├── NotificationResponseAction.swift  — enum of possible user actions from a delivered notification
 │   ├── NotificationCenterDelegate.swift  — UNUserNotificationCenterDelegate
 │   ├── NotificationSetup.swift           — requests UN authorization
@@ -125,7 +125,7 @@ MeetingBar/                         (~76 .swift files)
 │   ├── UpdateInstallPolicy.swift   — release asset, downloaded-bundle and install-location checks [SPM]
 │   └── UpdateInstaller.swift       — in-app update: download, signature check, stage, quit; helper swaps and relaunches
 │
-├── Preferences/                    — SwiftUI Settings window tabs (General, Calendars, Meeting Opening, Menu Bar, Notifications, Advanced)
+├── Preferences/                    — SwiftUI Settings window tabs (General, Calendars, Meeting Opening, Menu Bar, Notifications)
 ├── Onboarding/                     — multi-screen first-launch flow
 ├── UI/
 │   ├── StatusBar/                  — menu bar item, menu construction, presentation
@@ -146,7 +146,6 @@ MeetingBar/                         (~76 .swift files)
 │   ├── I18N.swift
 │   ├── Keychain.swift
 │   ├── MeetingBarLogger.swift      — os.Logger categories and privacy-aware structured logging
-│   ├── Scripts.swift               — AppleScript runners
 │   └── Diagnostics/                — issue-report formatter [SPM]
 │
 ├── Extensions/
@@ -250,7 +249,7 @@ events + Defaults snapshot (the user's [NotificationRule] list)
         ▼
 NotificationPlanner.plan(events:settings:now:)   ← pure [SPM]
         │  → [PlannedNotification] with kinds:
-        │       .eventStart, .eventEnd (system), .fullscreenStart, .fullscreenEnd, .scriptOnStart
+        │       .eventStart, .eventEnd (system), .fullscreenStart, .fullscreenEnd
         ▼
 NotificationScheduler.reconcile(events:settings:now:)   ← side-effecting service
    • build mb-plan-<eventID>-<kind> identifiers
@@ -263,7 +262,7 @@ NotificationScheduler.reconcile(events:settings:now:)   ← side-effecting servi
 
 **Notification list.** Users configure any number of `NotificationRule`s (`Defaults[.notificationRules]`), each a trigger (event start or end), a timing (at the time, 1, 3 or 5 minutes before), a presentation (system notification or full screen) and a scope (events with a meeting link and guests always qualify; events without a link or without guests are opt-in). Full screen never covers an all-day event without a link. Rules that plan the same kind and timing for an event collapse into one notification, and identities ignore list order, so reordering or editing an unrelated rule reschedules nothing. `NotificationRuleMigration` converts the pre-list event-start, event-end and full-screen settings once at launch; the old "full screen for events without meeting links" toggle becomes the full-screen rule's scope.
 
-**`NotificationActionRunner`** handles in-app actions (fullscreen at event start or end, on-start script). Each fullscreen rule keeps its own processed record, so two timings for one event both show. The scheduler owns delayed `Task`s for these actions and dispatches to the runner; `NotificationRecordStore` persists processed-event records to avoid re-firing on re-reconcile.
+**`NotificationActionRunner`** handles in-app actions (fullscreen at event start or end). Each fullscreen rule keeps its own processed record, so two timings for one event both show. The scheduler owns delayed `Task`s for these actions and dispatches to the runner; `NotificationRecordStore` persists processed-event records to avoid re-firing on re-reconcile.
 
 `AppModel` owns the subscription to `AppSettings.notificationChanges`. Notification preferences, dismissal writes (including calendar-refresh pruning), title privacy and language changes reconcile through that one subscription. A dismissal action writes via `AppEnvironment`; the resulting settings event invalidates presentation and reconciles notifications. Menu handlers, notification responses and AppIntents therefore use the same path, even without a status bar controller. Language is applied before notification content is regenerated. Termination cancels the subscription.
 
@@ -303,7 +302,6 @@ providerConferenceData  (Google conferenceData.entryPoints)
       > location
       > notes
       > strippedHTMLNotes
-      > customRegex     (user-defined fallback)
 ```
 
 Within one source, candidates are ranked by service tier (known conferencing services beat content links like YouTube/Vimeo, which beat generic catch-alls, which beat untagged links), then by the order services first appear in the field, and finally — between links of the same service — the longer URL wins so a Zoom link keeps its `?pwd=` token. The chosen candidate becomes `MBEvent.meetingLinkCandidate`; the rest stay as `MBEvent.alternateMeetingLinkCandidates` so the menu can offer "join with another link".
@@ -362,7 +360,7 @@ Long-running or delayed work must have one stored owner and an explicit cancella
 | Google OAuth sign-in, external authorization session | `GCEventStore` | sign-out, provider switch, app termination |
 | Google token refresh for one account | `GoogleAccountSession` | account removal or reconnect, provider switch, app termination |
 | Google account add, reconnect and removal | `AppModel` | a newer add/reconnect supersedes the older one; `.willTerminate` |
-| Delayed fullscreen and event-start script actions | `NotificationScheduler` | reconcile removes stale plans; `stop()` cancels all |
+| Delayed fullscreen actions | `NotificationScheduler` | reconcile removes stale plans; `stop()` cancels all |
 | Lifecycle notification registrations | `LifecycleObserver` | `stop()` |
 | Release update check and its hourly tick | `UpdateChecker` (owned by `AppDelegate`) | `applicationWillTerminate` calls `stop()` |
 | In-app update download, verification and staging | `UpdateInstaller` (owned by `AppDelegate`) | `applicationWillTerminate` calls `stop()`; after staging it quits Soon and a detached shell helper swaps the copy in |
@@ -519,7 +517,7 @@ make test
 make build-release
 ```
 
-Then manually smoke-test first launch/onboarding for EventKit and Google Calendar, provider switching and Google sign-out, wake/screen-lock/timezone/day-change refreshes, status-bar/menu states, meeting-link opening, notifications, fullscreen reminders, scripts, Preferences, diagnostics copy, app URL routes, and app termination while refresh, OAuth, or delayed actions are active.
+Then manually smoke-test first launch/onboarding for EventKit and Google Calendar, provider switching and Google sign-out, wake/screen-lock/timezone/day-change refreshes, status-bar/menu states, meeting-link opening, notifications, fullscreen reminders, Preferences, diagnostics copy, app URL routes, and app termination while refresh, OAuth, or delayed actions are active.
 
 ---
 

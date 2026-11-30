@@ -163,21 +163,17 @@ final class NotificationActionHandlerTests: XCTestCase {
     func testRoutesScheduledActionsToTheirOwners() {
         let event = makeEvent()
         var fullscreens: [(String, NotificationTrigger)] = []
-        var scriptedEventIDs: [String] = []
         let handler = NotificationActionHandler(
             isScreenLocked: { false },
-            showFullscreen: { fullscreens.append(($0.id, $1)) },
-            runEventStartScript: { scriptedEventIDs.append($0.id) }
+            showFullscreen: { fullscreens.append(($0.id, $1)) }
         )
 
         XCTAssertTrue(handler.performNotificationAction(.fullscreenStart, event: event))
         XCTAssertTrue(handler.performNotificationAction(.fullscreenEnd, event: event))
-        XCTAssertTrue(handler.performNotificationAction(.scriptOnStart, event: event))
         XCTAssertFalse(handler.performNotificationAction(.eventStart, event: event))
 
         XCTAssertEqual(fullscreens.map(\.0), [event.id, event.id])
         XCTAssertEqual(fullscreens.map(\.1), [.eventStart, .eventEnd])
-        XCTAssertEqual(scriptedEventIDs, [event.id])
     }
 
     func testSkipsScheduledActionsWhileScreenIsLocked() {
@@ -185,31 +181,11 @@ final class NotificationActionHandlerTests: XCTestCase {
         var actionCount = 0
         let handler = NotificationActionHandler(
             isScreenLocked: { true },
-            showFullscreen: { _, _ in actionCount += 1 },
-            runEventStartScript: { _ in actionCount += 1 }
+            showFullscreen: { _, _ in actionCount += 1 }
         )
 
         XCTAssertFalse(handler.performNotificationAction(.fullscreenStart, event: event))
         XCTAssertEqual(actionCount, 0)
-    }
-
-    func testScriptOnStartAcceptsEventWithoutMeetingLink() {
-        let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
-        let event = makeFakeEvent(
-            id: "no-link",
-            start: now,
-            end: now.addingTimeInterval(1800),
-            withLink: false
-        )
-        var scriptedEventIDs: [String] = []
-        let handler = NotificationActionHandler(
-            isScreenLocked: { false },
-            showFullscreen: { _, _ in },
-            runEventStartScript: { scriptedEventIDs.append($0.id) }
-        )
-
-        XCTAssertTrue(handler.performNotificationAction(.scriptOnStart, event: event))
-        XCTAssertEqual(scriptedEventIDs, [event.id])
     }
 
     private func makeEvent() -> MBEvent {

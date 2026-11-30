@@ -2,7 +2,7 @@
 //  EventKitEventMappingTests.swift
 //  MeetingBarTests
 //
-//  Contract tests for mbEvent(from:calendar:customRegexes:) id semantics.
+//  Contract tests for mbEvent(from:calendar:) id semantics.
 //  EventKit shares calendarItemIdentifier across all occurrences of a
 //  recurring event, so the mapped MBEvent.id must be occurrence-unique or
 //  the downstream id-keyed dedup drops every occurrence but the first.
@@ -31,7 +31,7 @@ final class EventKitEventMappingTests: XCTestCase {
     }
 
     private func map(_ rawEvent: EKEvent) -> MBEvent {
-        mbEvent(from: rawEvent, calendar: calendar, customRegexes: [])
+        mbEvent(from: rawEvent, calendar: calendar)
     }
 
     func testOccurrencesOfSameRecurringEventMapToDistinctIds() {
@@ -107,22 +107,5 @@ final class EventKitEventMappingTests: XCTestCase {
         } else {
             XCTAssertNil(EventKitReadAccessError.from(.authorized))
         }
-    }
-
-    func testScriptIdentifierUsesRawCalendarItemIdentifier() {
-        let rawEvent = makeRawEvent(start: Date(timeIntervalSince1970: 1_751_610_600))
-
-        let event = map(rawEvent)
-
-        XCTAssertEqual(
-            event.scriptIdentifier,
-            rawEvent.calendarItemIdentifier,
-            "meetingStart scripts must receive the raw calendarItemIdentifier so existing user scripts keep working"
-        )
-        XCTAssertNotEqual(
-            event.scriptIdentifier,
-            event.id,
-            "scriptIdentifier must stay the raw identifier while id is occurrence-composed for internal dedup"
-        )
     }
 }

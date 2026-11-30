@@ -710,7 +710,7 @@ final class NotificationSchedulerTests: BaseTestCase {
         XCTAssertTrue(actionSink.actions.isEmpty)
     }
 
-    func testReconcileSchedulesFullscreenAndScriptActionTasks() async {
+    func testReconcileSchedulesFullscreenActionTasks() async {
         let requestSink = FakeNotificationRequestSink()
         let actionSink = FakeNotificationActionSink()
         let scheduler = NotificationScheduler(sink: requestSink, actionSink: actionSink)
@@ -719,18 +719,13 @@ final class NotificationSchedulerTests: BaseTestCase {
 
         await scheduler.reconcile(
             events: [evt],
-            settings: NotificationPlanningSettings(actions: [
-                .init(kind: .fullscreenStart, offset: 0.25),
-                .init(kind: .scriptOnStart, offset: 0.25)
-            ]),
+            settings: actionOnlySettings(kind: .fullscreenStart, offset: 0.25),
             now: scheduledNow
         )
 
-        await waitUntil { actionSink.actions.count == 2 }
+        await waitUntil { actionSink.actions.count == 1 }
 
         XCTAssertTrue(actionSink.actions.contains { $0.kind == .fullscreenStart && $0.eventID == "A" })
-        XCTAssertTrue(
-            actionSink.actions.contains { $0.kind == .scriptOnStart && $0.eventID == "A" })
         XCTAssertTrue(
             requestSink.addedIdentifiers.isEmpty,
             "in-app actions must not create system notification requests")
@@ -798,65 +793,6 @@ final class NotificationSchedulerTests: BaseTestCase {
             Defaults[.processedEventsForFullscreenNotification].map(\.id), ["AllDay|fullscreen|60"])
     }
 
-    func testScriptActionWithoutMeetingLinkRunsOnceAcrossReconcile() async {
-        let requestSink = FakeNotificationRequestSink()
-        let actionSink = FakeNotificationActionSink()
-        let scheduler = NotificationScheduler(sink: requestSink, actionSink: actionSink)
-        let scheduledNow = Date()
-        let evt = wallClockEvent(id: "Script", now: scheduledNow, startsIn: 0.35, withLink: false)
-
-        await scheduler.reconcile(
-            events: [evt],
-            settings: actionOnlySettings(kind: .scriptOnStart, offset: 0.25),
-            now: scheduledNow
-        )
-
-        await waitUntil { actionSink.actions.count == 1 }
-        XCTAssertEqual(actionSink.actions.map(\.eventID), [evt.id])
-        XCTAssertEqual(actionSink.actions.map(\.kind), [.scriptOnStart])
-        XCTAssertEqual(Defaults[.processedEventsForRunScriptOnEventStart].map(\.id), [evt.id])
-
-        await scheduler.reconcile(
-            events: [evt],
-            settings: actionOnlySettings(kind: .scriptOnStart, offset: 0.25),
-            now: Date()
-        )
-        XCTAssertEqual(actionSink.actions.count, 1)
-        scheduler.stop()
-    }
-
-    func testNoLinkScriptDueOnReconcileRunsOnce() async {
-        let sink = FakeNotificationActionSink()
-        let scheduler = NotificationScheduler(sink: FakeNotificationRequestSink(), actionSink: sink)
-        let evt = makeFakeEvent(
-            id: "due-script", start: now.addingTimeInterval(30),
-            end: now.addingTimeInterval(1800), withLink: false
-        )
-        let settings = actionOnlySettings(kind: .scriptOnStart, offset: 60)
-        await scheduler.reconcile(events: [evt], settings: settings, now: now)
-        await scheduler.reconcile(events: [evt], settings: settings, now: now)
-        XCTAssertEqual(sink.actions.map(\.eventID), [evt.id])
-        XCTAssertEqual(sink.actions.map(\.kind), [.scriptOnStart])
-        scheduler.stop()
-    }
-
-    func testDismissedNoLinkEventDoesNotRunStartScript() async {
-        let sink = FakeNotificationActionSink()
-        let scheduler = NotificationScheduler(sink: FakeNotificationRequestSink(), actionSink: sink)
-        let evt = makeFakeEvent(
-            id: "dismissed-script", start: now.addingTimeInterval(30),
-            end: now.addingTimeInterval(1800), withLink: false
-        )
-        await scheduler.reconcile(
-            events: [evt],
-            settings: actionOnlySettings(kind: .scriptOnStart, offset: 60, dismissedEventIDs: [evt.id]),
-            now: now
-        )
-        XCTAssertTrue(sink.attempts.isEmpty)
-        XCTAssertTrue(Defaults[.processedEventsForRunScriptOnEventStart].isEmpty)
-        scheduler.stop()
-    }
-
     func testCurrentForSchedulerMapsDefaultsForMigratedActions() {
         let dismissed = ProcessedEvent(
             id: "dismissed",
@@ -869,9 +805,6 @@ final class NotificationSchedulerTests: BaseTestCase {
             NotificationRule(
                 trigger: .eventEnd, timing: .fiveMinutesBefore, presentation: .fullscreen, scope: .withGuests)
         ]
-        Defaults[.runEventStartScript] = true
-        Defaults[.eventStartScriptTime] = .fiveMinuteBefore
-        Defaults[.eventStartScriptLocation] = URL(fileURLWithPath: "/tmp/eventStartScript.scpt")
         Defaults[.dismissedEvents] = [dismissed]
 
         let settings = NotificationPlanningSettings.currentForScheduler
@@ -879,19 +812,9 @@ final class NotificationSchedulerTests: BaseTestCase {
         XCTAssertEqual(settings.actions, [
             .init(kind: .eventStart, offset: 180),
             .init(kind: .fullscreenStart, offset: 60),
-            .init(kind: .fullscreenEnd, offset: 300, scope: .withGuests),
-            .init(kind: .scriptOnStart, offset: 300)
+            .init(kind: .fullscreenEnd, offset: 300, scope: .withGuests)
         ])
         XCTAssertEqual(settings.dismissedEventIDs, Set(["dismissed"]))
-    }
-
-    func testCurrentForSchedulerDisablesScriptWhenLocationIsMissing() {
-        Defaults[.runEventStartScript] = true
-        Defaults[.eventStartScriptLocation] = nil
-
-        let settings = NotificationPlanningSettings.currentForScheduler
-
-        XCTAssertFalse(settings.actions.contains { $0.kind == .scriptOnStart })
     }
 
     func testCurrentForSchedulerUsesDefaultRulesBeforeMigration() {

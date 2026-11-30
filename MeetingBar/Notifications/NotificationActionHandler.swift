@@ -10,16 +10,13 @@ import Foundation
 final class NotificationActionHandler: NotificationActionSink {
     private let isScreenLocked: () -> Bool
     private let showFullscreen: (MBEvent, NotificationTrigger) -> Void
-    private let runEventStartScript: (MBEvent) -> Void
 
     init(
         isScreenLocked: @escaping () -> Bool,
-        showFullscreen: @escaping (MBEvent, NotificationTrigger) -> Void,
-        runEventStartScript: @escaping (MBEvent) -> Void
+        showFullscreen: @escaping (MBEvent, NotificationTrigger) -> Void
     ) {
         self.isScreenLocked = isScreenLocked
         self.showFullscreen = showFullscreen
-        self.runEventStartScript = runEventStartScript
     }
 
     func performNotificationAction(_ kind: NotificationKind, event: MBEvent) -> Bool {
@@ -28,8 +25,6 @@ final class NotificationActionHandler: NotificationActionSink {
         switch kind {
         case .fullscreenStart, .fullscreenEnd:
             showFullscreen(event, kind.trigger)
-        case .scriptOnStart:
-            runEventStartScript(event)
         case .eventStart, .eventEnd:
             return false
         }

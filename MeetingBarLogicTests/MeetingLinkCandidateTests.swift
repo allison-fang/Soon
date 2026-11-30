@@ -57,12 +57,6 @@ final class MeetingLinkCandidateTests: XCTestCase {
         XCTAssertEqual(MeetingLinkCandidatePolicy.best(from: [stripped, note]), note)
     }
 
-    func testCustomRegexHasLowestPriority() {
-        let custom = make("https://internal.corp/room/42", source: .customRegex)
-        let stripped = make("https://example.com", source: .strippedHTMLNotes)
-        XCTAssertEqual(MeetingLinkCandidatePolicy.best(from: [custom, stripped]), stripped)
-    }
-
     func testLongerURLBeatsShorterWithinSameSource() {
         // Zoom truncation case: one source has the URL with a password/token
         // suffix, another has a chopped form. We prefer the longer URL because
@@ -143,10 +137,10 @@ final class MeetingLinkCandidateTests: XCTestCase {
     func testRankedSortsByPriorityDescending() {
         let conf = make("https://meet.google.com/abc-defg-hij", service: .meet, source: .providerConferenceData)
         let notes = make("https://us02web.zoom.us/j/123", service: .zoom, source: .notes)
-        let custom = make("https://other.com/room/42", source: .customRegex)
+        let stripped = make("https://other.com/room/42", source: .strippedHTMLNotes)
 
-        let ranked = MeetingLinkCandidatePolicy.ranked(from: [notes, custom, conf])
-        XCTAssertEqual(ranked.map(\.source), [.providerConferenceData, .notes, .customRegex])
+        let ranked = MeetingLinkCandidatePolicy.ranked(from: [notes, stripped, conf])
+        XCTAssertEqual(ranked.map(\.source), [.providerConferenceData, .notes, .strippedHTMLNotes])
     }
 
     func testRankedDeduplicatesIdenticalURLs() {
@@ -184,8 +178,7 @@ final class MeetingLinkCandidateTests: XCTestCase {
             .eventURL,
             .location,
             .notes,
-            .strippedHTMLNotes,
-            .customRegex
+            .strippedHTMLNotes
         ]
         let priorities = sources.map(\.priority)
         XCTAssertEqual(priorities.count, Set(priorities).count,
@@ -197,7 +190,6 @@ final class MeetingLinkCandidateTests: XCTestCase {
         XCTAssertGreaterThan(MeetingLinkSource.eventURL.priority, MeetingLinkSource.location.priority)
         XCTAssertGreaterThan(MeetingLinkSource.location.priority, MeetingLinkSource.notes.priority)
         XCTAssertGreaterThan(MeetingLinkSource.notes.priority, MeetingLinkSource.strippedHTMLNotes.priority)
-        XCTAssertGreaterThan(MeetingLinkSource.strippedHTMLNotes.priority, MeetingLinkSource.customRegex.priority)
     }
 
     // MARK: - MeetingLinkDetector.detect

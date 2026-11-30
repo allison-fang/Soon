@@ -170,7 +170,6 @@ func mapEventKitRead(
     knownCalendars: [MBCalendar],
     dateFrom: Date,
     dateTo: Date,
-    customRegexes: [String],
     read: (_ ids: [String], _ from: Date, _ to: Date) throws -> EventKitReadSnapshot
 ) throws -> [MBEvent] {
     let byID = Dictionary(knownCalendars.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -190,7 +189,7 @@ func mapEventKitRead(
             )
             continue
         }
-        events.append(mbEvent(from: occurrence.event, calendar: calendar, customRegexes: customRegexes))
+        events.append(mbEvent(from: occurrence.event, calendar: calendar))
     }
     let deduplicated = Dictionary(events.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }).values
     return Array(deduplicated)
@@ -204,8 +203,7 @@ private func fetchEventsOffMain(
     try mapEventKitRead(
         knownCalendars: knownCalendars,
         dateFrom: dateFrom,
-        dateTo: dateTo,
-        customRegexes: Defaults[.customRegexes]
+        dateTo: dateTo
     ) { calendarIDs, from, to in
         let selectedIDs = Set(calendarIDs)
         let selectedCalendars = EKEventStore.shared.calendars(for: .event).filter {
@@ -229,7 +227,7 @@ private func fetchEventsOffMain(
     }
 }
 
-func mbEvent(from rawEvent: EKEvent, calendar: MBCalendar, customRegexes: [String]) -> MBEvent {
+func mbEvent(from rawEvent: EKEvent, calendar: MBCalendar) -> MBEvent {
     var status: MBEventStatus
     switch rawEvent.status {
     case .confirmed:
@@ -286,11 +284,9 @@ func mbEvent(from rawEvent: EKEvent, calendar: MBCalendar, customRegexes: [Strin
     // own id — mirroring Google's per-instance event ids. True duplicates
     // (same item, same start) still share an id, which keeps the id-keyed
     // dedup collapsing them (34293d6) without eating recurring occurrences.
-    // The raw calendarItemIdentifier is still handed to meetingStart scripts
-    // via scriptIdentifier so existing user scripts keep their id format.
     return MBEvent(
         id: "\(rawEvent.calendarItemIdentifier):\(Int(rawEvent.startDate.timeIntervalSince1970))",
-        scriptIdentifier: rawEvent.calendarItemIdentifier,
+        meetingIdentifier: rawEvent.calendarItemIdentifier,
         lastModifiedDate: rawEvent.lastModifiedDate,
         title: rawEvent.title,
         status: status,
@@ -304,8 +300,7 @@ func mbEvent(from rawEvent: EKEvent, calendar: MBCalendar, customRegexes: [Strin
         endDate: rawEvent.endDate,
         isAllDay: rawEvent.isAllDay,
         recurrent: rawEvent.hasRecurrenceRules,
-        calendar: calendar,
-        customRegexes: customRegexes
+        calendar: calendar
     )
 }
 

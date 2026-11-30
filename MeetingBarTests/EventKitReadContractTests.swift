@@ -27,8 +27,7 @@ final class EventKitReadContractTests: XCTestCase {
         let results = try mapEventKitRead(
             knownCalendars: [calendar],
             dateFrom: from,
-            dateTo: to,
-            customRegexes: []
+            dateTo: to
         ) { calendarIDs, start, end in
             requestedIDs = calendarIDs
             requestedFrom = start
@@ -45,7 +44,7 @@ final class EventKitReadContractTests: XCTestCase {
         XCTAssertEqual(results.count, 1)
         XCTAssertEqual(results.first?.title, "Standup")
         XCTAssertEqual(results.first?.calendar.id, "cal-a")
-        XCTAssertEqual(results.first?.scriptIdentifier, raw.calendarItemIdentifier)
+        XCTAssertEqual(results.first?.meetingIdentifier, raw.calendarItemIdentifier)
     }
 
     func testUnknownCalendarOccurrenceIsExcludedEvenWithDistinctEventID() throws {
@@ -57,8 +56,7 @@ final class EventKitReadContractTests: XCTestCase {
         let results = try mapEventKitRead(
             knownCalendars: [calendar],
             dateFrom: from,
-            dateTo: from.addingTimeInterval(86_400),
-            customRegexes: []
+            dateTo: from.addingTimeInterval(86_400)
         ) { _, _, _ in
             EventKitReadSnapshot(
                 availableCalendarIDs: ["cal-a"],
@@ -72,7 +70,6 @@ final class EventKitReadContractTests: XCTestCase {
         XCTAssertEqual(results.count, 1)
         XCTAssertEqual(results.map(\.title), ["Allowed meeting"])
         XCTAssertEqual(results.first?.calendar.id, "cal-a")
-        XCTAssertEqual(results.first?.scriptIdentifier, allowed.calendarItemIdentifier)
         XCTAssertFalse(results.contains { $0.title == "Must not appear" })
     }
 
@@ -82,8 +79,7 @@ final class EventKitReadContractTests: XCTestCase {
         let results = try mapEventKitRead(
             knownCalendars: [calendar],
             dateFrom: from,
-            dateTo: from.addingTimeInterval(86_400),
-            customRegexes: []
+            dateTo: from.addingTimeInterval(86_400)
         ) { _, _, _ in
             EventKitReadSnapshot(
                 availableCalendarIDs: ["cal-a"],
@@ -96,7 +92,6 @@ final class EventKitReadContractTests: XCTestCase {
 
         XCTAssertEqual(results.count, 1)
         XCTAssertEqual(results.first?.title, "One meeting")
-        XCTAssertEqual(results.first?.scriptIdentifier, raw.calendarItemIdentifier)
     }
 
     func testUnavailableSelectedCalendarIsNotMistakenForEmptyEvents() {
@@ -139,8 +134,7 @@ final class EventKitReadContractTests: XCTestCase {
         XCTAssertThrowsError(try mapEventKitRead(
             knownCalendars: [calendar],
             dateFrom: from,
-            dateTo: from.addingTimeInterval(86_400),
-            customRegexes: []
+            dateTo: from.addingTimeInterval(86_400)
         ) { requestedIDs, _, _ in
             readWasCalled = true
             XCTAssertEqual(requestedIDs, ["cal-a"])
@@ -164,8 +158,7 @@ final class EventKitReadContractTests: XCTestCase {
         XCTAssertThrowsError(try mapEventKitRead(
             knownCalendars: [calendar, other],
             dateFrom: from,
-            dateTo: from.addingTimeInterval(86_400),
-            customRegexes: []
+            dateTo: from.addingTimeInterval(86_400)
         ) { _, _, _ in
             EventKitReadSnapshot(availableCalendarIDs: ["cal-a"], occurrences: [])
         }) { error in
@@ -178,8 +171,7 @@ final class EventKitReadContractTests: XCTestCase {
         let results = try mapEventKitRead(
             knownCalendars: [],
             dateFrom: Date(timeIntervalSince1970: 0),
-            dateTo: Date(timeIntervalSince1970: 100),
-            customRegexes: []
+            dateTo: Date(timeIntervalSince1970: 100)
         ) { _, _, _ in
             readWasCalled = true
             return EventKitReadSnapshot(availableCalendarIDs: [], occurrences: [])
@@ -187,5 +179,4 @@ final class EventKitReadContractTests: XCTestCase {
         XCTAssertTrue(results.isEmpty)
         XCTAssertFalse(readWasCalled)
     }
-
 }

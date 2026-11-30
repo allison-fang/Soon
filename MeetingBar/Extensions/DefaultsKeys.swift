@@ -94,7 +94,6 @@ extension Defaults.Keys {
 
     static let timeFormat = Key<TimeFormat>("timeFormat", default: .military)
 
-
     static let meetingLinksPerServiceMigrated = Key<Bool>(
         "meetingLinksPerServiceMigrated", default: false)
 
@@ -122,31 +121,19 @@ extension Defaults.Keys {
     /// Unknown values are ignored and fall back to normal browser resolution.
     static let providerOpeningModes = Key<[String: String]>("providerOpeningModes", default: [:])
 
-    // Advanced
-    static let joinEventScriptLocation = Key<URL?>("joinEventScriptLocation", default: nil)
-    static let runJoinEventScript = Key<Bool>("runAppleScriptWhenJoiningEvent", default: false)
-    static let joinEventScript = Key<String>(
-        "joinEventScript", default: "preferences_advanced_apple_script_placeholder".loco())
-
-    static let eventStartScriptLocation = Key<URL?>("eventStartScriptLocation", default: nil)
-    static let runEventStartScript = Key<Bool>("runEventStartScript", default: false)
-    static let eventStartScriptTime = Key<TimeBeforeEvent>(
-        "eventStartScriptTime", default: .atStart)
-    static let eventStartScript = Key<String>(
-        "eventStartScript", default: eventStartScriptPlaceholder)
-    static let processedEventsForRunScriptOnEventStart = Key<[ProcessedEvent]>(
-        "processedEventsForRunScriptOnEventStart", default: [])
-
-    static let customRegexes = Key<[String]>("customRegexes", default: [])
-    static let filterEventRegexes = Key<[String]>("filterEventRegexes", default: [])
 }
 
 extension NotificationRule: Defaults.Serializable {}
 
 extension Defaults {
-    /// Automatic joining was removed; drop its stored values.
-    static func removeLegacyAutoJoinKeys() {
-        for key in ["automaticEventJoin", "automaticEventJoinTime", "processedEventsForAutoJoin", "eventStartAlertStyle"] {
+    /// Automatic joining and AppleScript hooks were removed; drop their stored values.
+    static func removeKeysOfRemovedFeatures() {
+        for key in [
+            "automaticEventJoin", "automaticEventJoinTime", "processedEventsForAutoJoin", "eventStartAlertStyle",
+            "runAppleScriptWhenJoiningEvent", "joinEventScriptLocation", "joinEventScript",
+            "runEventStartScript", "eventStartScriptLocation", "eventStartScriptTime", "eventStartScript",
+            "processedEventsForRunScriptOnEventStart", "customRegexes", "filterEventRegexes"
+        ] {
             UserDefaults.standard.removeObject(forKey: key)
         }
     }

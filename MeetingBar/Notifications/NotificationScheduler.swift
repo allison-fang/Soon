@@ -56,7 +56,7 @@ final class NotificationScheduler {
     private let sleepAction: @Sendable (TimeInterval) async throws -> Void
     private let actionDate: @MainActor () -> Date
 
-    /// Delayed `Task`s for in-app actions (fullscreen / scriptOnStart),
+    /// Delayed `Task`s for in-app full-screen notifications,
     /// keyed by notification identifier. Reconciled on every refresh — stale
     /// tasks are cancelled, missing ones are scheduled.
     private var actionTasks: [String: Task<Void, Never>] = [:]
@@ -306,7 +306,7 @@ private enum NotificationContent {
             content.body = startBody(for: timing)
         case .eventEnd:
             content.body = endBody(for: timing)
-        case .fullscreenStart, .fullscreenEnd, .scriptOnStart:
+        case .fullscreenStart, .fullscreenEnd:
             content.body = ""
         }
 
@@ -344,13 +344,10 @@ extension NotificationPlanningSettings {
     @MainActor
     static var currentForScheduler: NotificationPlanningSettings {
         let notif = AppSettings.current.notifications
-        let adv = AppSettings.current.advanced
         let statusBar = AppSettings.current.statusBar
         let events = AppSettings.current.events
         return NotificationPlanningSettings(
             rules: notif.rules,
-            scriptOnStartOffset: adv.runEventStartScript && adv.eventStartScriptLocation != nil
-                ? TimeInterval(adv.eventStartScriptTime.rawValue) : nil,
             dismissedEventIDs: Set(events.dismissedEvents.map(\.id)),
             hideMeetingTitle: statusBar.hideMeetingTitle
         )

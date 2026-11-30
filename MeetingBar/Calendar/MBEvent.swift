@@ -57,12 +57,10 @@ public struct MBEventAttendee: Hashable, Sendable {
 public struct MBEvent: Identifiable, Hashable, Sendable {
     public var id: String
 
-    /// Identifier handed to `meetingStart` AppleScripts. Defaults to `id`, but
-    /// EventKit overrides it with the raw `calendarItemIdentifier` (shared
-    /// across a recurring series) so existing user scripts keep seeing the
-    /// identifier format they were written against, even though `id` is now
-    /// per-occurrence for internal dedup.
-    public let scriptIdentifier: String
+    /// Identifies the same meeting across calendars. Defaults to `id`, but
+    /// EventKit uses the raw `calendarItemIdentifier`, since its `id` is
+    /// per-occurrence.
+    public let meetingIdentifier: String
 
     public let lastModifiedDate: Date?
     public let calendar: MBCalendar
@@ -93,7 +91,7 @@ public struct MBEvent: Identifiable, Hashable, Sendable {
     public var attendees: [MBEventAttendee] = []
 
     init(id: String,
-         scriptIdentifier: String? = nil,
+         meetingIdentifier: String? = nil,
          lastModifiedDate: Date?,
          title: String?,
          status: MBEventStatus,
@@ -108,11 +106,10 @@ public struct MBEvent: Identifiable, Hashable, Sendable {
          endDate: Date,
          isAllDay: Bool,
          recurrent: Bool,
-         calendar: MBCalendar,
-         customRegexes: [String] = []) {
+         calendar: MBCalendar) {
         self.calendar = calendar
         self.id = id
-        self.scriptIdentifier = scriptIdentifier ?? id
+        self.meetingIdentifier = meetingIdentifier ?? id
         self.lastModifiedDate = lastModifiedDate
         self.title = title ?? "status_bar_no_title".loco()
         self.status = status
@@ -150,8 +147,7 @@ public struct MBEvent: Identifiable, Hashable, Sendable {
             eventURL: url,
             notes: notes,
             calendarEmail: calendar.email,
-            currentUserEmail: currentUser?.email,
-            customRegexes: customRegexes
+            currentUserEmail: currentUser?.email
         )
         meetingLinkCandidate = meetingLinkCandidates.first
         alternateMeetingLinkCandidates = Array(meetingLinkCandidates.dropFirst())
@@ -159,5 +155,4 @@ public struct MBEvent: Identifiable, Hashable, Sendable {
             meetingLink = MeetingLink(service: meetingLinkCandidate.service, url: meetingLinkCandidate.url)
         }
     }
-
 }

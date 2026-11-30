@@ -214,36 +214,6 @@ final class MeetingLinkDetectorTests: XCTestCase {
         XCTAssertNil(detectMeetingLink(url), url)
     }
 
-    func testDetectsCustomRegexLinkFromNotes() {
-        let link = MeetingLinkDetector.detect(
-            location: nil,
-            eventURL: nil,
-            notes: "Join: https://example.test/meeting/abc",
-            calendarEmail: nil,
-            currentUserEmail: nil,
-            customRegexes: [#"https://example\.test/meeting/[^\s]+"#]
-        )
-        XCTAssertEqual(link?.service, .other)
-        XCTAssertEqual(link?.url.absoluteString, "https://example.test/meeting/abc")
-    }
-
-    func testCustomRegexesContinueAfterInvalidPattern() {
-        let link = MeetingLinkDetector.detect(
-            location: nil,
-            eventURL: nil,
-            notes: "Join: https://example.test/meeting/abc",
-            calendarEmail: nil,
-            currentUserEmail: nil,
-            customRegexes: [
-                "[",
-                #"https://example\.test/meeting/[^\s]+"#
-            ]
-        )
-
-        XCTAssertEqual(link?.service, .other)
-        XCTAssertEqual(link?.url.absoluteString, "https://example.test/meeting/abc")
-    }
-
     func testDetectsMeetingLinkInsideOutlookSafeLink() {
         let safeLink = outlookSafeLink(for: "https://meet.google.com/abc-defg-hij")
         let link = MeetingLinkDetector.detect(
@@ -363,35 +333,6 @@ final class MeetingLinkDetectorTests: XCTestCase {
                 "https://meet.google.com/notes-link?authuser=owner@example.com"
             ]
         )
-    }
-
-    func testCustomRegexBeatsNothingButLosesToBuiltInSources() {
-        // Custom regex is the lowest priority fallback. With a built-in
-        // service URL in any structured source, the custom regex must lose.
-        let link = MeetingLinkDetector.detect(
-            location: nil,
-            eventURL: URL(string: "https://meet.google.com/abc-defg-hij"),
-            notes: "Use this internal room: https://internal.corp/room/42",
-            calendarEmail: nil,
-            currentUserEmail: nil,
-            customRegexes: [#"https://internal\.corp/room/\d+"#]
-        )
-        XCTAssertEqual(link?.service, .meet,
-                       "eventURL conferencing service must beat a custom regex match in notes")
-    }
-
-    func testAllCandidatesExposesCustomRegexCandidate() {
-        let candidates = MeetingLinkDetector.allCandidates(
-            location: nil,
-            eventURL: nil,
-            notes: "Use internal room: https://internal.corp/room/42",
-            calendarEmail: nil,
-            currentUserEmail: nil,
-            customRegexes: [#"https://internal\.corp/room/\d+"#]
-        )
-
-        XCTAssertEqual(candidates.map(\.source), [.customRegex])
-        XCTAssertEqual(candidates.first?.url.absoluteString, "https://internal.corp/room/42")
     }
 
     func testEventURLBeatsNotes() {

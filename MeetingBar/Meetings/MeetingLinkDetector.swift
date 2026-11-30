@@ -134,10 +134,6 @@ enum MeetingLinkSource: Hashable, Sendable {
     /// links into a less canonical form.
     case strippedHTMLNotes
 
-    /// User-provided regex match. Last-resort fallback so a custom regex
-    /// cannot override a real provider conference URL.
-    case customRegex
-
     /// Numeric priority — larger wins. Gaps allow inserting new sources
     /// later without renumbering existing ones.
     var priority: Int {
@@ -147,7 +143,6 @@ enum MeetingLinkSource: Hashable, Sendable {
         case .location: return 40
         case .notes: return 30
         case .strippedHTMLNotes: return 20
-        case .customRegex: return 10
         }
     }
 }
@@ -330,16 +325,8 @@ func regex(for service: MeetingServices) -> NSRegularExpression? {
     meetingLinkRegexes[service]
 }
 
-func detectMeetingLink(_ rawText: String, customRegexes: [String] = []) -> MeetingLink? {
+func detectMeetingLink(_ rawText: String) -> MeetingLink? {
     let text = cleanupMeetingRedirects(rawText: rawText)
-
-    for pattern in customRegexes {
-        if let regex = try? NSRegularExpression(pattern: pattern),
-            let link = getMatch(text: text, regex: regex),
-            let url = URL(string: link) {
-            return MeetingLink(service: MeetingServices.other, url: url)
-        }
-    }
 
     if text.contains("://") {
         for (svc, regex) in meetingLinkRegexes {
@@ -665,9 +652,7 @@ enum HTMLPlainText {
 /// 2. `eventURL` — the event's plain URL field;
 /// 3. `location` — event location text;
 /// 4. `notes` — event notes / description text;
-/// 5. `strippedHTMLNotes` — notes after HTML tag/entity stripping;
-/// 6. `customRegex` — user-provided fallback patterns over the combined
-///    text fields.
+/// 5. `strippedHTMLNotes` — notes after HTML tag/entity stripping.
 ///
 /// Google Meet URLs are post-processed with an `authuser` query parameter
 /// when an account email is available.
@@ -678,8 +663,7 @@ enum MeetingLinkDetector {
         eventURL: URL?,
         notes: String?,
         calendarEmail: String?,
-        currentUserEmail: String?,
-        customRegexes: [String] = []
+        currentUserEmail: String?
     ) -> MeetingLink? {
         guard let best = bestCandidate(
             conferenceURL: conferenceURL,
@@ -687,8 +671,7 @@ enum MeetingLinkDetector {
             eventURL: eventURL,
             notes: notes,
             calendarEmail: calendarEmail,
-            currentUserEmail: currentUserEmail,
-            customRegexes: customRegexes
+            currentUserEmail: currentUserEmail
         ) else { return nil }
         return MeetingLink(service: best.service, url: best.url)
     }
@@ -699,8 +682,7 @@ enum MeetingLinkDetector {
         eventURL: URL?,
         notes: String?,
         calendarEmail: String?,
-        currentUserEmail: String?,
-        customRegexes: [String] = []
+        currentUserEmail: String?
     ) -> MeetingLinkCandidate? {
         allCandidates(
             conferenceURL: conferenceURL,
@@ -708,8 +690,7 @@ enum MeetingLinkDetector {
             eventURL: eventURL,
             notes: notes,
             calendarEmail: calendarEmail,
-            currentUserEmail: currentUserEmail,
-            customRegexes: customRegexes
+            currentUserEmail: currentUserEmail
         ).first
     }
 
@@ -719,15 +700,13 @@ enum MeetingLinkDetector {
         eventURL: URL?,
         notes: String?,
         calendarEmail: String?,
-        currentUserEmail: String?,
-        customRegexes: [String] = []
+        currentUserEmail: String?
     ) -> [MeetingLinkCandidate] {
         let candidates = collectCandidates(
             conferenceURL: conferenceURL,
             location: location,
             eventURL: eventURL,
-            notes: notes,
-            customRegexes: customRegexes
+            notes: notes
         )
         return MeetingLinkCandidatePolicy.ranked(from: candidates)
             .map {
@@ -743,8 +722,7 @@ enum MeetingLinkDetector {
         conferenceURL: URL?,
         location: String?,
         eventURL: URL?,
-        notes: String?,
-        customRegexes: [String]
+        notes: String?
     ) -> [MeetingLinkCandidate] {
         var candidates: [MeetingLinkCandidate] = []
 
@@ -798,28 +776,6 @@ enum MeetingLinkDetector {
             }
         }
 
-        // 6. Custom regex fallback over combined text. Lowest priority so a
-        //    custom regex cannot override a real provider conference URL.
-        if !customRegexes.isEmpty {
-            // Same cleanups as `builtInCandidates`. Without them a custom regex
-            // — used precisely for hosts the built-in catalogue does not know —
-            // matches the wrapped redirect and yields a URL whose `pwd` cannot
-            // be parsed. That candidate is also what the "open with another
-            // link" menu and the preferences regex tester display.
-            let combined = cleanupMeetingRedirects(
-                rawText: [location, eventURL?.absoluteString, notes]
-                    .compactMap { $0 }
-                    .joined(separator: "\n")
-            )
-            if let detected = detectCustomRegexLink(text: combined, patterns: customRegexes) {
-                candidates.append(MeetingLinkCandidate(
-                    url: detected.url,
-                    service: detected.service,
-                    source: .customRegex
-                ))
-            }
-        }
-
         return candidates
     }
 
@@ -845,19 +801,6 @@ enum MeetingLinkDetector {
                 )
             }
         }
-    }
-
-    private static func detectCustomRegexLink(text: String, patterns: [String]) -> MeetingLink? {
-        for pattern in patterns {
-            guard let regex = try? NSRegularExpression(pattern: pattern) else { continue }
-            let range = NSRange(text.startIndex..., in: text)
-            if let match = regex.firstMatch(in: text, range: range),
-               let matchRange = Range(match.range, in: text),
-               let url = URL(string: String(text[matchRange])) {
-                return MeetingLink(service: .other, url: url)
-            }
-        }
-        return nil
     }
 
     private static func applyMeetAuthuserIfNeeded(
@@ -909,8 +852,8 @@ enum MeetingLinkDetector {
 // MARK: - Opening policy
 
 /// Pure decision: given an event with optional meeting link and event URL,
-/// what should we do when the user clicks "join"? Side effects (running the
-/// script, calling NSWorkspace.open) are performed by `MeetingOpener`.
+/// what should we do when the user clicks "join"? Side effects (calling
+/// NSWorkspace.open) are performed by `MeetingOpener`.
 struct MeetingOpeningEvent: Equatable {
     let title: String
     let meetingLink: MeetingLink?
@@ -918,18 +861,17 @@ struct MeetingOpeningEvent: Equatable {
 }
 
 enum MeetingOpeningAction: Equatable {
-    case openMeetingLink(MeetingLink, runJoinScript: Bool)
+    case openMeetingLink(MeetingLink)
     case openEventURL(URL)
     case notifyMissingLink(title: String)
 }
 
 enum MeetingOpeningPolicy {
     static func action(
-        for event: MeetingOpeningEvent,
-        runJoinEventScript: Bool
+        for event: MeetingOpeningEvent
     ) -> MeetingOpeningAction {
         if let meetingLink = event.meetingLink {
-            return .openMeetingLink(meetingLink, runJoinScript: runJoinEventScript)
+            return .openMeetingLink(meetingLink)
         }
 
         if let eventURL = event.eventURL {

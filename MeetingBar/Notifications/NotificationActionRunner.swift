@@ -124,12 +124,6 @@ final class NotificationActionRunner {
                 requiresMeetingLink: false,
                 trigger: kind.trigger
             )
-        case .scriptOnStart:
-            return EventActionConfig(
-                actionTime: offset,
-                allowsRecentlyStarted: false,
-                requiresMeetingLink: false
-            )
         case .eventStart, .eventEnd:
             return nil
         }
@@ -170,11 +164,6 @@ final class NotificationRecordStore {
                 Defaults[.processedEventsForFullscreenNotification].actionRecords,
                 now: now
             ).processedEvents
-        Defaults[.processedEventsForRunScriptOnEventStart] =
-            EventActionPolicy.cleanupExpired(
-                Defaults[.processedEventsForRunScriptOnEventStart].actionRecords,
-                now: now
-            ).processedEvents
     }
 
     // MARK: - Read
@@ -183,8 +172,6 @@ final class NotificationRecordStore {
         switch kind {
         case .fullscreenStart, .fullscreenEnd:
             return Defaults[.processedEventsForFullscreenNotification].actionRecords
-        case .scriptOnStart:
-            return Defaults[.processedEventsForRunScriptOnEventStart].actionRecords
         case .eventStart, .eventEnd:
             return []
         }
@@ -196,8 +183,6 @@ final class NotificationRecordStore {
         switch kind {
         case .fullscreenStart, .fullscreenEnd:
             Defaults[.processedEventsForFullscreenNotification] = records.processedEvents
-        case .scriptOnStart:
-            Defaults[.processedEventsForRunScriptOnEventStart] = records.processedEvents
         case .eventStart, .eventEnd:
             break
         }

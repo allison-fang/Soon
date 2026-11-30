@@ -7,7 +7,6 @@
 */
 
 "status_bar_section_tomorrow" = "Yarın";
-"preferences_advanced_wrong_location_title" = "Hatalı konum";
 "status_bar_submenu_status_title" = "Durum: %@";
 "status_bar_submenu_status_accepted" = " 👍 Kabul edildi";
 "status_bar_submenu_notes_title" = "Notlar:";
@@ -23,7 +22,6 @@
 
 "preferences_tab_general" = "Genel";
 "preferences_tab_calendars" = "Takvimler";
-"preferences_tab_advanced" = "Gelişmiş";
 
 // MARK: - Preferences General
 
@@ -59,15 +57,6 @@
 
 
 "preferences_calendars_provider_gcalendar_change_account" = "Google Hesabını Değiştir";
-"preferences_advanced_apple_script_checkmark" = "Toplantıya katıldığında AppleScript çalıştır";
-"preferences_advanced_save_script_button" = "Scripti kaydet";
-"preferences_advanced_wrong_location_message" = "Lütfen User → Library → Application Scripts → com.allisonfang.Soon klasörünü seçin";
-"preferences_advanced_wrong_location_button" = "Anladım!";
-"preferences_advanced_event_regex_title" = "Toplantıları filtrelemek için özel regex betikleri";
-"preferences_advanced_regex_add_button" = "Regex ekle";
-"preferences_advanced_regex_edit_button" = "Düzenle";
-"preferences_advanced_regex_new_title" = "Regex gir";
-"preferences_advanced_regex_new_cant_save_title" = "Regex kaydedilemedi";
 "status_bar_section_join_next_meeting" = "Sonraki toplantıya katıl";
 "status_bar_section_join_from_clipboard" = "Kopyalanan toplantıyı aç";
 "status_bar_section_date_nothing" = "%@ için hiçbir şey yok";
@@ -146,10 +135,6 @@
 
 // MARK: - Preferences Advanced
 
-"preferences_advanced_apple_script_placeholder" = "# scriptinizi buraya yazın\ntell application \"Music\" to pause";
-"preferences_advanced_test_script_on_next_event" = "Bir sonraki etkinlikte test edin";
-"preferences_advanced_edit_script" = "Komut dosyasını düzenle";
-"preferences_advanced_regex_title" = "Toplantı bağlantıları için özel regex betikleri";
 
 // MARK: - Status bar
 
@@ -169,11 +154,9 @@
 "status_bar_submenu_open_in_calendar" = "Takvim uygulamasında aç";
 "access_screen_access_screen_access_denied_go_to_title" = "Git";
 "status_bar_event_status_now" = "şu an (%@ kaldı)";
-"status_bar_error_apple_script_title" = "AppleScript hatası";
 
 // MARK: - Shared
 
-"general_when_event_starts" = "Etkinlik başladığında";
 "access_screen_access_denied_system_preferences_button" = "Sistem Tercihleri";
 "general_one_minute_before" = "1 dakika önce";
 "general_three_minute_before" = "3 dakika önce";
@@ -206,10 +189,6 @@
 "message_clipboard_empty_title" = "Pano boş";
 "message_clipboard_invalid_text" = "Panoda toplantı bağlantısı olmadığı için toplantı başlatılamıyor.";
 "message_clipboard_invalid_title" = "Geçersiz URL";
-"message_event_script_execution_failed_text" = "%@ içindeki betik başarısız oldu: %@";
-"message_event_script_execution_failed_title" = "AppleScript çalıştırma başarısız";
-"message_event_script_file_missing_text" = "eventStartScript.scpt dosyası %@ içinde mevcut değil.";
-"message_event_script_file_missing_title" = "AppleScript dosyası bulunamadı";
 "message_google_account_connected_text" = "%@ bağlandı";
 "message_google_account_connected_title" = "Google Hesabı bağlandı";
 "onboarding_apple_calendar_title" = "Apple Takvim";
@@ -220,16 +199,8 @@
 "onboarding_done" = "Bitti";
 "onboarding_google_calendar_title" = "Google Takvim";
 "onboarding_welcome_title" = "Soon'a Hoş Geldiniz";
-"preferences_advanced_regex_duplicate_error" = "Bu düzenli ifade zaten mevcut.";
-"preferences_advanced_regex_test_button" = "Regex'i test et";
-"preferences_advanced_regex_test_match" = "%@ eşleşti";
-"preferences_advanced_regex_test_no_match" = "Eşleşme yok";
-"preferences_advanced_regex_test_placeholder" = "Örnek etkinlik metni yapıştırın";
-"preferences_advanced_regex_test_title" = "Toplantı bağlantısı regex'ini test et";
 "preferences_calendar_source_title" = "Takvim Kaynağı";
-"preferences_section_apple_script_hooks_title" = "AppleScript Kancaları";
 "preferences_section_general_settings_title" = "Kurulum";
-"preferences_section_regex_filters_title" = "Regex Filtreleri";
 "preferences_section_shortcuts_title" = "Klavye Kısayolları";
 "preferences_status_copy_diagnostics" = "Tanılamayı kopyala";
 "preferences_status_open_calendar_settings" = "Takvim Ayarlarını Aç";
@@ -252,7 +223,6 @@
 "status_bar_join_with_other_link" = "Başka bağlantıyla katıl";
 "timeline_accessibility_label" = "%d etkinlikli zaman çizelgesi";
 "fullscreen_notification_dismiss_action" = "Kapat";
-"preferences_advanced_script_link_only_help" = "Yalnızca toplantı bağlantısı olan etkinlikler için çalışır.";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Mevcut olduğunda yüklü Chrome PWA aracılığıyla Google Meet'i açar. Aksi takdirde tarayıcıya geri döner.";
 "preferences_meeting_opening_mode_jitsi_app" = "Jitsi App";

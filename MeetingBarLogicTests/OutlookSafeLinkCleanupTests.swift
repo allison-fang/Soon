@@ -190,14 +190,4 @@ final class OutlookSafeLinkCleanupTests: XCTestCase {
             XCTAssertTrue(candidates.allSatisfy { $0.url.absoluteString == target })
         }
     }
-
-    func testCustomRegexUnwrapsMixedRedirects() throws {
-        let target = "https://meet.acmecorp.internal/room/42?pwd=X"
-        let wrapped = wrapGoogleRedirect(wrapSafeLink(target))
-        let pattern = #"https://meet\.acmecorp\.internal/[^\s]*"#
-        let link = try XCTUnwrap(MeetingLinkDetector.detect(
-            location: nil, eventURL: nil, notes: wrapped,
-            calendarEmail: nil, currentUserEmail: nil, customRegexes: [pattern]))
-        XCTAssertEqual(link.url.absoluteString, target)
-    }
 }

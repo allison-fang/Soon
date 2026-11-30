@@ -107,7 +107,6 @@ enum NotificationKind: String, CaseIterable, Equatable, Sendable {
     case eventEnd  // system notification before the event ends
     case fullscreenStart = "fullscreen"  // fullscreen overlay before the event begins
     case fullscreenEnd  // fullscreen overlay before the event ends
-    case scriptOnStart  // run the user-configured AppleScript
 
     var isSystemNotification: Bool {
         self == .eventStart || self == .eventEnd
@@ -116,7 +115,7 @@ enum NotificationKind: String, CaseIterable, Equatable, Sendable {
     var trigger: NotificationTrigger {
         switch self {
         case .eventEnd, .fullscreenEnd: .eventEnd
-        case .eventStart, .fullscreenStart, .scriptOnStart: .eventStart
+        case .eventStart, .fullscreenStart: .eventStart
         }
     }
 }
@@ -197,16 +196,11 @@ struct NotificationPlanningSettings: Equatable, Sendable {
 
     init(
         rules: [NotificationRule],
-        scriptOnStartOffset: TimeInterval? = nil,
         dismissedEventIDs: Set<String> = [],
         hideMeetingTitle: Bool = false
     ) {
-        var actions = rules.map { Action(kind: $0.kind, offset: $0.offset, scope: $0.scope) }
-        if let scriptOnStartOffset {
-            actions.append(Action(kind: .scriptOnStart, offset: scriptOnStartOffset))
-        }
         self.init(
-            actions: actions,
+            actions: rules.map { Action(kind: $0.kind, offset: $0.offset, scope: $0.scope) },
             dismissedEventIDs: dismissedEventIDs,
             hideMeetingTitle: hideMeetingTitle
         )
@@ -219,7 +213,7 @@ enum NotificationPlanner {
     ///
     /// All-day events are deliberately not planned: timed system notifications
     /// at midnight are not useful, and the runtime is responsible for firing
-    /// fullscreen / script for an all-day event while `now` lies
+    /// fullscreen for an all-day event while `now` lies
     /// inside the event range. The runtime layer can read the same `events`
     /// list directly for that case.
     static func plan(

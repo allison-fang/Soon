@@ -35,7 +35,6 @@ struct EventDisplaySettings: Equatable {
     var personalEventsAppearance: PastEventsAppereance
     var showPendingEvents: PendingEventsAppereance
     var showTentativeEvents: TentativeEventsAppereance
-    var filterEventRegexes: [String]
     var dismissedEvents: [ProcessedEvent]
     var ongoingEventVisibility: OngoingEventVisibility
     var showEventMaxTimeUntilEventEnabled: Bool
@@ -69,17 +68,6 @@ struct MeetingSettings: Equatable {
     var providerOpeningModes: [String: String]
 }
 
-struct AdvancedSettings: Equatable {
-    var runJoinEventScript: Bool
-    var joinEventScriptLocation: URL?
-    var joinEventScript: String
-    var runEventStartScript: Bool
-    var eventStartScriptLocation: URL?
-    var eventStartScriptTime: TimeBeforeEvent
-    var eventStartScript: String
-    var customRegexes: [String]
-}
-
 // MARK: - Root
 
 struct AppSettings: Equatable {
@@ -89,16 +77,13 @@ struct AppSettings: Equatable {
     var menu: MenuSettings
     var notifications: NotificationSettings
     var meetings: MeetingSettings
-    var advanced: AdvancedSettings
 }
 
 extension AppSettings {
     /// Observed by AppModel, independently of whether a status bar controller exists.
     static var notificationChanges: AnyPublisher<NotificationSettingsChange, Never> {
         let plan = Defaults.publisher(
-            keys: .notificationRules,
-            .runEventStartScript, .eventStartScriptTime, .eventStartScriptLocation,
-            .eventTitleFormat,
+            keys: .notificationRules, .eventTitleFormat,
             options: []
         ).map { _ in NotificationSettingsChange.plan }
         let dismissals = Defaults.publisher(.dismissedEvents, options: [])
@@ -163,9 +148,9 @@ enum EventAppearanceMigration {
 enum NotificationRuleMigration {
     @MainActor
     static func migrateDefaultsIfNeeded() {
+        Defaults.removeKeysOfRemovedFeatures()
         guard Defaults[.notificationRules] == nil else { return }
         Defaults[.notificationRules] = legacyRules()
-        Defaults.removeLegacyAutoJoinKeys()
     }
 
     @MainActor
@@ -230,7 +215,6 @@ extension AppSettings {
                 personalEventsAppearance: Defaults[.personalEventsAppereance],
                 showPendingEvents: Defaults[.showPendingEvents],
                 showTentativeEvents: Defaults[.showTentativeEvents],
-                filterEventRegexes: Defaults[.filterEventRegexes],
                 dismissedEvents: Defaults[.dismissedEvents],
                 ongoingEventVisibility: Defaults[.ongoingEventVisibility],
                 showEventMaxTimeUntilEventEnabled: Defaults[.showEventMaxTimeUntilEventEnabled],
@@ -250,16 +234,6 @@ extension AppSettings {
             meetings: MeetingSettings(
                 providerBrowsers: Defaults[.providerBrowsers],
                 providerOpeningModes: Defaults[.providerOpeningModes]
-            ),
-            advanced: AdvancedSettings(
-                runJoinEventScript: Defaults[.runJoinEventScript],
-                joinEventScriptLocation: Defaults[.joinEventScriptLocation],
-                joinEventScript: Defaults[.joinEventScript],
-                runEventStartScript: Defaults[.runEventStartScript],
-                eventStartScriptLocation: Defaults[.eventStartScriptLocation],
-                eventStartScriptTime: Defaults[.eventStartScriptTime],
-                eventStartScript: Defaults[.eventStartScript],
-                customRegexes: Defaults[.customRegexes]
             )
         )
     }
@@ -280,7 +254,6 @@ extension AppSettings {
                 personalEventsAppearance: .show_active,
                 showPendingEvents: .show,
                 showTentativeEvents: .show,
-                filterEventRegexes: [],
                 dismissedEvents: [],
                 ongoingEventVisibility: .showTenMinBeforeNext,
                 showEventMaxTimeUntilEventEnabled: false,
@@ -300,16 +273,6 @@ extension AppSettings {
             meetings: MeetingSettings(
                 providerBrowsers: [:],
                 providerOpeningModes: [:]
-            ),
-            advanced: AdvancedSettings(
-                runJoinEventScript: false,
-                joinEventScriptLocation: nil,
-                joinEventScript: "preferences_advanced_apple_script_placeholder".loco(),
-                runEventStartScript: false,
-                eventStartScriptLocation: nil,
-                eventStartScriptTime: .atStart,
-                eventStartScript: eventStartScriptPlaceholder,
-                customRegexes: []
             )
         )
     }

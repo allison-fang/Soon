@@ -12,7 +12,6 @@
 "general_delete" = "Изтрий";
 "general_save" = "Запази";
 "general_meeting" = "Среща";
-"general_when_event_starts" = "Когато събитието започне";
 "general_one_minute_before" = "1 минута по-рано";
 "general_three_minute_before" = "3 минути по-рано";
 "general_five_minute_before" = "5 минути по-рано";
@@ -28,7 +27,6 @@
 
 "preferences_tab_general" = "Общи";
 "preferences_tab_calendars" = "Календари";
-"preferences_tab_advanced" = "Разширени";
 
 // MARK: - Preferences General
 
@@ -91,20 +89,6 @@
 
 // MARK: - Preferences Advanced
 
-"preferences_advanced_apple_script_checkmark" = "Изпълнявай AppleScript при влизане в среща";
-"preferences_advanced_apple_script_placeholder" = "# въведи скрипта тук\ntell application \"Music\" to pause";
-"preferences_advanced_test_script_on_next_event" = "Тествай при следващото събитие";
-"preferences_advanced_edit_script" = "Редактирай скрипта";
-"preferences_advanced_save_script_button" = "Запази скрипта";
-"preferences_advanced_wrong_location_title" = "Грешно местоположение";
-"preferences_advanced_wrong_location_message" = "Избери папката User → Library → Application Scripts → com.allisonfang.Soon";
-"preferences_advanced_wrong_location_button" = "Разбрах!";
-"preferences_advanced_event_regex_title" = "Персонализирани регулярни изрази за филтриране на срещи";
-"preferences_advanced_regex_title" = "Персонализирани регулярни изрази за връзки към срещи";
-"preferences_advanced_regex_add_button" = "Добави регулярен израз";
-"preferences_advanced_regex_edit_button" = "Редактирай";
-"preferences_advanced_regex_new_title" = "Въведи регулярен израз";
-"preferences_advanced_regex_new_cant_save_title" = "Регулярният израз не може да бъде запазен";
 
 // MARK: - Status bar
 
@@ -157,7 +141,6 @@
 "status_bar_no_title" = "Без заглавие";
 "status_bar_event_status_now" = "сега (остават %@)";
 "status_bar_event_status_in" = "след %@";
-"status_bar_error_apple_script_title" = "Грешка в AppleScript";
 "status_bar_error_link_missed_title" = "Не може да се отвори %@";
 "status_bar_error_link_missed_message" = "Връзката не е намерена или услугата за срещи все още не се поддържа";
 "status_bar_error_app_link_title" = "Връзката не може да се отвори в %@";
@@ -205,10 +188,6 @@
 "message_clipboard_empty_title" = "Клипбордът е празен";
 "message_clipboard_invalid_text" = "Клипбордът не съдържа връзка към среща, затова срещата не може да бъде стартирана.";
 "message_clipboard_invalid_title" = "Невалиден URL";
-"message_event_script_execution_failed_text" = "Скриптът в %@ се провали: %@";
-"message_event_script_execution_failed_title" = "Изпълнението на AppleScript се провали";
-"message_event_script_file_missing_text" = "Файлът eventStartScript.scpt не съществува в %@.";
-"message_event_script_file_missing_title" = "Файлът AppleScript не е намерен";
 "message_google_account_connected_text" = "%@ е свързан";
 "message_google_account_connected_title" = "Google акаунтът е свързан";
 "onboarding_apple_calendar_title" = "Apple Календар";
@@ -219,16 +198,8 @@
 "onboarding_done" = "Готово";
 "onboarding_google_calendar_title" = "Google Календар";
 "onboarding_welcome_title" = "Добре дошли в Soon";
-"preferences_advanced_regex_duplicate_error" = "Този регулярен израз вече съществува.";
-"preferences_advanced_regex_test_button" = "Тествай regex";
-"preferences_advanced_regex_test_match" = "Намерено %@";
-"preferences_advanced_regex_test_no_match" = "Без съвпадение";
-"preferences_advanced_regex_test_placeholder" = "Поставете примерен текст на събитие";
-"preferences_advanced_regex_test_title" = "Тествай regex на връзка към среща";
 "preferences_calendar_source_title" = "Източник на календар";
-"preferences_section_apple_script_hooks_title" = "AppleScript куки";
 "preferences_section_general_settings_title" = "Настройване";
-"preferences_section_regex_filters_title" = "Regex филтри";
 "preferences_section_shortcuts_title" = "Клавишни комбинации";
 "preferences_status_copy_diagnostics" = "Копирай диагностика";
 "preferences_status_open_calendar_settings" = "Отвори настройките на календара";
@@ -251,7 +222,6 @@
 "status_bar_join_with_other_link" = "Присъедини се с друга връзка";
 "timeline_accessibility_label" = "Времева линия с %d събития";
 "fullscreen_notification_dismiss_action" = "Отхвърли";
-"preferences_advanced_script_link_only_help" = "Изпълнява се само за събития с линкове за срещи.";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Отваря Google Meet чрез инсталирания Chrome PWA, когато е налично. При неналичност се използва браузърът.";
 "preferences_meeting_opening_mode_jitsi_app" = "Jitsi App";

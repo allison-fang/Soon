@@ -24,7 +24,6 @@
 
 "preferences_tab_general" = "Generali";
 "preferences_tab_calendars" = "Calendari";
-"preferences_tab_advanced" = "Avanzate";
 
 // MARK: - Preferences General
 
@@ -84,20 +83,6 @@
 
 // MARK: - Preferences Advanced
 
-"preferences_advanced_apple_script_checkmark" = "Esegui AppleScript quando partecipi a una riunione";
-"preferences_advanced_apple_script_placeholder" = "# scrivi il tuo script qui\ntell application \"Music\" to pause";
-"preferences_advanced_test_script_on_next_event" = "Prova al prossimo evento";
-"preferences_advanced_edit_script" = "Modifica script";
-"preferences_advanced_save_script_button" = "Salva script";
-"preferences_advanced_wrong_location_title" = "Posizione sbagliata";
-"preferences_advanced_wrong_location_message" = "Selezionare la cartella Utente → Libreria → Script dell'applicazione → com.allisonfang.Soon";
-"preferences_advanced_wrong_location_button" = "Fatto!";
-"preferences_advanced_event_regex_title" = "Regex personalizzati per filtrare le riunioni";
-"preferences_advanced_regex_title" = "Regex personalizzati per link delle riunioni";
-"preferences_advanced_regex_add_button" = "Aggiungi regex";
-"preferences_advanced_regex_edit_button" = "Modifica";
-"preferences_advanced_regex_new_title" = "Inserisci regex";
-"preferences_advanced_regex_new_cant_save_title" = "Non posso salvare la regex";
 
 // MARK: - Status bar
 
@@ -150,7 +135,6 @@
 "status_bar_no_title" = "Nessun titolo";
 "status_bar_event_status_now" = "ora (%@ rimanenti)";
 "status_bar_event_status_in" = "in %@";
-"status_bar_error_apple_script_title" = "Errore di AppleScript";
 "status_bar_error_link_missed_title" = "Ouch! Non puoi entrare in %@";
 "status_bar_error_link_missed_message" = "Link non trovato, o servizio non ancora supportato";
 "status_bar_error_app_link_title" = "Ops! Impossibile aprire il link in %@";
@@ -166,7 +150,6 @@
 
 // MARK: - Shared
 
-"general_when_event_starts" = "Quando inizia l'evento";
 "general_one_minute_before" = "1 minuto prima";
 "general_three_minute_before" = "3 minuti prima";
 "general_five_minute_before" = "5 minuti prima";
@@ -205,10 +188,6 @@
 "message_clipboard_empty_title" = "Appunti vuoti";
 "message_clipboard_invalid_text" = "Gli appunti non contengono un link per la riunione, quindi la riunione non può essere avviata.";
 "message_clipboard_invalid_title" = "URL non valido";
-"message_event_script_execution_failed_text" = "Lo script in %@ è fallito: %@";
-"message_event_script_execution_failed_title" = "Esecuzione AppleScript fallita";
-"message_event_script_file_missing_text" = "Il file eventStartScript.scpt non esiste in %@.";
-"message_event_script_file_missing_title" = "File AppleScript non trovato";
 "message_google_account_connected_text" = "%@ è connesso";
 "message_google_account_connected_title" = "Account Google connesso";
 "onboarding_apple_calendar_title" = "Calendario Apple";
@@ -219,16 +198,8 @@
 "onboarding_done" = "Fine";
 "onboarding_google_calendar_title" = "Google Calendar";
 "onboarding_welcome_title" = "Benvenuto in Soon";
-"preferences_advanced_regex_duplicate_error" = "Questa espressione regolare esiste già.";
-"preferences_advanced_regex_test_button" = "Testa regex";
-"preferences_advanced_regex_test_match" = "%@ corrisponde";
-"preferences_advanced_regex_test_no_match" = "Nessuna corrispondenza";
-"preferences_advanced_regex_test_placeholder" = "Incolla il testo di un evento di esempio";
-"preferences_advanced_regex_test_title" = "Testa regex per link riunione";
 "preferences_calendar_source_title" = "Fonte calendario";
-"preferences_section_apple_script_hooks_title" = "Hook AppleScript";
 "preferences_section_general_settings_title" = "Configurazione";
-"preferences_section_regex_filters_title" = "Filtri regex";
 "preferences_section_shortcuts_title" = "Scorciatoie da tastiera";
 "preferences_status_copy_diagnostics" = "Copia diagnostica";
 "preferences_status_open_calendar_settings" = "Apri impostazioni calendario";
@@ -251,7 +222,6 @@
 "status_bar_join_with_other_link" = "Unisciti con un altro link";
 "timeline_accessibility_label" = "Cronologia con %d eventi";
 "fullscreen_notification_dismiss_action" = "Ignora";
-"preferences_advanced_script_link_only_help" = "Viene eseguito solo per gli eventi con link per riunioni.";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Apre Google Meet tramite il PWA Chrome installato quando disponibile. Torna al browser in caso contrario.";
 "preferences_meeting_opening_mode_jitsi_app" = "Jitsi App";

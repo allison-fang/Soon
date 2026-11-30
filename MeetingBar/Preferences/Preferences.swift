@@ -101,8 +101,6 @@ struct PreferencesView: View {
             AppearanceTab()
         case .notifications:
             NotificationsTab()
-        case .advanced:
-            AdvancedTab()
         }
     }
 }

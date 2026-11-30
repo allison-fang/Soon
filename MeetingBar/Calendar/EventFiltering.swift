@@ -17,7 +17,6 @@ enum EventFilterMeetingLinkMode {
 }
 
 struct EventFilterSettings {
-    let filterEventRegexes: [String]
     let allDayEvents: EventFilterAllDayMode
     let eventsWithoutMeetingLink: EventFilterMeetingLinkMode
     let hidesPendingEvents: Bool
@@ -44,16 +43,7 @@ struct EventFilterEvent: Equatable {
 enum EventFiltering {
     static func filter(_ events: [EventFilterEvent], settings: EventFilterSettings) -> [EventFilterEvent] {
         var result: [EventFilterEvent] = []
-        outerloop: for event in events {
-            for pattern in settings.filterEventRegexes {
-                if let regex = try? NSRegularExpression(pattern: pattern) {
-                    let hasMatch = regex.firstMatch(in: event.title, range: NSRange(event.title.startIndex..., in: event.title)) != nil
-                    if hasMatch {
-                        continue outerloop
-                    }
-                }
-            }
-
+        for event in events {
             if event.isAllDay, settings.allDayEvents == .hide {
                 continue
             }

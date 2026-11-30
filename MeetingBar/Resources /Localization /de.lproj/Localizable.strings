@@ -61,7 +61,6 @@
 // MARK: - Preferences General
 
 "preferences_general_option_login_launch" = "Beim Anmelden starten";
-"preferences_tab_advanced" = "Erweitert";
 "preferences_tab_calendars" = "Kalender";
 
 // MARK: - Preferences tabs
@@ -122,19 +121,6 @@
 // MARK: - Status bar
 
 "status_bar_section_today" = "Heute";
-"preferences_advanced_regex_new_cant_save_title" = "Kann Regex nicht speichern";
-"preferences_advanced_regex_new_title" = "Regex eingeben";
-"preferences_advanced_regex_edit_button" = "Bearbeiten";
-"preferences_advanced_regex_add_button" = "Regex hinzufügen";
-"preferences_advanced_regex_title" = "Benutzerdefinierte reguläre Ausdrücke für Meeting-Links";
-"preferences_advanced_wrong_location_button" = "Verstanden!";
-"preferences_advanced_wrong_location_message" = "Bitte wählen Sie den Ordner Benutzer → Bibliothek → Anwendungsskripte → com.allisonfang.Soon";
-"preferences_advanced_wrong_location_title" = "Falscher Ort";
-"preferences_advanced_save_script_button" = "Skript speichern";
-"preferences_advanced_apple_script_placeholder" = "# Schreibe Dein Skript hier\ntell application \"Music\" to pause";
-"preferences_advanced_test_script_on_next_event" = "Teste beim nächsten Termin";
-"preferences_advanced_edit_script" = "Bearbeite das Script";
-"preferences_advanced_apple_script_checkmark" = "AppleScript beim Betreten ausführen";
 
 // MARK: - Preferences Advanced
 
@@ -165,7 +151,6 @@
 "general_five_minute_before" = "5 Minuten vorher";
 "general_three_minute_before" = "3 Minuten vorher";
 "general_one_minute_before" = "1 Minute vorher";
-"general_when_event_starts" = "Zum Ereignisstart";
 // MARK: - Shared
 
 "access_screen_access_denied_relaunch_title" = "Anschließend die App manuell starten, um die Einrichtung fortzusetzen.";
@@ -178,12 +163,10 @@
 "calendars_screen_select_calendar_title" = "Mindestens einen Kalender auswählen";
 "status_bar_error_app_link_title" = "Hoppla! Der Link kann nicht in der %@-App geöffnet werden";
 "status_bar_error_app_link_message" = "Sicherstellen, dass die %@-App installiert ist oder in den Einstellungen festlegen, dass diese Links im Webbrowser geöffnet werden.";
-"status_bar_error_apple_script_title" = "AppleScript-Fehler";
 "status_bar_event_status_in" = "in %@";
 "constants_meeting_service_zoom_native" = "Zoom native";
 "status_bar_error_link_missed_message" = "Meeting-Link nicht gefunden, oder Ihr Service wird noch nicht unterstützt";
 "status_bar_error_link_missed_title" = "Ach! Kann %@ nicht beitreten";
-"preferences_advanced_event_regex_title" = "Benutzerdefinierte reguläre Ausdrücke zum Herausfiltern von Besprechungen";
 "status_bar_section_refresh_sources" = "Quellen aktualisieren";
 "status_bar_menu_dismiss_curent_meeting" = "Aktuelles Meeting verwerfen";
 "status_bar_menu_dismiss_next_meeting" = "Nächstes Meeting verwerfen";
@@ -204,10 +187,6 @@
 "message_clipboard_invalid_text" = "Kein Meeting-Link in der Zwischenablage, kann nicht gestartet werden.";
 "message_clipboard_empty_title" = "Zwischenablage ist leer";
 "message_clipboard_empty_text" = "Zwischenablage ist leer, kann kein Meeting starten.";
-"message_event_script_execution_failed_title" = "AppleScript-Ausführung fehlgeschlagen";
-"message_event_script_execution_failed_text" = "Das Skript in %@ ist fehlgeschlagen: %@";
-"message_event_script_file_missing_title" = "AppleScript-Datei nicht gefunden";
-"message_event_script_file_missing_text" = "Die Datei eventStartScript.scpt existiert nicht in %@.";
 "message_google_account_connected_title" = "Google-Konto verbunden";
 "message_google_account_connected_text" = "%@ ist verbunden";
 "preferences_tab_meeting_opening" = "Meeting-Links";
@@ -215,20 +194,12 @@
 "preferences_tab_notifications" = "Benachrichtigungen";
 "preferences_section_general_settings_title" = "Einrichtung";
 "preferences_section_shortcuts_title" = "Tastaturkürzel";
-"preferences_section_apple_script_hooks_title" = "AppleScript-Hooks";
-"preferences_section_regex_filters_title" = "Regex-Filter";
 "preferences_calendar_source_title" = "Kalenderquelle";
 "preferences_status_state_ok" = "Aktuell";
 "preferences_status_state_error" = "Deine Kalender konnten nicht geladen werden";
 "preferences_status_reconnect" = "Erneut verbinden";
 "preferences_status_open_calendar_settings" = "Kalendereinstellungen öffnen";
 "preferences_status_copy_diagnostics" = "Diagnose kopieren";
-"preferences_advanced_regex_duplicate_error" = "Dieser reguläre Ausdruck existiert bereits.";
-"preferences_advanced_regex_test_title" = "Meeting-Link-Regex testen";
-"preferences_advanced_regex_test_placeholder" = "Beispielereignistext einfügen";
-"preferences_advanced_regex_test_button" = "Regex testen";
-"preferences_advanced_regex_test_match" = "Übereinstimmung: %@";
-"preferences_advanced_regex_test_no_match" = "Keine Übereinstimmung";
 "onboarding_continue" = "Weiter";
 "onboarding_done" = "Fertig";
 "onboarding_welcome_title" = "Willkommen bei Soon";
@@ -249,7 +220,6 @@
 "status_bar_control_no_upcoming" = "Keine bevorstehenden Meetings";
 "status_bar_join_with_other_link" = "Mit anderem Link beitreten";
 "fullscreen_notification_dismiss_action" = "Schließen";
-"preferences_advanced_script_link_only_help" = "Wird nur für Ereignisse mit Meeting-Links ausgeführt.";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Öffnet Google Meet über die installierte Chrome PWA, wenn verfügbar. Fällt sonst auf den Browser zurück.";
 "preferences_meeting_opening_mode_jitsi_app" = "Jitsi App";

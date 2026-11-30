@@ -24,7 +24,6 @@
 
 "preferences_tab_general" = "Opće";
 "preferences_tab_calendars" = "Kalendari";
-"preferences_tab_advanced" = "Napredno";
 
 // MARK: - Preferences General
 
@@ -84,19 +83,6 @@
 
 // MARK: - Preferences Advanced
 
-"preferences_advanced_apple_script_checkmark" = "Pokreni AppleScript kad se pridružuješ sastanku";
-"preferences_advanced_apple_script_placeholder" = "# ovdje upiši tvoja skripta\nnaredi programu „Glazba“ da zaustavi reprodukciju";
-"preferences_advanced_test_script_on_next_event" = "Testiraj na sljedećem događaju";
-"preferences_advanced_edit_script" = "Uredi skripta";
-"preferences_advanced_save_script_button" = "Spremi skripta";
-"preferences_advanced_wrong_location_title" = "Krivo mjesto";
-"preferences_advanced_wrong_location_message" = "Odaberi mapu Korisnici → Medijateka → Application Scripts → com.allisonfang.Soon";
-"preferences_advanced_wrong_location_button" = "Razumijem!";
-"preferences_advanced_regex_title" = "Prilagođen regularni izrazi za poveznicu sastanka";
-"preferences_advanced_regex_add_button" = "Dodaj regularni izraz";
-"preferences_advanced_regex_edit_button" = "Uredi";
-"preferences_advanced_regex_new_title" = "Upiši regularni izraz";
-"preferences_advanced_regex_new_cant_save_title" = "Nije moguće spremiti regularni izraz";
 
 // MARK: - Status bar
 
@@ -140,7 +126,6 @@
 "status_bar_no_title" = "Bez naslova";
 "status_bar_event_status_now" = "sada (%@ preostalo)";
 "status_bar_event_status_in" = "za %@";
-"status_bar_error_apple_script_title" = "AppleScript greška";
 "status_bar_error_link_missed_title" = "Joj! Nije moguće pridružiti se sastanku %@";
 "status_bar_error_link_missed_message" = "Poveznica nije pronađena ili usluga za sastanke još nije podržana";
 "status_bar_error_app_link_title" = "Ups! Nije moguće otvoriti poveznicu u programu %@";
@@ -156,7 +141,6 @@
 
 // MARK: - Shared
 
-"general_when_event_starts" = "Kad događaj počne";
 "general_one_minute_before" = "1 minutu prije";
 "general_three_minute_before" = "3 minute prije";
 "general_five_minute_before" = "5 minuta prije";
@@ -185,7 +169,6 @@
 
 "link_url_cant_open_title" = "Ups! Nije moguće otvoriti poveznicu u %@";
 "link_url_cant_open_message" = "%@ mora biti instaliran ili otvori takve poveznice u jednom od web-preglednika koji su određeni u postavkama.";
-"preferences_advanced_event_regex_title" = "Prilagođeni regularni izrazi za filtriranje sastanaka";
 "status_bar_section_refresh_sources" = "Aktualiziraj izvore";
 "status_bar_menu_dismiss_curent_meeting" = "Raspusti trenutačni sastanak";
 "status_bar_menu_dismiss_next_meeting" = "Raspusti sljedeći sastanak";
@@ -205,10 +188,6 @@
 "message_clipboard_empty_title" = "Međuspremnik je prazan";
 "message_clipboard_invalid_text" = "Međuspremnik ne sadrži veza na sastanak, pa se sastanak ne može pokrenuti.";
 "message_clipboard_invalid_title" = "Nevažeći URL";
-"message_event_script_execution_failed_text" = "Skripta u %@ nije uspjela: %@";
-"message_event_script_execution_failed_title" = "Izvršavanje AppleScript-a nije uspjelo";
-"message_event_script_file_missing_text" = "Datoteka eventStartScript.scpt ne postoji u %@.";
-"message_event_script_file_missing_title" = "AppleScript datoteka nije pronađena";
 "message_google_account_connected_text" = "%@ je povezan";
 "message_google_account_connected_title" = "Google račun je povezan";
 "onboarding_apple_calendar_title" = "Apple Kalendar";
@@ -219,16 +198,8 @@
 "onboarding_done" = "Gotovo";
 "onboarding_google_calendar_title" = "Google Kalendar";
 "onboarding_welcome_title" = "Dobrodošli u Soon";
-"preferences_advanced_regex_duplicate_error" = "Ovaj regularni izraz već postoji.";
-"preferences_advanced_regex_test_button" = "Testiraj regex";
-"preferences_advanced_regex_test_match" = "Pronađeno %@";
-"preferences_advanced_regex_test_no_match" = "Nema podudaranja";
-"preferences_advanced_regex_test_placeholder" = "Zalijepite primjer teksta događaja";
-"preferences_advanced_regex_test_title" = "Testiraj regex veze sastanka";
 "preferences_calendar_source_title" = "Izvor kalendara";
-"preferences_section_apple_script_hooks_title" = "AppleScript kuke";
 "preferences_section_general_settings_title" = "Postavljanje";
-"preferences_section_regex_filters_title" = "Regex filtri";
 "preferences_section_shortcuts_title" = "Tipkovnički prečaci";
 "preferences_status_copy_diagnostics" = "Kopiraj dijagnostiku";
 "preferences_status_open_calendar_settings" = "Otvori postavke kalendara";
@@ -251,7 +222,6 @@
 "status_bar_join_with_other_link" = "Pridruži se drugom vezom";
 "timeline_accessibility_label" = "Vremenski trak s %d događaja";
 "fullscreen_notification_dismiss_action" = "Odbaci";
-"preferences_advanced_script_link_only_help" = "Pokreće se samo za događaje s linkovima za sastanke.";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Otvara Google Meet putem instaliranog Chrome PWA-a kada je dostupan. U suprotnom se koristi preglednik.";
 "preferences_meeting_opening_mode_jitsi_app" = "Jitsi App";

@@ -28,9 +28,6 @@ enum AppMessage: Equatable, Sendable {
     case defaultBrowserUnavailable
     case clipboardInvalid
     case clipboardEmpty
-    case joinScriptFailed(description: String)
-    case eventScriptExecutionFailed(path: String, description: String)
-    case eventScriptFileMissing(path: String)
     case googleAccountConnected(email: String)
 
     var content: AppMessageContent {
@@ -81,21 +78,6 @@ enum AppMessage: Equatable, Sendable {
             notification(
                 title: "message_clipboard_empty_title".loco(),
                 text: "message_clipboard_empty_text".loco()
-            )
-        case .joinScriptFailed(let description):
-            notification(
-                title: "status_bar_error_apple_script_title".loco(),
-                text: description
-            )
-        case .eventScriptExecutionFailed(let path, let description):
-            alert(
-                title: "message_event_script_execution_failed_title".loco(),
-                text: "message_event_script_execution_failed_text".loco(path, description)
-            )
-        case .eventScriptFileMissing(let path):
-            alert(
-                title: "message_event_script_file_missing_title".loco(),
-                text: "message_event_script_file_missing_text".loco(path)
             )
         case .googleAccountConnected(let email):
             notification(

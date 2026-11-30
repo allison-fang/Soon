@@ -37,10 +37,7 @@ final class NotificationPlannerTests: XCTestCase {
         NotificationRule(trigger: .eventEnd, timing: .atTime, presentation: .fullscreen)
     ]
 
-    private let allEnabled = NotificationPlanningSettings(
-        rules: allRules,
-        scriptOnStartOffset: 60
-    )
+    private let allEnabled = NotificationPlanningSettings(rules: allRules)
 
     private let allDisabled = NotificationPlanningSettings(rules: [])
 
@@ -125,26 +122,9 @@ final class NotificationPlannerTests: XCTestCase {
         XCTAssertEqual(plans.map(\.kind), [.fullscreenStart])
     }
 
-    func testNoLinkEventPlansScriptOnStart() {
+    func testNoLinkFullscreenStillRespectsEventFilters() {
         let settings = NotificationPlanningSettings(
-            rules: [],
-            scriptOnStartOffset: 60
-        )
-
-        let plans = NotificationPlanner.plan(
-            events: [event(startsIn: 600, hasMeetingLink: false)],
-            settings: settings,
-            now: now
-        )
-
-        XCTAssertEqual(plans.map(\.kind), [.scriptOnStart])
-        XCTAssertEqual(plans.first?.fireDate, now.addingTimeInterval(540))
-    }
-
-    func testNoLinkScriptStillRespectsEventFilters() {
-        let settings = NotificationPlanningSettings(
-            rules: [],
-            scriptOnStartOffset: 60,
+            rules: [NotificationRule(trigger: .eventStart, timing: .oneMinuteBefore, presentation: .fullscreen)],
             dismissedEventIDs: ["dismissed"]
         )
         let events = [
@@ -156,21 +136,6 @@ final class NotificationPlannerTests: XCTestCase {
         XCTAssertTrue(NotificationPlanner.plan(events: events, settings: settings, now: now).isEmpty)
     }
 
-    func testJoinableEventPlansScriptOnStart() {
-        let settings = NotificationPlanningSettings(
-            rules: [],
-            scriptOnStartOffset: 60
-        )
-
-        let plans = NotificationPlanner.plan(
-            events: [event(startsIn: 600, hasMeetingLink: true)],
-            settings: settings,
-            now: now
-        )
-
-        XCTAssertEqual(plans.map(\.kind), [.scriptOnStart])
-    }
-
     func testFireDateIsAnchorMinusOffset() {
         let evt = event(startsIn: 600, duration: 1800)
         let plans = NotificationPlanner.plan(events: [evt], settings: allEnabled, now: now)
@@ -180,7 +145,6 @@ final class NotificationPlannerTests: XCTestCase {
         XCTAssertEqual(plansByKind[.eventEnd]?.fireDate, evt.endDate.addingTimeInterval(-300))
         XCTAssertEqual(plansByKind[.fullscreenStart]?.fireDate, evt.startDate.addingTimeInterval(-5))
         XCTAssertEqual(plansByKind[.fullscreenEnd]?.fireDate, evt.endDate.addingTimeInterval(-5))
-        XCTAssertEqual(plansByKind[.scriptOnStart]?.fireDate, evt.startDate.addingTimeInterval(-60))
     }
 
     func testCancelledEventProducesNothing() {
@@ -204,7 +168,6 @@ final class NotificationPlannerTests: XCTestCase {
     func testDismissedEventProducesNothing() {
         let settings = NotificationPlanningSettings(
             rules: Self.allRules,
-            scriptOnStartOffset: 60,
             dismissedEventIDs: ["evt"]
         )
         let plans = NotificationPlanner.plan(
@@ -338,7 +301,7 @@ final class NotificationPlannerTests: XCTestCase {
         let reversed = NotificationPlanner.plan(
             events: [evt],
             settings: NotificationPlanningSettings(
-                rules: Self.allRules.reversed(), scriptOnStartOffset: 60),
+                rules: Self.allRules.reversed()),
             now: now
         )
 

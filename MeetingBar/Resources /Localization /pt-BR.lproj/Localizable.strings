@@ -13,7 +13,6 @@
 "general_delete" = "Apagar";
 "general_save" = "Salvar";
 "general_meeting" = "Reunião";
-"general_when_event_starts" = "Quando inicia o evento";
 "general_one_minute_before" = "1 minuto antes";
 "general_three_minute_before" = "3 minutos antes";
 "general_five_minute_before" = "5 minutos antes";
@@ -29,7 +28,6 @@
 
 "preferences_tab_general" = "Geral";
 "preferences_tab_calendars" = "Calendários";
-"preferences_tab_advanced" = "Avançado";
 
 // MARK: - Preferences General
 
@@ -89,20 +87,6 @@
 
 // MARK: - Preferences Advanced
 
-"preferences_advanced_apple_script_checkmark" = "Executar AppleScript ao entrar em uma reunião";
-"preferences_advanced_apple_script_placeholder" = "# escreva seu script aqui\ndiga à aplicação \"Música\" para pausar";
-"preferences_advanced_test_script_on_next_event" = "Testar no próximo evento";
-"preferences_advanced_edit_script" = "Editar script";
-"preferences_advanced_save_script_button" = "Salvar script";
-"preferences_advanced_wrong_location_title" = "Localização incorreta";
-"preferences_advanced_wrong_location_message" = "Selecione a pasta Usuário → Biblioteca → Scripts do Aplicativo → com.allisonfang.Soon";
-"preferences_advanced_wrong_location_button" = "Entendi!";
-"preferences_advanced_event_regex_title" = "Regex personalizado para filtrar reuniões";
-"preferences_advanced_regex_title" = "Regex personalizado para link de reunião";
-"preferences_advanced_regex_add_button" = "Adicionar regex";
-"preferences_advanced_regex_edit_button" = "Editar";
-"preferences_advanced_regex_new_title" = "Digite um regex";
-"preferences_advanced_regex_new_cant_save_title" = "Não foi possível salvar o regex";
 
 // MARK: - Status bar
 
@@ -155,7 +139,6 @@
 "status_bar_no_title" = "Sem título";
 "status_bar_event_status_now" = "agora (%@ restante)";
 "status_bar_event_status_in" = "em %@";
-"status_bar_error_apple_script_title" = "Erro no AppleScript";
 "status_bar_error_link_missed_title" = "Oops! Não é possível entrar em %@";
 "status_bar_error_link_missed_message" = "Link não encontrado ou seu serviço de reunião ainda não é suportado";
 "status_bar_error_app_link_title" = "Oops! Não é possível abrir o link em %@";
@@ -210,10 +193,6 @@
 "message_clipboard_empty_title" = "Área de transferência vazia";
 "message_clipboard_invalid_text" = "A área de transferência não tem link de reunião, portanto a reunião não pode ser iniciada.";
 "message_clipboard_invalid_title" = "URL inválido";
-"message_event_script_execution_failed_text" = "O script em %@ falhou: %@";
-"message_event_script_execution_failed_title" = "Falha na execução do AppleScript";
-"message_event_script_file_missing_text" = "O arquivo eventStartScript.scpt não existe em %@.";
-"message_event_script_file_missing_title" = "Arquivo AppleScript não encontrado";
 "message_google_account_connected_text" = "%@ está conectado";
 "message_google_account_connected_title" = "Conta Google conectada";
 "onboarding_apple_calendar_title" = "Calendário da Apple";
@@ -224,16 +203,8 @@
 "onboarding_done" = "Concluído";
 "onboarding_google_calendar_title" = "Google Agenda";
 "onboarding_welcome_title" = "Bem-vindo ao Soon";
-"preferences_advanced_regex_duplicate_error" = "Esta expressão regular já existe.";
-"preferences_advanced_regex_test_button" = "Testar regex";
-"preferences_advanced_regex_test_match" = "%@ encontrado";
-"preferences_advanced_regex_test_no_match" = "Sem correspondência";
-"preferences_advanced_regex_test_placeholder" = "Cole o texto de evento de exemplo";
-"preferences_advanced_regex_test_title" = "Testar regex de link de reunião";
 "preferences_calendar_source_title" = "Fonte de calendário";
-"preferences_section_apple_script_hooks_title" = "Hooks AppleScript";
 "preferences_section_general_settings_title" = "Configuração";
-"preferences_section_regex_filters_title" = "Filtros regex";
 "preferences_section_shortcuts_title" = "Atalhos de teclado";
 "preferences_status_copy_diagnostics" = "Copiar diagnósticos";
 "preferences_status_open_calendar_settings" = "Abrir Configurações do Calendário";
@@ -256,7 +227,6 @@
 "status_bar_join_with_other_link" = "Entrar com outro link";
 "timeline_accessibility_label" = "Linha do tempo com %d eventos";
 "fullscreen_notification_dismiss_action" = "Dispensar";
-"preferences_advanced_script_link_only_help" = "Executa apenas para eventos com links de reunião.";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Abre o Google Meet pelo PWA do Chrome instalado quando disponível. Usa o navegador como alternativa.";
 "preferences_meeting_opening_mode_jitsi_app" = "App Jitsi";

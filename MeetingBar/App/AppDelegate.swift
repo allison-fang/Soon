@@ -163,9 +163,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             isScreenLocked: { [weak model] in model?.state.screenIsLocked ?? false },
             showFullscreen: { [weak self] event, trigger in
                 self?.windowCoordinator.openFullscreenNotificationWindow(event: event, trigger: trigger)
-            },
-            runEventStartScript: { event in
-                runMeetingStartsScript(event: event, type: .meetingStart)
             }
         )
         notificationActionHandler = actionHandler
