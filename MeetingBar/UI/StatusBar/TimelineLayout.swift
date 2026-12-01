@@ -192,18 +192,11 @@ enum StatusBarPopoverPlacement {
     static let screenMargin: CGFloat = 8
     static let buttonGap: CGFloat = 6
     static let detailsGap: CGFloat = 8
-    static let statusItemClickSlop: CGFloat = 12
-    static let sameClickInterval: TimeInterval = 0.5
 
-    /// The status item takes clicks past its button's frame: a few points to
-    /// either side, and up to the top of the screen.
-    static func isAroundStatusItem(_ point: CGPoint, button: CGRect) -> Bool {
-        point.y >= button.minY
-            && abs(point.x - button.midX) <= button.width / 2 + statusItemClickSlop
-    }
-
-    static func isSameClick(actionTime: TimeInterval, dismissalTime: TimeInterval) -> Bool {
-        (0 ..< sameClickInterval).contains(actionTime - dismissalTime)
+    /// Whether the popover closed during the click at `clickTime`, by the
+    /// event clock.
+    static func closedDuringClick(clickTime: TimeInterval, closeTime: TimeInterval) -> Bool {
+        closeTime >= clickTime
     }
 
     /// Centers under the status item, kept fully on screen.
