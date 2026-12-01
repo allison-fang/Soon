@@ -94,9 +94,8 @@ final class StatusBarPopoverController {
     }
     private var hoveredEventID: String?
     private var pendingDetailsChange: DispatchWorkItem?
-    /// When a click around the status item last closed the popover, by the
-    /// event clock. See `isClosingClick(_:)`.
-    private var itemClickDismissal: TimeInterval?
+    /// When the popover last closed, by the event clock.
+    private var closeTime: TimeInterval?
     private var monitors: [Any] = []
     private var observers: [NSObjectProtocol] = []
     private var clock: Timer?
@@ -174,6 +173,7 @@ final class StatusBarPopoverController {
 
         panel.orderOut(nil)
         self.panel = nil
+        closeTime = ProcessInfo.processInfo.systemUptime
         hostingView = nil
         hoveredEventID = nil
         model.hoveredEventID = nil
@@ -245,9 +245,8 @@ final class StatusBarPopoverController {
 
         if let global = NSEvent.addGlobalMonitorForEvents(
             matching: closeOnOutsideClick,
-            handler: { [weak self] event in
-                nonisolated(unsafe) let click = event
-                MainActor.assumeIsolated { self?.closeOnGlobalClick(click) }
+            handler: { [weak self] _ in
+                MainActor.assumeIsolated { self?.close() }
             }
         ) {
             monitors.append(global)
@@ -302,25 +301,13 @@ final class StatusBarPopoverController {
         clock = nil
     }
 
-    /// The menu bar is drawn by Control Center, so a click on the status item
-    /// past its button's frame, such as just above its pill, reaches this
-    /// monitor first. The item's action then runs on the same click, so it is
-    /// recorded for that action to leave the popover closed.
-    private func closeOnGlobalClick(_ event: NSEvent) {
-        let isItemClick = event.type == .leftMouseDown
-            && StatusBarPopoverPlacement.isAroundStatusItem(event.locationInWindow, button: anchorFrame)
-        close()
-        if isItemClick {
-            itemClickDismissal = event.timestamp
-        }
-    }
-
     /// Whether `event` is the status item click that just closed the popover.
-    /// Answers once, so the next click opens it again.
+    /// On macOS 26 the menu bar is drawn by Control Center, so a click on the
+    /// item can reach the outside-click monitor, or take key status from the
+    /// panel, before the item's action runs on that same click.
     func isClosingClick(_ event: NSEvent?) -> Bool {
-        defer { itemClickDismissal = nil }
-        guard let event, let dismissal = itemClickDismissal else { return false }
-        return StatusBarPopoverPlacement.isSameClick(actionTime: event.timestamp, dismissalTime: dismissal)
+        guard let event, let closeTime else { return false }
+        return StatusBarPopoverPlacement.closedDuringClick(clickTime: event.timestamp, closeTime: closeTime)
     }
 
     private func isOutsideClick(_ event: NSEvent) -> Bool {
