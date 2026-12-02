@@ -304,3 +304,5 @@
 "notifications_open_system_settings_button" = "Mitteilungseinstellungen öffnen";
 "notifications_add_button" = "Mitteilung hinzufügen";
 "notifications_list_empty" = "Keine Mitteilungen";
+"status_bar_details_created_from_email" = "Dieser Termin wurde automatisch aus einer E-Mail erstellt.";
+"status_bar_details_view_confirmation" = "Bestätigung ansehen";

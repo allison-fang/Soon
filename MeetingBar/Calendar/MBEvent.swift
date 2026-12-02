@@ -54,6 +54,14 @@ public struct MBEventAttendee: Hashable, Sendable {
     }
 }
 
+/// Google Calendar's event types that Soon draws differently.
+public enum MBEventKind: Sendable {
+    case regular
+    case outOfOffice
+    case focusTime
+    case fromGmail
+}
+
 public struct MBEvent: Identifiable, Hashable, Sendable {
     public var id: String
 
@@ -86,6 +94,9 @@ public struct MBEvent: Identifiable, Hashable, Sendable {
     /// `htmlLink` when available. `nil` when the source has no usable URL, in
     /// which case the "Open in Calendar" menu action is hidden.
     public let calendarOpenURL: URL?
+    public let kind: MBEventKind
+    /// The email a Gmail-created event came from, when the provider shares it.
+    public let sourceURL: URL?
     public let notes: String?
     public let location: String?
     public let startDate: Date
@@ -111,9 +122,13 @@ public struct MBEvent: Identifiable, Hashable, Sendable {
          isAllDay: Bool,
          recurrent: Bool,
          calendar: MBCalendar,
-         color: NSColor? = nil) {
+         color: NSColor? = nil,
+         kind: MBEventKind = .regular,
+         sourceURL: URL? = nil) {
         self.calendar = calendar
         self.color = color
+        self.kind = kind
+        self.sourceURL = sourceURL
         self.id = id
         self.meetingIdentifier = meetingIdentifier ?? id
         self.lastModifiedDate = lastModifiedDate

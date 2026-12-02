@@ -150,6 +150,16 @@ struct TimelinePalette: Equatable {
         }
     }
 
+    /// Google Calendar draws out-of-office time as a muted block of its color,
+    /// also shading the days it fills.
+    func outOfOfficeColors(isDimmed: Bool) -> TimelineCardColors {
+        isDimmed
+            ? hollowColors(background: tint(0.08), stripes: nil, border: nil, contrast: Self.pastContrast)
+            : hollowColors(background: outOfOfficeShade, stripes: nil, border: nil, contrast: Self.readableContrast)
+    }
+
+    var outOfOfficeShade: TimelineRGB { tint(0.3) }
+
     private var acceptedColors: TimelineCardColors {
         TimelineCardColors(
             background: solid,
@@ -225,7 +235,7 @@ struct TimelinePalette: Equatable {
     private func hollowColors(
         background: TimelineRGB,
         stripes: TimelineRGB?,
-        border: TimelineRGB,
+        border: TimelineRGB?,
         contrast: Double
     ) -> TimelineCardColors {
         let backdrop = stripes ?? background

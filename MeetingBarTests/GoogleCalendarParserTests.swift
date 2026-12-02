@@ -332,9 +332,45 @@ final class GoogleCalendarParserTests: XCTestCase {
         let queryItems = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
         XCTAssertEqual(queryItems?.first { $0.name == "singleEvents" }?.value, "true")
         XCTAssertEqual(queryItems?.first { $0.name == "orderBy" }?.value, "startTime")
-        XCTAssertEqual(queryItems?.first { $0.name == "eventTypes" }?.value, "default")
+        XCTAssertEqual(
+            queryItems?.filter { $0.name == "eventTypes" }.map(\.value),
+            ["default", "fromGmail", "focusTime", "outOfOffice"]
+        )
         XCTAssertEqual(queryItems?.first { $0.name == "timeMin" }?.value, "2026-01-01T00:00:00Z")
         XCTAssertEqual(queryItems?.first { $0.name == "timeMax" }?.value, "2026-01-02T00:00:00Z")
+    }
+
+    private func event(type: String?, extra: [String: Any] = [:]) -> MBEvent? {
+        var item: [String: Any] = [
+            "id": "event-1",
+            "summary": "Flight to Somewhere",
+            "start": ["dateTime": "2026-04-24T10:00:00Z"],
+            "end": ["dateTime": "2026-04-24T12:00:00Z"],
+            "organizer": ["email": "user@example.com", "self": true]
+        ]
+        if let type { item["eventType"] = type }
+        item.merge(extra) { _, new in new }
+        return GCEventStore.GCParser.event(from: item, calendar: calendar)
+    }
+
+    func testEventTypesMapToKinds() {
+        XCTAssertEqual(event(type: nil)?.kind, .regular)
+        XCTAssertEqual(event(type: "default")?.kind, .regular)
+        XCTAssertEqual(event(type: "outOfOffice")?.kind, .outOfOffice)
+        XCTAssertEqual(event(type: "focusTime")?.kind, .focusTime)
+        XCTAssertEqual(event(type: "fromGmail")?.kind, .fromGmail)
+        XCTAssertEqual(event(type: "somethingNew")?.kind, .regular)
+    }
+
+    func testGmailEventWithoutGuestsParsesWithItsSource() throws {
+        let gmail = try XCTUnwrap(event(
+            type: "fromGmail",
+            extra: ["source": ["url": "https://mail.google.com/mail/#all/abc", "title": "Your booking"]]
+        ))
+
+        XCTAssertTrue(gmail.attendees.isEmpty)
+        XCTAssertEqual(gmail.sourceURL?.absoluteString, "https://mail.google.com/mail/#all/abc")
+        XCTAssertNil(try XCTUnwrap(event(type: "fromGmail")).sourceURL)
     }
 }
 

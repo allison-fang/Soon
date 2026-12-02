@@ -256,3 +256,5 @@
 "notifications_open_system_settings_button" = "打开通知设置";
 "notifications_add_button" = "添加通知";
 "notifications_list_empty" = "没有通知";
+"status_bar_details_created_from_email" = "此活动是根据电子邮件自动创建的。";
+"status_bar_details_view_confirmation" = "查看确认信息";

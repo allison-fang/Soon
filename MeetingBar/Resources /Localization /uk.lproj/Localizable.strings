@@ -309,3 +309,5 @@
 "notifications_open_system_settings_button" = "Відкрити налаштування сповіщень";
 "notifications_add_button" = "Додати сповіщення";
 "notifications_list_empty" = "Немає сповіщень";
+"status_bar_details_created_from_email" = "Цю подію створено автоматично з електронного листа.";
+"status_bar_details_view_confirmation" = "Переглянути підтвердження";

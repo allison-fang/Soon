@@ -302,3 +302,5 @@
 "notifications_open_system_settings_button" = "Åpne varslingsinnstillinger";
 "notifications_add_button" = "Legg til varsel";
 "notifications_list_empty" = "Ingen varsler";
+"status_bar_details_created_from_email" = "Denne hendelsen ble opprettet automatisk fra en e-post.";
+"status_bar_details_view_confirmation" = "Vis bekreftelse";

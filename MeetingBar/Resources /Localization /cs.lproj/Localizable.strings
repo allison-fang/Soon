@@ -308,3 +308,5 @@
 "notifications_open_system_settings_button" = "Otevřít nastavení oznámení";
 "notifications_add_button" = "Přidat oznámení";
 "notifications_list_empty" = "Žádná oznámení";
+"status_bar_details_created_from_email" = "Tato událost byla automaticky vytvořena z e-mailu.";
+"status_bar_details_view_confirmation" = "Zobrazit potvrzení";

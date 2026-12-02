@@ -27,7 +27,8 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
         guests: [MBEventAttendee] = [],
         location: String? = nil,
         notes: String? = nil,
-        isAllDay: Bool = false
+        isAllDay: Bool = false,
+        kind: MBEventKind = .regular
     ) -> MBEvent {
         var attendees = guests
         if let response {
@@ -51,7 +52,8 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
             endDate: startDate.addingTimeInterval(duration),
             isAllDay: isAllDay,
             recurrent: false,
-            calendar: calendar
+            calendar: calendar,
+            kind: kind
         )
     }
 
@@ -92,6 +94,21 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
 
         XCTAssertEqual(day.allDayEvents.map(\.id), ["ALL"])
         XCTAssertEqual(day.timedEvents.map(\.id), ["TIMED"])
+    }
+
+    func testAllDayOutOfOfficeShadesItsDay() throws {
+        let away = meeting(id: "OOO", startingIn: -3600 * 12, duration: 86_400, isAllDay: true, kind: .outOfOffice)
+        let day = try XCTUnwrap(presentation([away, meeting(id: "TIMED")]).days.first)
+
+        XCTAssertEqual(day.outOfOfficeColor, calendar.color)
+    }
+
+    func testTimedOutOfOfficeAndOtherAllDayEventsLeaveTheDayUnshaded() throws {
+        let allDay = meeting(id: "ALL", startingIn: -3600 * 12, duration: 86_400, isAllDay: true)
+        let away = meeting(id: "OOO", kind: .outOfOffice)
+        let day = try XCTUnwrap(presentation([allDay, away]).days.first)
+
+        XCTAssertNil(day.outOfOfficeColor)
     }
 
     func testNowIndicatorSitsInsideTheGrid() throws {

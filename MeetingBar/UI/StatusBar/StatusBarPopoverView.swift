@@ -167,6 +167,7 @@ struct StatusBarPopoverView: View {
     private var presentation: StatusBarPopoverPresentation { model.presentation }
     private let metrics = TimelineMetrics()
     @State private var topChromeHeight: CGFloat = 0
+    @Environment(\.colorScheme) private var colorScheme
 
     private var chromeMaterial: AnyShapeStyle {
         #if DEBUG
@@ -425,6 +426,11 @@ struct StatusBarPopoverView: View {
             alignment: .topLeading
         )
         .padding(.vertical, metrics.gridVerticalInset)
+        .background {
+            if let color = day.outOfOfficeColor {
+                Color(timelinePalette(color: color, colorScheme: colorScheme).outOfOfficeShade)
+            }
+        }
     }
 
     private func isNearNow(_ label: TimelineHourLabel, in day: TimelineDayPresentation) -> Bool {

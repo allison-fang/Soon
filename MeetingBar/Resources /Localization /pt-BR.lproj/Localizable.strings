@@ -310,3 +310,5 @@
 "notifications_open_system_settings_button" = "Abrir Ajustes de Notificações";
 "notifications_add_button" = "Adicionar Notificação";
 "notifications_list_empty" = "Nenhuma notificação";
+"status_bar_details_created_from_email" = "Este evento foi criado automaticamente a partir de um e-mail.";
+"status_bar_details_view_confirmation" = "Ver confirmação";

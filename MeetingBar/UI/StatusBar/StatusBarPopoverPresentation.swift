@@ -68,6 +68,8 @@ struct TimelineDayPresentation: Identifiable, Equatable {
     let dateText: String
     let allDayEvents: [TimelineEventPresentation]
     let timedEvents: [TimelinePlacedEvent]
+    /// The color of an all-day out-of-office event, which shades the whole day.
+    let outOfOfficeColor: NSColor?
     let gridHeight: Double
     let hourLabels: [TimelineHourLabel]
     let now: TimelineNowIndicator?
@@ -265,6 +267,7 @@ struct StatusBarPopoverPresenter {
             dateText: dayFormatter.string(from: start),
             allDayEvents: visible.filter(\.isAllDay).map(event),
             timedEvents: placed,
+            outOfOfficeColor: visible.first { $0.isAllDay && $0.kind == .outOfOffice }?.displayColor,
             gridHeight: window?.height ?? 0,
             hourLabels: window.map(hourLabels) ?? [],
             now: window.flatMap(nowIndicator),

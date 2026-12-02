@@ -303,3 +303,5 @@
 "notifications_open_system_settings_button" = "Отвори настройките за известия";
 "notifications_add_button" = "Добави известие";
 "notifications_list_empty" = "Няма известия";
+"status_bar_details_created_from_email" = "Това събитие е създадено автоматично от имейл.";
+"status_bar_details_view_confirmation" = "Вижте потвърждението";

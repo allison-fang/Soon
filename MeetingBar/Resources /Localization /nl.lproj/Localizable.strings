@@ -301,3 +301,5 @@
 "notifications_open_system_settings_button" = "Open meldingsinstellingen";
 "notifications_add_button" = "Voeg melding toe";
 "notifications_list_empty" = "Geen meldingen";
+"status_bar_details_created_from_email" = "Deze afspraak is automatisch gemaakt op basis van een e-mail.";
+"status_bar_details_view_confirmation" = "Bevestiging bekijken";

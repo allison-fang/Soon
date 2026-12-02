@@ -258,3 +258,5 @@
 "notifications_open_system_settings_button" = "Értesítési beállítások megnyitása";
 "notifications_add_button" = "Értesítés hozzáadása";
 "notifications_list_empty" = "Nincsenek értesítések";
+"status_bar_details_created_from_email" = "Ez az esemény automatikusan jött létre egy e-mailből.";
+"status_bar_details_view_confirmation" = "Visszaigazolás megtekintése";
