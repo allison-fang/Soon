@@ -229,6 +229,10 @@
 "status_bar_control_refresh_failed" = "Falló la actualización del calendario";
 "status_bar_control_no_upcoming" = "No hay reuniones próximas";
 "fullscreen_notification_dismiss_action" = "Cerrar";
+"fullscreen_notification_starting_now" = "Empieza ahora";
+"fullscreen_notification_starts_in_minutes" = "Empieza en %d min";
+"fullscreen_notification_ending_now" = "Termina ahora";
+"fullscreen_notification_ends_in_minutes" = "Termina en %d min";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Abre Google Meet a través del PWA de Chrome instalado cuando está disponible. Se redirige a su navegador.";
 "preferences_meeting_opening_mode_jitsi_app" = "Jitsi App";
@@ -311,3 +315,5 @@
 "notifications_open_system_settings_button" = "Abrir ajustes de notificaciones";
 "notifications_add_button" = "Añadir notificación";
 "notifications_list_empty" = "No hay notificaciones";
+"status_bar_details_created_from_email" = "Este evento se creó automáticamente a partir de un correo electrónico.";
+"status_bar_details_view_confirmation" = "Ver confirmación";

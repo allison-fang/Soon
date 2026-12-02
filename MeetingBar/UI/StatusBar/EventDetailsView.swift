@@ -95,6 +95,7 @@ struct EventDetailsView: View {
 
     private var hasSections: Bool {
         visibleLocation != nil || !visibleGuests.isEmpty || unlistedOrganizer != nil || notes != nil
+            || mbEvent.kind == .fromGmail
     }
 
     private var sections: some View {
@@ -116,6 +117,9 @@ struct EventDetailsView: View {
                 row(systemImage: "text.alignleft") {
                     linkedText(notes)
                 }
+            }
+            if mbEvent.kind == .fromGmail {
+                gmailSource
             }
         }
         .padding(metrics.detailsPadding)
@@ -244,6 +248,21 @@ struct EventDetailsView: View {
                 }
                 ForEach(event.guests) { guest in
                     guestRow(guest)
+                }
+            }
+        }
+    }
+
+    /// Without the email's own link, the event's Google Calendar page links to it.
+    private var gmailSource: some View {
+        row(systemImage: "link") {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("status_bar_details_created_from_email".loco())
+                if let url = mbEvent.sourceURL ?? mbEvent.calendarOpenURL {
+                    Button("status_bar_details_view_confirmation".loco()) {
+                        actions.openInCalendar(url)
+                    }
+                    .buttonStyle(.link)
                 }
             }
         }

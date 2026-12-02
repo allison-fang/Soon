@@ -178,6 +178,10 @@
 "status_bar_join_with_other_link" = "வேறு இணைப்புடன் சேர்";
 "timeline_accessibility_label" = "%d நிகழ்வுகளுடன் கால அட்டவணை";
 "fullscreen_notification_dismiss_action" = "நிராகரி";
+"fullscreen_notification_starting_now" = "இப்போது தொடங்குகிறது";
+"fullscreen_notification_starts_in_minutes" = "%d நிமிடத்தில் தொடங்கும்";
+"fullscreen_notification_ending_now" = "இப்போது முடிகிறது";
+"fullscreen_notification_ends_in_minutes" = "%d நிமிடத்தில் முடியும்";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "கிடைக்கும்போது நிறுவப்பட்ட Chrome PWA மூலம் Google Meet ஐ திறக்கிறது. இல்லையெனில் உலாவிக்கு திரும்புகிறது.";
 "preferences_meeting_opening_mode_jitsi_app" = "Jitsi App";
@@ -259,3 +263,5 @@
 "notifications_open_system_settings_button" = "அறிவிப்பு அமைப்புகளைத் திற";
 "notifications_add_button" = "அறிவிப்பைச் சேர்";
 "notifications_list_empty" = "அறிவிப்புகள் இல்லை";
+"status_bar_details_created_from_email" = "இந்த நிகழ்வு ஒரு மின்னஞ்சலில் இருந்து தானாக உருவாக்கப்பட்டது.";
+"status_bar_details_view_confirmation" = "உறுதிப்படுத்தலைக் காண்க";

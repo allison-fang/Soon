@@ -156,6 +156,10 @@
 "status_bar_join_with_other_link" = "다른 링크로 참여";
 "timeline_accessibility_label" = "%d개의 이벤트가 있는 타임라인";
 "fullscreen_notification_dismiss_action" = "닫기";
+"fullscreen_notification_starting_now" = "지금 시작";
+"fullscreen_notification_starts_in_minutes" = "%d분 후 시작";
+"fullscreen_notification_ending_now" = "지금 종료";
+"fullscreen_notification_ends_in_minutes" = "%d분 후 종료";
 "notifications_meetingbar_dismiss_event_action" = "알림 끄기";
 "notifications_meetingbar_join_event_action" = "참여";
 "notifications_snooze_for" = "%@ 분 후 다시 알림";
@@ -259,3 +263,5 @@
 "notifications_open_system_settings_button" = "알림 설정 열기";
 "notifications_add_button" = "알림 추가";
 "notifications_list_empty" = "알림 없음";
+"status_bar_details_created_from_email" = "이 일정은 이메일에서 자동으로 생성되었습니다.";
+"status_bar_details_view_confirmation" = "확인 보기";

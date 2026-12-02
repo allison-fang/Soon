@@ -221,4 +221,37 @@ final class EventActionPolicyTests: XCTestCase {
         XCTAssertNotNil(decision)
         XCTAssertFalse(decision?.shouldFireSideEffect ?? true)
     }
+
+    // MARK: - Fullscreen countdown
+
+    private func countdown(
+        secondsToAnchor: TimeInterval,
+        trigger: NotificationTrigger
+    ) -> FullscreenNotificationCountdown {
+        let anchor = now.addingTimeInterval(secondsToAnchor)
+        return FullscreenNotificationCountdown.make(
+            startDate: trigger == .eventStart ? anchor : anchor.addingTimeInterval(-1800),
+            endDate: trigger == .eventEnd ? anchor : anchor.addingTimeInterval(1800),
+            trigger: trigger,
+            now: now
+        )
+    }
+
+    func testCountdownAtTheTimeReadsNow() {
+        XCTAssertEqual(countdown(secondsToAnchor: 5, trigger: .eventStart), .startingNow)
+        XCTAssertEqual(countdown(secondsToAnchor: 5, trigger: .eventEnd), .endingNow)
+    }
+
+    func testCountdownAfterTheAnchorStillReadsNow() {
+        XCTAssertEqual(countdown(secondsToAnchor: -10, trigger: .eventStart), .startingNow)
+    }
+
+    func testCountdownRoundsToTheTimingTheAlertFiredFor() {
+        XCTAssertEqual(countdown(secondsToAnchor: 178, trigger: .eventStart), .startsIn(minutes: 3))
+        XCTAssertEqual(countdown(secondsToAnchor: 300, trigger: .eventEnd), .endsIn(minutes: 5))
+    }
+
+    func testCountdownNeverReadsZeroMinutes() {
+        XCTAssertEqual(countdown(secondsToAnchor: 31, trigger: .eventStart), .startsIn(minutes: 1))
+    }
 }

@@ -391,10 +391,15 @@ final class GCEventStore: NSObject,
         comps.scheme = "https"
         comps.host = "www.googleapis.com"
         comps.path = "/calendar/v3/calendars/\(calendarID)/events"
+        // The types Google Calendar draws as events. It shows working locations
+        // as a label instead, and birthdays behind a toggle the API doesn't expose.
         comps.queryItems = [
             .init(name: "singleEvents", value: "true"),
             .init(name: "orderBy", value: "startTime"),
             .init(name: "eventTypes", value: "default"),
+            .init(name: "eventTypes", value: "fromGmail"),
+            .init(name: "eventTypes", value: "focusTime"),
+            .init(name: "eventTypes", value: "outOfOffice"),
             .init(name: "timeMax", value: timeMax),
             .init(name: "timeMin", value: timeMin)
         ]
@@ -612,6 +617,15 @@ final class GCEventStore: NSObject,
 
     // MARK: - Google JSON ➜ MBEvent converter
     enum GCParser {
+        static func kind(of eventType: String?) -> MBEventKind {
+            switch eventType {
+            case "outOfOffice": .outOfOffice
+            case "focusTime": .focusTime
+            case "fromGmail": .fromGmail
+            default: .regular
+            }
+        }
+
         // swiftlint:disable:next cyclomatic_complexity
         static func event(from item: [String: Any],
                           calendar: MBCalendar) -> MBEvent? {
@@ -749,7 +763,9 @@ final class GCEventStore: NSObject,
                 isAllDay: isAllDay,
                 recurrent: recurrent,
                 calendar: calendar,
-                color: GoogleEventColors.color(forColorID: item["colorId"] as? String)
+                color: GoogleEventColors.color(forColorID: item["colorId"] as? String),
+                kind: kind(of: item["eventType"] as? String),
+                sourceURL: ((item["source"] as? [String: Any])?["url"] as? String).flatMap(URL.init(string:))
             )
         }
     }

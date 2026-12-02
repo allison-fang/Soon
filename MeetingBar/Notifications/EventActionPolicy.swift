@@ -90,3 +90,30 @@ enum EventActionPolicy {
         processed.filter { $0.eventEndDate.timeIntervalSince(now) > 0 }
     }
 }
+
+/// The line above a fullscreen alert: how soon the event starts or ends.
+enum FullscreenNotificationCountdown: Equatable {
+    case startingNow
+    case startsIn(minutes: Int)
+    case endingNow
+    case endsIn(minutes: Int)
+
+    /// Under 30 seconds out reads as "now", so an alert that fires
+    /// at the time never says "in 1 min".
+    static func make(
+        startDate: Date,
+        endDate: Date,
+        trigger: NotificationTrigger,
+        now: Date
+    ) -> FullscreenNotificationCountdown {
+        let anchor = trigger == .eventEnd ? endDate : startDate
+        let seconds = anchor.timeIntervalSince(now)
+        let minutes = seconds < 30 ? 0 : max(1, Int((seconds / 60).rounded()))
+        switch (trigger, minutes) {
+        case (.eventStart, 0): return .startingNow
+        case (.eventStart, _): return .startsIn(minutes: minutes)
+        case (.eventEnd, 0): return .endingNow
+        case (.eventEnd, _): return .endsIn(minutes: minutes)
+        }
+    }
+}

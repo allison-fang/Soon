@@ -228,6 +228,10 @@
 "status_bar_join_with_other_link" = "Unisciti con un altro link";
 "timeline_accessibility_label" = "Cronologia con %d eventi";
 "fullscreen_notification_dismiss_action" = "Ignora";
+"fullscreen_notification_starting_now" = "Inizia ora";
+"fullscreen_notification_starts_in_minutes" = "Inizia tra %d min";
+"fullscreen_notification_ending_now" = "Termina ora";
+"fullscreen_notification_ends_in_minutes" = "Termina tra %d min";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Apre Google Meet tramite il PWA Chrome installato quando disponibile. Torna al browser in caso contrario.";
 "preferences_meeting_opening_mode_jitsi_app" = "Jitsi App";
@@ -309,3 +313,5 @@
 "notifications_open_system_settings_button" = "Apri impostazioni notifiche";
 "notifications_add_button" = "Aggiungi notifica";
 "notifications_list_empty" = "Nessuna notifica";
+"status_bar_details_created_from_email" = "Questo evento è stato creato automaticamente da un'email.";
+"status_bar_details_view_confirmation" = "Visualizza conferma";

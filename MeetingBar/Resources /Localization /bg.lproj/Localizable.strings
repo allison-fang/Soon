@@ -228,6 +228,10 @@
 "status_bar_join_with_other_link" = "Присъедини се с друга връзка";
 "timeline_accessibility_label" = "Времева линия с %d събития";
 "fullscreen_notification_dismiss_action" = "Отхвърли";
+"fullscreen_notification_starting_now" = "Започва сега";
+"fullscreen_notification_starts_in_minutes" = "Започва след %d мин";
+"fullscreen_notification_ending_now" = "Приключва сега";
+"fullscreen_notification_ends_in_minutes" = "Приключва след %d мин";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Отваря Google Meet чрез инсталирания Chrome PWA, когато е налично. При неналичност се използва браузърът.";
 "preferences_meeting_opening_mode_jitsi_app" = "Jitsi App";
@@ -309,3 +313,5 @@
 "notifications_open_system_settings_button" = "Отвори настройките за известия";
 "notifications_add_button" = "Добави известие";
 "notifications_list_empty" = "Няма известия";
+"status_bar_details_created_from_email" = "Това събитие е създадено автоматично от имейл.";
+"status_bar_details_view_confirmation" = "Вижте потвърждението";

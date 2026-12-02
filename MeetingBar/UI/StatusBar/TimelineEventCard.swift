@@ -26,12 +26,15 @@ extension TimelineRGB {
 /// Past and dismissed events stay in their color, only quieter.
 func timelineCardColors(
     for response: TimelineEventResponse,
+    kind: MBEventKind = .regular,
     color: NSColor,
     colorScheme: ColorScheme,
     isDimmed: Bool = false
 ) -> TimelineCardColors {
-    timelinePalette(color: color, colorScheme: colorScheme)
-        .colors(for: response, isDimmed: isDimmed)
+    let palette = timelinePalette(color: color, colorScheme: colorScheme)
+    return kind == .outOfOffice
+        ? palette.outOfOfficeColors(isDimmed: isDimmed)
+        : palette.colors(for: response, isDimmed: isDimmed)
 }
 
 func timelineAccent(color: NSColor, colorScheme: ColorScheme) -> Color {
@@ -154,6 +157,7 @@ struct TimelineJoinButton: View {
     enum Size {
         case card
         case details
+        case fullscreen
     }
 
     let isPrimary: Bool
@@ -172,18 +176,40 @@ struct TimelineJoinButton: View {
         isPrimary ? colors.primaryActionText : colors.quietActionText
     }
 
-    private var height: CGFloat { size == .card ? metrics.joinHeight : 24 }
-    private var iconSize: CGFloat { size == .card ? 9 : 10 }
-    private var horizontalPadding: CGFloat { size == .card ? 5 : 12 }
+    private var height: CGFloat {
+        switch size {
+        case .card: metrics.joinHeight
+        case .details: 24
+        case .fullscreen: 36
+        }
+    }
+
+    private var iconSize: CGFloat {
+        switch size {
+        case .card: 9
+        case .details: 10
+        case .fullscreen: 13
+        }
+    }
+
+    private var horizontalPadding: CGFloat {
+        switch size {
+        case .card: 5
+        case .details: 12
+        case .fullscreen: 20
+        }
+    }
+
+    private var titleSize: CGFloat { size == .fullscreen ? 15 : 12 }
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 4) {
+            HStack(spacing: size == .fullscreen ? 6 : 4) {
                 Image(systemName: "video.fill")
                     .font(.system(size: iconSize, weight: .semibold))
-                if size == .details {
+                if size != .card {
                     Text(title)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: titleSize, weight: .semibold))
                         .lineLimit(1)
                 }
             }
@@ -224,6 +250,7 @@ struct TimelineEventCard: View {
     private var colors: TimelineCardColors {
         timelineCardColors(
             for: event.response,
+            kind: event.event.kind,
             color: event.event.displayColor,
             colorScheme: colorScheme,
             isDimmed: isDimmed
@@ -235,6 +262,7 @@ struct TimelineEventCard: View {
         guard event.event.color != nil else { return nil }
         let calendarColors = timelineCardColors(
             for: event.response,
+            kind: event.event.kind,
             color: event.event.calendar.color,
             colorScheme: colorScheme,
             isDimmed: isDimmed
@@ -323,7 +351,8 @@ struct TimelineEventCard: View {
 
     private var titleText: Text {
         let title = event.response == .declined ? Text(event.title).strikethrough() : Text(event.title)
-        let text = event.isDismissed ? Text(Image(systemName: "bell.slash")) + Text(" ") + title : title
+        let symbol = event.isDismissed ? "bell.slash" : event.event.kind.timelineSymbol
+        let text = symbol.map { Text(Image(systemName: $0)) + Text(" ") + title } ?? title
         return text
             .font(.system(size: metrics.cardTitleSize, weight: .semibold))
             .foregroundColor(Color(colors.title))
@@ -370,6 +399,17 @@ struct TimelineEventCard: View {
             .fill(colorScheme == .dark ? Color.white : Color.black)
             .opacity(isHovered ? (colorScheme == .dark ? metrics.hoverLightening : metrics.hoverDarkening) : 0)
             .animation(metrics.hoverTintAnimation, value: isHovered)
+    }
+}
+
+extension MBEventKind {
+    /// The marks Google Calendar puts before these events' titles.
+    var timelineSymbol: String? {
+        switch self {
+        case .outOfOffice: "calendar.badge.minus"
+        case .focusTime: "headphones"
+        case .regular, .fromGmail: nil
+        }
     }
 }
 
