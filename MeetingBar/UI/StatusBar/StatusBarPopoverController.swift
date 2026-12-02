@@ -418,7 +418,7 @@ final class StatusBarPopoverController {
         )
         let root = EventDetailsContainer(
             content: fitted.view,
-            calendarColor: event.event.calendar.color,
+            color: event.event.displayColor,
             outlineWidth: metrics.detailsOutlineWidth,
             onHover: { [weak self] in self?.detailsHoverChanged(isHovering: $0) }
         )
@@ -551,7 +551,7 @@ final class StatusBarPopoverController {
 
 private struct EventDetailsContainer: View {
     let content: EventDetailsView
-    let calendarColor: NSColor
+    let color: NSColor
     let outlineWidth: CGFloat
     let onHover: (Bool) -> Void
 
@@ -562,7 +562,7 @@ private struct EventDetailsContainer: View {
             .overlay(
                 RoundedRectangle(cornerRadius: StatusBarPopoverController.cornerRadius)
                     .strokeBorder(
-                        timelineAccent(calendarColor: calendarColor, colorScheme: colorScheme),
+                        timelineAccent(color: color, colorScheme: colorScheme),
                         lineWidth: outlineWidth
                     )
                     .allowsHitTesting(false)

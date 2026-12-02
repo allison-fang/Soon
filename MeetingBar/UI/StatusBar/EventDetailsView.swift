@@ -33,9 +33,13 @@ struct EventDetailsView: View {
     private var neutralColors: TimelineCardColors {
         timelineCardColors(
             for: .pending,
-            calendarColor: mbEvent.calendar.color,
+            color: mbEvent.displayColor,
             colorScheme: colorScheme
         )
+    }
+
+    private var calendarSwatch: TimelineRGB {
+        timelinePalette(color: mbEvent.calendar.color, colorScheme: colorScheme).solid
     }
 
     var body: some View {
@@ -138,7 +142,7 @@ struct EventDetailsView: View {
                 }
                 HStack(spacing: Self.gutterSpacing) {
                     RoundedRectangle(cornerRadius: 3)
-                        .fill(Color(neutralColors.primaryActionFill))
+                        .fill(Color(calendarSwatch))
                         .frame(width: 11, height: 11)
                         .frame(width: Self.gutter)
                     Text(mbEvent.calendar.title)

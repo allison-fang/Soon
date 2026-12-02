@@ -748,7 +748,8 @@ final class GCEventStore: NSObject,
                 endDate: endDate,
                 isAllDay: isAllDay,
                 recurrent: recurrent,
-                calendar: calendar
+                calendar: calendar,
+                color: GoogleEventColors.color(forColorID: item["colorId"] as? String)
             )
         }
     }

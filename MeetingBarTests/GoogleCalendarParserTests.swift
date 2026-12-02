@@ -120,6 +120,40 @@ final class GoogleCalendarParserTests: XCTestCase {
         XCTAssertNil(event?.calendarOpenURL)
     }
 
+    func testColorIdBecomesEventColor() {
+        let event = GCEventStore.GCParser.event(
+            from: eventItem(colorId: "11"),
+            calendar: calendar
+        )
+
+        XCTAssertEqual(event?.color, hexStringToUIColor(hex: "#D50000"))
+        XCTAssertEqual(event?.displayColor, hexStringToUIColor(hex: "#D50000"))
+    }
+
+    func testMissingOrUnknownColorIdUsesCalendarColor() {
+        for colorId in [nil, "99"] {
+            let event = GCEventStore.GCParser.event(
+                from: eventItem(colorId: colorId),
+                calendar: calendar
+            )
+
+            XCTAssertNil(event?.color)
+            XCTAssertEqual(event?.displayColor, calendar.color)
+        }
+    }
+
+    private func eventItem(colorId: String?) -> [String: Any] {
+        var item: [String: Any] = [
+            "id": "event-color",
+            "summary": "Colored",
+            "status": "confirmed",
+            "start": ["dateTime": "2026-04-24T10:00:00Z"],
+            "end": ["dateTime": "2026-04-24T10:30:00Z"]
+        ]
+        item["colorId"] = colorId
+        return item
+    }
+
     func testAllDayEventParses() {
         let event = GCEventStore.GCParser.event(
             from: [

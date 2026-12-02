@@ -23,27 +23,24 @@ extension TimelineRGB {
     }
 }
 
-/// Past and dismissed events stay in their calendar's color, only quieter.
+/// Past and dismissed events stay in their color, only quieter.
 func timelineCardColors(
     for response: TimelineEventResponse,
-    calendarColor: NSColor,
+    color: NSColor,
     colorScheme: ColorScheme,
     isDimmed: Bool = false
 ) -> TimelineCardColors {
-    TimelinePalette(
-        calendar: TimelineRGB(calendarColor),
-        scheme: colorScheme == .dark ? .dark : .light
-    )
-    .colors(for: response, isDimmed: isDimmed)
+    timelinePalette(color: color, colorScheme: colorScheme)
+        .colors(for: response, isDimmed: isDimmed)
 }
 
-func timelineAccent(calendarColor: NSColor, colorScheme: ColorScheme) -> Color {
-    Color(timelinePalette(calendarColor: calendarColor, colorScheme: colorScheme).accent)
+func timelineAccent(color: NSColor, colorScheme: ColorScheme) -> Color {
+    Color(timelinePalette(color: color, colorScheme: colorScheme).accent)
 }
 
-func timelinePalette(calendarColor: NSColor, colorScheme: ColorScheme) -> TimelinePalette {
+func timelinePalette(color: NSColor, colorScheme: ColorScheme) -> TimelinePalette {
     TimelinePalette(
-        calendar: TimelineRGB(calendarColor),
+        calendar: TimelineRGB(color),
         scheme: colorScheme == .dark ? .dark : .light
     )
 }
@@ -69,6 +66,9 @@ struct TimelineStripes: View {
 struct TimelineCardBackground: View {
     let colors: TimelineCardColors
     let cornerRadius: CGFloat
+    /// The calendar's color down the leading edge, under an event's own color.
+    var leadingStripe: TimelineRGB?
+    var leadingStripeWidth: CGFloat = 0
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: cornerRadius)
@@ -79,6 +79,11 @@ struct TimelineCardBackground: View {
             Color(colors.background)
             if let stripes = colors.stripes {
                 TimelineStripes(color: Color(stripes))
+            }
+            if let leadingStripe {
+                Color(leadingStripe)
+                    .frame(width: leadingStripeWidth)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .clipShape(shape)
@@ -218,10 +223,22 @@ struct TimelineEventCard: View {
     private var colors: TimelineCardColors {
         timelineCardColors(
             for: event.response,
-            calendarColor: event.event.calendar.color,
+            color: event.event.displayColor,
             colorScheme: colorScheme,
             isDimmed: isDimmed
         )
+    }
+
+    /// The calendar's own card in this state supplies the stripe's color.
+    private var calendarStripe: TimelineRGB? {
+        guard event.event.color != nil else { return nil }
+        let calendarColors = timelineCardColors(
+            for: event.response,
+            color: event.event.calendar.color,
+            colorScheme: colorScheme,
+            isDimmed: isDimmed
+        )
+        return calendarColors.border ?? calendarColors.background
     }
 
     private var isPrimaryJoin: Bool {
@@ -244,6 +261,7 @@ struct TimelineEventCard: View {
         let fit = fit
         return content(fit)
             .padding(.horizontal, metrics.cardHorizontalPadding)
+            .padding(.leading, calendarStripe == nil ? 0 : metrics.cardCalendarStripeWidth)
             .padding(.vertical, fit.rows == 1 ? 0 : metrics.cardVerticalPadding)
             .frame(
                 width: size.width,
@@ -343,14 +361,19 @@ struct TimelineEventCard: View {
 
     private var raisedBackground: some View {
         let radius = metrics.cardCornerRadius + growth
-        return TimelineCardBackground(colors: colors, cornerRadius: radius)
-            .overlay(hoverTint(cornerRadius: radius))
-            .padding(-growth)
-            .shadow(
-                color: .black.opacity(isRaised ? 0.28 : 0),
-                radius: isRaised ? 6 : 0,
-                y: isRaised ? 2 : 0
-            )
+        return TimelineCardBackground(
+            colors: colors,
+            cornerRadius: radius,
+            leadingStripe: calendarStripe,
+            leadingStripeWidth: metrics.cardCalendarStripeWidth
+        )
+        .overlay(hoverTint(cornerRadius: radius))
+        .padding(-growth)
+        .shadow(
+            color: .black.opacity(isRaised ? 0.28 : 0),
+            radius: isRaised ? 6 : 0,
+            y: isRaised ? 2 : 0
+        )
     }
 
     private func hoverTint(cornerRadius: CGFloat) -> some View {

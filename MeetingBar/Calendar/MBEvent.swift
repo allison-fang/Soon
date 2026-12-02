@@ -6,7 +6,7 @@
 //  Copyright © 2022 Andrii Leitsius. All rights reserved.
 //
 
-import Foundation
+import AppKit
 
 public enum MBEventStatus: Int, Sendable {
     case none = 0
@@ -64,6 +64,10 @@ public struct MBEvent: Identifiable, Hashable, Sendable {
 
     public let lastModifiedDate: Date?
     public let calendar: MBCalendar
+    /// A color picked for this event alone, such as Google Calendar's per-event
+    /// color. `nil` when the event uses its calendar's color.
+    public let color: NSColor?
+    public var displayColor: NSColor { color ?? calendar.color }
     public let title: String
     public var status: MBEventStatus
     public var participationStatus: MBEventAttendeeStatus = .unknown
@@ -106,8 +110,10 @@ public struct MBEvent: Identifiable, Hashable, Sendable {
          endDate: Date,
          isAllDay: Bool,
          recurrent: Bool,
-         calendar: MBCalendar) {
+         calendar: MBCalendar,
+         color: NSColor? = nil) {
         self.calendar = calendar
+        self.color = color
         self.id = id
         self.meetingIdentifier = meetingIdentifier ?? id
         self.lastModifiedDate = lastModifiedDate

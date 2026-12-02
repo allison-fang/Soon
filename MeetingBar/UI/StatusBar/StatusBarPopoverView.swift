@@ -80,6 +80,7 @@ struct TimelineMetrics {
     let edgeInset: CGFloat = 12
     let cardGap: CGFloat = 1
     let cardCornerRadius: CGFloat = 5
+    let cardCalendarStripeWidth: CGFloat = 4
     let cardSelectedGrowth: CGFloat = 1
     let selectedSpring = Animation.spring(response: 0.25, dampingFraction: 0.6)
     let detailsOutlineWidth: CGFloat = 2
