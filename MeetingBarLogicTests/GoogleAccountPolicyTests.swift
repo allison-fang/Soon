@@ -8,95 +8,159 @@ import XCTest
 @testable import MeetingBarLogic
 
 @MainActor
-private final class InMemoryCredentialStore: GoogleCredentialStore {
-    var items: [String: Data] = [:]
+private final class FakeCredentialKeychain: GoogleCredentialKeychain {
+    var logins: Data?
+    var loginsDenied = false
+    var failWrites = false
+    var perAccount: [String: Data] = [:]
+    var deniedPerAccount: Set<String> = []
     var legacy: Data?
-    var failSaves = false
-    var failLegacyDelete = false
+    private(set) var oldItemReads = 0
 
-    func accountKeys() -> [String] { Array(items.keys) }
-    func load(account: String) -> Data? { items[account] }
-    func save(_ data: Data, account: String) -> Bool {
-        guard !failSaves else { return false }
-        items[account] = data
+    func readLogins() -> GoogleCredentialRead {
+        if loginsDenied { return .unreadable }
+        return logins.map(GoogleCredentialRead.found) ?? .missing
+    }
+    func writeLogins(_ data: Data) -> Bool {
+        guard !failWrites else { return false }
+        logins = data
         return true
     }
-    func delete(account: String) { items[account] = nil }
-    func loadLegacy() -> Data? { legacy }
-    func deleteLegacy() {
-        guard !failLegacyDelete else { return }
-        legacy = nil
+    func perAccountKeys() -> [String] { Array(perAccount.keys) }
+    func readPerAccount(_ key: String) -> Data? {
+        oldItemReads += 1
+        return deniedPerAccount.contains(key) ? nil : perAccount[key]
     }
+    func deletePerAccount(_ key: String) { perAccount[key] = nil }
+    func readLegacy() -> Data? {
+        if legacy != nil { oldItemReads += 1 }
+        return legacy
+    }
+    func deleteLegacy() { legacy = nil }
 }
 
 @MainActor
-final class GoogleLegacyCredentialMigrationTests: XCTestCase {
-    private let login = Data("work-login".utf8)
+final class GoogleCredentialStoreTests: XCTestCase {
+    private let work = Data("work-login".utf8)
+    private let home = Data("home-login".utf8)
+    private let keychain = FakeCredentialKeychain()
 
-    func testExistingLoginMovesToItsAccountAndOldItemIsRemoved() {
-        let store = InMemoryCredentialStore()
-        store.legacy = login
-
-        let key = GoogleLegacyCredentialMigration.migrate(store: store) { _ in "work@example.com" }
-
-        XCTAssertEqual(key, "work@example.com")
-        XCTAssertEqual(store.items, ["work@example.com": login])
-        XCTAssertNil(store.legacy)
+    private func open(legacyKey: String? = "work@example.com") -> GoogleCredentialStore {
+        GoogleCredentialStore(keychain: keychain) { _ in legacyKey }
     }
 
-    func testUnreadableLoginIsLeftUntouched() {
-        let store = InMemoryCredentialStore()
-        store.legacy = login
-
-        let key = GoogleLegacyCredentialMigration.migrate(store: store) { _ in nil }
-
-        XCTAssertNil(key)
-        XCTAssertEqual(store.legacy, login)
-        XCTAssertTrue(store.items.isEmpty)
+    private func logins(_ store: GoogleCredentialStore) -> [String: Data] {
+        Dictionary(uniqueKeysWithValues: store.accountKeys().map { ($0, store.load(account: $0)!) })
     }
 
-    func testFailedCopyKeepsTheOldLoginSoTheUserStaysSignedIn() {
-        let store = InMemoryCredentialStore()
-        store.legacy = login
-        store.failSaves = true
+    func testNothingIsWrittenForNewUsers() {
+        let store = open()
 
-        let key = GoogleLegacyCredentialMigration.migrate(store: store) { _ in "work@example.com" }
-
-        XCTAssertNil(key)
-        XCTAssertEqual(store.legacy, login)
+        XCTAssertTrue(store.accountKeys().isEmpty)
+        XCTAssertNil(keychain.logins)
     }
 
-    func testNewerLoginForTheSameAccountIsNotOverwritten() {
-        let store = InMemoryCredentialStore()
-        let newer = Data("newer-login".utf8)
-        store.items["work@example.com"] = newer
-        store.legacy = login
+    func testPerAccountItemsMoveIntoOneItemAndLaterLaunchesReadOnlyThatItem() {
+        keychain.perAccount = ["work@example.com": work, "home@example.com": home]
 
-        GoogleLegacyCredentialMigration.migrate(store: store) { _ in "work@example.com" }
+        XCTAssertEqual(logins(open()), ["work@example.com": work, "home@example.com": home])
+        XCTAssertTrue(keychain.perAccount.isEmpty)
+        XCTAssertEqual(keychain.oldItemReads, 2)
 
-        XCTAssertEqual(store.items["work@example.com"], newer)
-        XCTAssertNil(store.legacy)
+        XCTAssertEqual(logins(open()), ["work@example.com": work, "home@example.com": home])
+        XCTAssertEqual(keychain.oldItemReads, 2)
     }
 
-    func testCopyThatCouldNotBeCleanedUpIsNotImportedTwice() {
-        let store = InMemoryCredentialStore()
-        store.legacy = login
-        store.failLegacyDelete = true
-        GoogleLegacyCredentialMigration.migrate(store: store) { _ in GoogleAccountKey.placeholder() }
-        store.failLegacyDelete = false
+    func testLegacyLoginMovesUnderItsAccount() {
+        keychain.legacy = work
 
-        let key = GoogleLegacyCredentialMigration.migrate(store: store) { _ in GoogleAccountKey.placeholder() }
-
-        XCTAssertEqual(store.items.count, 1)
-        XCTAssertEqual(key, store.items.keys.first)
-        XCTAssertNil(store.legacy)
+        XCTAssertEqual(logins(open()), ["work@example.com": work])
+        XCTAssertNil(keychain.legacy)
     }
 
-    func testNothingToMoveForNewUsers() {
-        let store = InMemoryCredentialStore()
+    func testUnreadableLegacyLoginIsLeftUntouched() {
+        keychain.legacy = work
 
-        XCTAssertNil(GoogleLegacyCredentialMigration.migrate(store: store) { _ in "a@example.com" })
-        XCTAssertTrue(store.items.isEmpty)
+        XCTAssertTrue(open(legacyKey: nil).accountKeys().isEmpty)
+        XCTAssertEqual(keychain.legacy, work)
+        XCTAssertNil(keychain.logins)
+    }
+
+    func testFailedWriteKeepsOldItemsAndTheAccountsStillWork() {
+        keychain.perAccount = ["work@example.com": work]
+        keychain.legacy = home
+        keychain.failWrites = true
+
+        let store = open(legacyKey: "home@example.com")
+
+        XCTAssertEqual(logins(store), ["work@example.com": work, "home@example.com": home])
+        XCTAssertEqual(keychain.perAccount, ["work@example.com": work])
+        XCTAssertEqual(keychain.legacy, home)
+
+        keychain.failWrites = false
+        XCTAssertEqual(logins(open(legacyKey: "home@example.com")), ["work@example.com": work, "home@example.com": home])
+        XCTAssertTrue(keychain.perAccount.isEmpty)
+        XCTAssertNil(keychain.legacy)
+    }
+
+    func testDeniedOldItemStaysAndMovesAtALaterLaunch() {
+        keychain.perAccount = ["work@example.com": work, "home@example.com": home]
+        keychain.deniedPerAccount = ["home@example.com"]
+
+        XCTAssertEqual(logins(open()), ["work@example.com": work])
+        XCTAssertEqual(keychain.perAccount, ["home@example.com": home])
+
+        keychain.deniedPerAccount = []
+        XCTAssertEqual(logins(open()), ["work@example.com": work, "home@example.com": home])
+        XCTAssertTrue(keychain.perAccount.isEmpty)
+    }
+
+    func testOldItemsAlreadyMovedAreDeletedWithoutBeingRead() {
+        open().save(work, account: "work@example.com")
+        keychain.perAccount = ["work@example.com": Data("older".utf8)]
+        keychain.legacy = work
+
+        XCTAssertEqual(logins(open()), ["work@example.com": work])
+        XCTAssertTrue(keychain.perAccount.isEmpty)
+        XCTAssertNil(keychain.legacy)
+        XCTAssertEqual(keychain.oldItemReads, 1)
+    }
+
+    func testNewerLoginIsNotOverwrittenByTheLegacyOne() {
+        open().save(home, account: "work@example.com")
+        keychain.legacy = work
+
+        XCTAssertEqual(logins(open()), ["work@example.com": home])
+        XCTAssertNil(keychain.legacy)
+    }
+
+    func testSignInAndRemovalRewriteTheOneItem() {
+        let store = open()
+        store.save(work, account: "work@example.com")
+        store.save(home, account: "home@example.com")
+        XCTAssertEqual(logins(open()), ["work@example.com": work, "home@example.com": home])
+
+        store.delete(account: "work@example.com")
+        XCTAssertEqual(logins(open()), ["home@example.com": home])
+
+        store.delete(account: "home@example.com")
+        XCTAssertTrue(open().accountKeys().isEmpty)
+    }
+
+    func testDeniedItemIsNeverOverwritten() {
+        open().save(work, account: "work@example.com")
+        let saved = keychain.logins
+        keychain.loginsDenied = true
+
+        let store = open()
+
+        XCTAssertTrue(store.accountKeys().isEmpty)
+        XCTAssertFalse(store.save(home, account: "home@example.com"))
+        XCTAssertEqual(keychain.logins, saved)
+
+        keychain.loginsDenied = false
+        XCTAssertTrue(store.save(home, account: "home@example.com"))
+        XCTAssertEqual(logins(open()), ["work@example.com": work, "home@example.com": home])
     }
 }
 
