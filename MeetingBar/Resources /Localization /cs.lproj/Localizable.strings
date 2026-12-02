@@ -69,7 +69,7 @@
 "status_bar_submenu_attendees_status_tentative" = " [nezávazně]";
 "status_bar_submenu_attendees_you" = "%@ (vy)";
 "status_bar_submenu_attendees_no_name" = "Anonymní účastník";
-"status_bar_submenu_attendees_title" = "Účastníci (%d)";
+"status_bar_submenu_attendees_title" = "Hosté (%d)";
 "status_bar_submenu_notes_title" = "Poznámky:";
 "status_bar_submenu_organizer_title" = "Organizátor: %@";
 "status_bar_submenu_location_title" = "Místo:";
@@ -128,6 +128,12 @@
 "preferences_appearance_status_bar_icon_title" = "Zobrazit ikonu";
 "preferences_appearance_status_bar_title" = "Řádek nabídek";
 "preferences_appearance_events_tentative_title" = "Zobrazit předběžné události";
+"preferences_appearance_details_title" = "Podrobnosti události";
+"preferences_appearance_details_date_time_title" = "Zobrazit datum a čas";
+"preferences_appearance_details_calendar_title" = "Zobrazit kalendář";
+"preferences_appearance_details_location_title" = "Zobrazit místo";
+"preferences_appearance_show_guests_title" = "Zobrazit hosty";
+"preferences_appearance_show_description_title" = "Zobrazit popis";
 "preferences_appearance_events_without_guest_title" = "Zobrazit události bez hostů";
 "preferences_appearance_events_all_day_title" = "Zobrazit celodenní události";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "Dnes a zítra";

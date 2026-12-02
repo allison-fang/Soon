@@ -51,6 +51,12 @@
 "preferences_appearance_events_pending_title" = "Показувати очікувані події";
 "preferences_appearance_events_declined_title" = "Показувати відхилені події";
 "preferences_appearance_events_tentative_title" = "Показувати попередні події";
+"preferences_appearance_details_title" = "Подробиці події";
+"preferences_appearance_details_date_time_title" = "Показувати дату й час";
+"preferences_appearance_details_calendar_title" = "Показувати календар";
+"preferences_appearance_details_location_title" = "Показувати місце";
+"preferences_appearance_show_guests_title" = "Показувати гостей";
+"preferences_appearance_show_description_title" = "Показувати опис";
 "preferences_appearance_status_bar_title" = "Смуга меню";
 "preferences_appearance_status_bar_icon_title" = "Показувати значок";
 "preferences_appearance_status_bar_icon_app_icon_value" = " Значок застосунку";
@@ -112,7 +118,7 @@
 "status_bar_submenu_location_title" = "Розташування:";
 "status_bar_submenu_organizer_title" = "Організатор: %@";
 "status_bar_submenu_notes_title" = "Нотатки:";
-"status_bar_submenu_attendees_title" = "Учасники (%d)";
+"status_bar_submenu_attendees_title" = "Гості (%d)";
 "status_bar_submenu_attendees_no_name" = "Учасник без імені";
 "status_bar_submenu_attendees_you" = "%@ (Ви)";
 "status_bar_submenu_attendees_status_tentative" = " [мабуть]";

@@ -66,7 +66,7 @@
 "status_bar_submenu_attendees_status_tentative" = " [tentative]";
 "status_bar_submenu_attendees_you" = "%@ (vous)";
 "status_bar_submenu_attendees_no_name" = "Participant·e anonyme";
-"status_bar_submenu_attendees_title" = "Participant·e·s (%d)";
+"status_bar_submenu_attendees_title" = "Invités (%d)";
 "status_bar_submenu_notes_title" = "Notes :";
 "status_bar_submenu_organizer_title" = "Organisateur·ice : %@";
 "status_bar_submenu_location_title" = "Emplacement :";
@@ -121,6 +121,12 @@
 "preferences_appearance_status_bar_icon_title" = "Afficher l’icône";
 "preferences_appearance_status_bar_title" = "Barre d'état";
 "preferences_appearance_events_tentative_title" = "Afficher les évènements provisoires";
+"preferences_appearance_details_title" = "Détails de l'évènement";
+"preferences_appearance_details_date_time_title" = "Afficher la date et l'heure";
+"preferences_appearance_details_calendar_title" = "Afficher le calendrier";
+"preferences_appearance_details_location_title" = "Afficher le lieu";
+"preferences_appearance_show_guests_title" = "Afficher les invités";
+"preferences_appearance_show_description_title" = "Afficher la description";
 "preferences_appearance_events_declined_title" = "Afficher les évènements refusés";
 "preferences_appearance_events_pending_title" = "Afficher les évènements en attente";
 "preferences_appearance_events_past_title" = "Afficher les évènements passés";

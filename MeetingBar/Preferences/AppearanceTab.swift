@@ -12,8 +12,9 @@ import SwiftUI
 struct AppearanceTab: View {
     var body: some View {
         PreferencesGroupedForm {
-            EventsSection()
             StatusBarSection()
+            EventsSection()
+            EventDetailsSection()
         }
     }
 }
@@ -29,6 +30,8 @@ struct EventsSection: View {
     @Default(.showPendingEvents) var showPendingEvents
     @Default(.showTentativeEvents) var showTentativeEvents
     @Default(.showEventsForPeriod) var showEventsForPeriod
+    @Default(.showCardGuests) var showCardGuests
+    @Default(.showCardDescription) var showCardDescription
 
     var body: some View {
         Section(header: Text("preferences_appearance_events_title".loco())) {
@@ -76,6 +79,34 @@ struct EventsSection: View {
                 preferenceLabel("preferences_appearance_events_past_title"),
                 isOn: isShown($pastEventsAppereance, shown: .show_inactive, hidden: .hide)
             )
+        }
+
+        Section {
+            Toggle(preferenceLabel("preferences_appearance_show_guests_title"), isOn: $showCardGuests)
+            Toggle(preferenceLabel("preferences_appearance_show_description_title"), isOn: $showCardDescription)
+        }
+    }
+}
+
+// MARK: - Event details
+
+struct EventDetailsSection: View {
+    @Default(.showDetailsDateAndTime) var showDetailsDateAndTime
+    @Default(.showDetailsCalendar) var showDetailsCalendar
+    @Default(.showDetailsLocation) var showDetailsLocation
+    @Default(.showDetailsGuests) var showDetailsGuests
+    @Default(.showDetailsDescription) var showDetailsDescription
+
+    var body: some View {
+        Section(header: Text("preferences_appearance_details_title".loco())) {
+            Toggle(
+                preferenceLabel("preferences_appearance_details_date_time_title"),
+                isOn: $showDetailsDateAndTime
+            )
+            Toggle(preferenceLabel("preferences_appearance_details_calendar_title"), isOn: $showDetailsCalendar)
+            Toggle(preferenceLabel("preferences_appearance_details_location_title"), isOn: $showDetailsLocation)
+            Toggle(preferenceLabel("preferences_appearance_show_guests_title"), isOn: $showDetailsGuests)
+            Toggle(preferenceLabel("preferences_appearance_show_description_title"), isOn: $showDetailsDescription)
         }
     }
 }

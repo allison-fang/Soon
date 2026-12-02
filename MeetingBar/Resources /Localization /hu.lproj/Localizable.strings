@@ -16,6 +16,12 @@
 
 "preferences_tab_general" = "Általános";
 "preferences_appearance_events_tentative_title" = "Feltételes események megjelenítése";
+"preferences_appearance_details_title" = "Esemény részletei";
+"preferences_appearance_details_date_time_title" = "Dátum és idő megjelenítése";
+"preferences_appearance_details_calendar_title" = "Naptár megjelenítése";
+"preferences_appearance_details_location_title" = "Helyszín megjelenítése";
+"preferences_appearance_show_guests_title" = "Vendégek megjelenítése";
+"preferences_appearance_show_description_title" = "Leírás megjelenítése";
 "preferences_appearance_status_bar_title_shorten_stepper" = "%d karakterre";
 "preferences_appearance_status_bar_next_event_toggle" = "Csak a hamarosan kezdődő események mutatása";
 "preferences_appearance_status_bar_next_event_stepper" = "%d perc";
@@ -173,7 +179,7 @@
 "status_bar_submenu_attendees_no_name" = "Névtelen résztvevő";
 "status_bar_submenu_attendees_status_tentative" = " [bizonytalan]";
 "status_bar_submenu_attendees_status_unknown" = " [?]";
-"status_bar_submenu_attendees_title" = "Résztvevők (%d)";
+"status_bar_submenu_attendees_title" = "Vendégek (%d)";
 "status_bar_submenu_attendees_you" = "%@ (Ön)";
 "status_bar_submenu_calendar_title" = "Naptár: %@";
 "status_bar_submenu_copy_meeting_link" = "Értekezlet-hivatkozás másolása";

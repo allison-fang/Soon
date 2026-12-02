@@ -29,7 +29,6 @@ struct TimelineEventPresentation: Identifiable, Equatable {
     let response: TimelineEventResponse
     let isNext: Bool
     let isDismissed: Bool
-    let countdown: String?
     /// The readable part of the meeting URL, for the details panel.
     let linkPreview: String?
     let descriptionPreview: String?
@@ -103,6 +102,8 @@ struct StatusBarPopoverPresentation: Equatable {
     var lastUpdatedText: String?
     var updateAvailableText: String?
     var calendarApp: TimelineCalendarApp = .calendar
+    var cardVisibility = TimelineCardVisibility()
+    var detailsVisibility = EventDetailsVisibility()
 
     /// Display order, used for arrow-key navigation.
     var events: [TimelineEventPresentation] {
@@ -137,7 +138,9 @@ struct StatusBarPopoverPresenter {
             updateAvailableText: state.availableUpdate.map { _ in
                 "status_bar_popover_update_available".loco()
             },
-            calendarApp: calendarApp
+            calendarApp: calendarApp,
+            cardVisibility: state.menu.cardVisibility,
+            detailsVisibility: state.menu.detailsVisibility
         )
         guard state.hasSelectedCalendars, !hidesEmptyDays(for: presentation.notice) else {
             return presentation
@@ -325,7 +328,6 @@ struct StatusBarPopoverPresenter {
             response: response(to: event),
             isNext: isNext,
             isDismissed: state.events.dismissedEvents.contains { $0.id == event.id },
-            countdown: isNext && phase == .upcoming ? countdown(to: event) : nil,
             linkPreview: event.meetingLink.map { linkPreview(for: $0) },
             descriptionPreview: descriptionPreview(for: event),
             guests: guests(of: event)
@@ -349,15 +351,6 @@ struct StatusBarPopoverPresenter {
         default:
             return event.status == .tentative ? .tentative : .accepted
         }
-    }
-
-    private func countdown(to event: MBEvent) -> String? {
-        let timeLeft = StatusBarTitlePolicy.formattedTimeLeft(
-            from: now,
-            to: event.startDate,
-            calendar: calendar
-        )
-        return timeLeft.isEmpty ? nil : "status_bar_event_status_in".loco(timeLeft)
     }
 
     private func linkLabel(for link: MeetingLink) -> String {

@@ -49,6 +49,12 @@
 "preferences_appearance_events_pending_title" = "Mostra eventi in sospeso";
 "preferences_appearance_events_declined_title" = "Mostra eventi rifiutati";
 "preferences_appearance_events_tentative_title" = "Mostra eventi provvisori";
+"preferences_appearance_details_title" = "Dettagli evento";
+"preferences_appearance_details_date_time_title" = "Mostra data e ora";
+"preferences_appearance_details_calendar_title" = "Mostra calendario";
+"preferences_appearance_details_location_title" = "Mostra luogo";
+"preferences_appearance_show_guests_title" = "Mostra invitati";
+"preferences_appearance_show_description_title" = "Mostra descrizione";
 "preferences_appearance_status_bar_title" = "Barra di stato";
 "preferences_appearance_status_bar_icon_title" = "Mostra icona";
 "preferences_appearance_status_bar_icon_app_icon_value" = " Soon";
@@ -114,7 +120,7 @@
 "status_bar_submenu_location_title" = "Posizione:";
 "status_bar_submenu_organizer_title" = "Organizzatore: %@";
 "status_bar_submenu_notes_title" = "Note:";
-"status_bar_submenu_attendees_title" = "Partecipanti (%d)";
+"status_bar_submenu_attendees_title" = "Invitati (%d)";
 "status_bar_submenu_attendees_no_name" = "Partecipante anonimo";
 "status_bar_submenu_attendees_you" = "%@ (tu)";
 "status_bar_submenu_attendees_status_tentative" = " [tentativo]";

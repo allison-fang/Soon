@@ -49,8 +49,23 @@ struct StatusBarSettings: Equatable {
     var hideMeetingTitle: Bool
 }
 
+struct TimelineCardVisibility: Equatable {
+    var guests = true
+    var description = true
+}
+
+struct EventDetailsVisibility: Equatable {
+    var dateAndTime = true
+    var calendar = true
+    var location = true
+    var guests = true
+    var description = true
+}
+
 struct MenuSettings: Equatable {
     var timelineZoom: TimelineZoom?
+    var cardVisibility = TimelineCardVisibility()
+    var detailsVisibility = EventDetailsVisibility()
 
     var resolvedTimelineZoom: TimelineZoom {
         timelineZoom ?? .close
@@ -227,7 +242,20 @@ extension AppSettings {
                 statusbarEventTitleLength: Defaults[.statusbarEventTitleLength],
                 hideMeetingTitle: eventTitleFormat == .generic
             ),
-            menu: MenuSettings(timelineZoom: Defaults[.timelineZoom]),
+            menu: MenuSettings(
+                timelineZoom: Defaults[.timelineZoom],
+                cardVisibility: TimelineCardVisibility(
+                    guests: Defaults[.showCardGuests],
+                    description: Defaults[.showCardDescription]
+                ),
+                detailsVisibility: EventDetailsVisibility(
+                    dateAndTime: Defaults[.showDetailsDateAndTime],
+                    calendar: Defaults[.showDetailsCalendar],
+                    location: Defaults[.showDetailsLocation],
+                    guests: Defaults[.showDetailsGuests],
+                    description: Defaults[.showDetailsDescription]
+                )
+            ),
             notifications: NotificationSettings(
                 rules: Defaults[.notificationRules] ?? NotificationRule.defaults
             ),

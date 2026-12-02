@@ -103,6 +103,9 @@ final class StatusBarItemController {
             .timeFormat, .timelineZoom,
             .pastEventsAppereance, .declinedEventsAppereance,
             .eventTitleFormat,
+            .showCardGuests, .showCardDescription,
+            .showDetailsDateAndTime, .showDetailsCalendar, .showDetailsLocation,
+            .showDetailsGuests, .showDetailsDescription,
             options: []
         )
         .receive(on: DispatchQueue.main)

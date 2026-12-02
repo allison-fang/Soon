@@ -80,6 +80,12 @@
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "今天和明天";
 "preferences_appearance_events_show_events_for_today_value" = "今天";
 "preferences_appearance_events_tentative_title" = "显示暂定的活动";
+"preferences_appearance_details_title" = "活动详情";
+"preferences_appearance_details_date_time_title" = "显示日期和时间";
+"preferences_appearance_details_calendar_title" = "显示日历";
+"preferences_appearance_details_location_title" = "显示地点";
+"preferences_appearance_show_guests_title" = "显示参与者";
+"preferences_appearance_show_description_title" = "显示说明";
 "preferences_appearance_events_without_guest_title" = "显示无参与者的活动";
 "preferences_appearance_menu_time_format_12_hour_value" = "12小时制";
 "preferences_appearance_menu_time_format_24_hour_value" = "24小时制";

@@ -411,7 +411,8 @@ final class StatusBarPopoverController {
             metrics: metrics,
             timeFormat: timeFormat,
             isFantasticalInstalled: isFantasticalInstalled,
-            actions: model.actions
+            actions: model.actions,
+            visibility: model.presentation.detailsVisibility
         )
         let fitted = content.fitted(
             maxHeight: min(Self.detailsMaxHeight, screen.visibleFrame.height - 16)

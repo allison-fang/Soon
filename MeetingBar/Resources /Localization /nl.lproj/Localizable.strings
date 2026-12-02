@@ -57,6 +57,12 @@
 "preferences_appearance_events_show_events_for_today_value" = "Vandaag";
 "preferences_appearance_events_without_guest_title" = "Activiteiten zonder gasten tonen";
 "preferences_appearance_events_tentative_title" = "Voorlopige activiteiten tonen";
+"preferences_appearance_details_title" = "Details van activiteit";
+"preferences_appearance_details_date_time_title" = "Datum en tijd tonen";
+"preferences_appearance_details_calendar_title" = "Agenda tonen";
+"preferences_appearance_details_location_title" = "Locatie tonen";
+"preferences_appearance_show_guests_title" = "Gasten tonen";
+"preferences_appearance_show_description_title" = "Beschrijving tonen";
 "preferences_appearance_status_bar_icon_calendar_icon_value" = " Agenda";
 "preferences_appearance_status_bar_title_shorten_stepper" = "%d tekens";
 "preferences_appearance_status_bar_time_title" = "Toon tijd";
@@ -113,7 +119,7 @@
 "status_bar_submenu_status_default_extended" = " ❔ (%@)";
 "status_bar_submenu_organizer_title" = "Organisator: %@";
 "status_bar_submenu_notes_title" = "Notities:";
-"status_bar_submenu_attendees_title" = "Deelnemers (%d)";
+"status_bar_submenu_attendees_title" = "Gasten (%d)";
 "status_bar_submenu_attendees_you" = "%@ (jij)";
 "status_bar_submenu_attendees_status_tentative" = " [voorlopig]";
 "status_bar_submenu_attendees_status_unknown" = " [?]";

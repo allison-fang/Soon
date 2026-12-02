@@ -19,6 +19,7 @@ struct EventDetailsView: View {
     let timeFormat: TimeFormat
     let isFantasticalInstalled: Bool
     let actions: StatusBarPopoverActions
+    var visibility = EventDetailsVisibility()
     /// `nil` lays the sections out at their natural height.
     var sectionsHeight: CGFloat?
 
@@ -26,7 +27,8 @@ struct EventDetailsView: View {
 
     private var mbEvent: MBEvent { event.event }
     private var notes: String? {
-        mbEvent.notes.map(cleanUpNotes).flatMap { $0.isEmpty ? nil : $0 }
+        guard visibility.description else { return nil }
+        return mbEvent.notes.map(cleanUpNotes).flatMap { $0.isEmpty ? nil : $0 }
     }
 
     /// Guests take the hollow palette: they are not the event's state.
@@ -92,7 +94,7 @@ struct EventDetailsView: View {
     }
 
     private var hasSections: Bool {
-        visibleLocation != nil || !event.guests.isEmpty || unlistedOrganizer != nil || notes != nil
+        visibleLocation != nil || !visibleGuests.isEmpty || unlistedOrganizer != nil || notes != nil
             || mbEvent.kind == .fromGmail
     }
 
@@ -103,7 +105,7 @@ struct EventDetailsView: View {
                     linkedText(location)
                 }
             }
-            if !event.guests.isEmpty {
+            if !visibleGuests.isEmpty {
                 guests
             }
             if let organizer = unlistedOrganizer {
@@ -135,22 +137,28 @@ struct EventDetailsView: View {
                     stateChip
                 }
             }
-            VStack(alignment: .leading, spacing: 6) {
-                row(systemImage: "clock") {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(dateText)
-                        if !mbEvent.isAllDay {
-                            Text(timeText).foregroundColor(.secondary)
+            if visibility.dateAndTime || visibility.calendar {
+                VStack(alignment: .leading, spacing: 6) {
+                    if visibility.dateAndTime {
+                        row(systemImage: "clock") {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(dateText)
+                                if !mbEvent.isAllDay {
+                                    Text(timeText).foregroundColor(.secondary)
+                                }
+                            }
                         }
                     }
-                }
-                HStack(spacing: Self.gutterSpacing) {
-                    RoundedRectangle(cornerRadius: 3)
-                        .fill(Color(calendarSwatch))
-                        .frame(width: 11, height: 11)
-                        .frame(width: Self.gutter)
-                    Text(mbEvent.calendar.title)
-                        .lineLimit(1)
+                    if visibility.calendar {
+                        HStack(spacing: Self.gutterSpacing) {
+                            RoundedRectangle(cornerRadius: 3)
+                                .fill(Color(calendarSwatch))
+                                .frame(width: 11, height: 11)
+                                .frame(width: Self.gutter)
+                            Text(mbEvent.calendar.title)
+                                .lineLimit(1)
+                        }
+                    }
                 }
             }
         }
@@ -302,7 +310,8 @@ struct EventDetailsView: View {
 
     /// Only shown when the organizer isn't already labeled in the guest list.
     private var unlistedOrganizer: MBEventOrganizer? {
-        guard let organizer = mbEvent.organizer,
+        guard visibility.guests,
+              let organizer = mbEvent.organizer,
               !event.guests.contains(where: isOrganizer)
         else { return nil }
         return organizer
@@ -326,20 +335,6 @@ struct EventDetailsView: View {
 
     private var eventActions: some View {
         HStack(spacing: 8) {
-            if event.isDismissed {
-                Button {
-                    actions.undismiss(mbEvent)
-                } label: {
-                    Label("status_bar_submenu_undismiss_meeting".loco(), systemImage: "bell")
-                }
-            } else {
-                Button {
-                    actions.dismiss(mbEvent)
-                } label: {
-                    Label("status_bar_submenu_dismiss_meeting".loco(), systemImage: "bell.slash")
-                }
-            }
-            Spacer(minLength: 0)
             // Someone who installed Fantastical likely keeps it as their main calendar.
             if isFantasticalInstalled {
                 Button {
@@ -355,6 +350,20 @@ struct EventDetailsView: View {
                     Label(openInCalendarTitle(url), systemImage: "arrow.up.right.square")
                 }
                 .help(openInCalendarHelp(url))
+            }
+            Spacer(minLength: 0)
+            if event.isDismissed {
+                Button {
+                    actions.undismiss(mbEvent)
+                } label: {
+                    Label("status_bar_submenu_undismiss_meeting".loco(), systemImage: "bell")
+                }
+            } else {
+                Button {
+                    actions.dismiss(mbEvent)
+                } label: {
+                    Label("status_bar_submenu_dismiss_meeting".loco(), systemImage: "bell.slash")
+                }
             }
         }
         .buttonStyle(TimelineButtonStyle())
@@ -408,8 +417,13 @@ struct EventDetailsView: View {
         return Text(attributed)
     }
 
+    private var visibleGuests: [TimelineGuest] {
+        visibility.guests ? event.guests : []
+    }
+
     private var visibleLocation: String? {
-        guard let location = mbEvent.location?.trimmingCharacters(in: .whitespacesAndNewlines),
+        guard visibility.location,
+              let location = mbEvent.location?.trimmingCharacters(in: .whitespacesAndNewlines),
               !location.isEmpty
         else { return nil }
         let isBareLink = location.contains("://") && !location.contains(" ")
