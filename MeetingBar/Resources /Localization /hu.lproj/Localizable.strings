@@ -270,3 +270,9 @@
 "notifications_list_empty" = "Nincsenek értesítések";
 "status_bar_details_created_from_email" = "Ez az esemény automatikusan jött létre egy e-mailből.";
 "status_bar_details_view_confirmation" = "Visszaigazolás megtekintése";
+"status_bar_details_rsvp_prompt" = "Részt veszel?";
+"status_bar_details_rsvp_yes" = "Igen";
+"status_bar_details_rsvp_no" = "Nem";
+"status_bar_details_rsvp_maybe" = "Talán";
+"status_bar_details_rsvp_reconnect_required" = "Csatlakoztasd újra ezt a fiókot, hogy a Soonból válaszolhass.";
+"status_bar_details_rsvp_failed" = "Nem sikerült elküldeni a válaszodat. Próbáld újra.";

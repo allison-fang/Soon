@@ -315,3 +315,9 @@
 "notifications_list_empty" = "Няма известия";
 "status_bar_details_created_from_email" = "Това събитие е създадено автоматично от имейл.";
 "status_bar_details_view_confirmation" = "Вижте потвърждението";
+"status_bar_details_rsvp_prompt" = "Ще присъствате?";
+"status_bar_details_rsvp_yes" = "Да";
+"status_bar_details_rsvp_no" = "Не";
+"status_bar_details_rsvp_maybe" = "Може би";
+"status_bar_details_rsvp_reconnect_required" = "Свържете отново този профил, за да отговаряте от Soon.";
+"status_bar_details_rsvp_failed" = "Отговорът ви не можа да бъде изпратен. Опитайте отново.";

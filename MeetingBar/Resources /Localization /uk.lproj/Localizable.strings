@@ -321,3 +321,9 @@
 "notifications_list_empty" = "Немає сповіщень";
 "status_bar_details_created_from_email" = "Цю подію створено автоматично з електронного листа.";
 "status_bar_details_view_confirmation" = "Переглянути підтвердження";
+"status_bar_details_rsvp_prompt" = "Підете?";
+"status_bar_details_rsvp_yes" = "Так";
+"status_bar_details_rsvp_no" = "Ні";
+"status_bar_details_rsvp_maybe" = "Можливо";
+"status_bar_details_rsvp_reconnect_required" = "Повторно підключіть цей обліковий запис, щоб відповідати із Soon.";
+"status_bar_details_rsvp_failed" = "Не вдалося надіслати відповідь. Спробуйте ще раз.";

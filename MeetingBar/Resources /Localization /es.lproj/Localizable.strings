@@ -317,3 +317,9 @@
 "notifications_list_empty" = "No hay notificaciones";
 "status_bar_details_created_from_email" = "Este evento se creó automáticamente a partir de un correo electrónico.";
 "status_bar_details_view_confirmation" = "Ver confirmación";
+"status_bar_details_rsvp_prompt" = "¿Vas a asistir?";
+"status_bar_details_rsvp_yes" = "Sí";
+"status_bar_details_rsvp_no" = "No";
+"status_bar_details_rsvp_maybe" = "Quizás";
+"status_bar_details_rsvp_reconnect_required" = "Vuelve a conectar esta cuenta para responder desde Soon.";
+"status_bar_details_rsvp_failed" = "No se pudo enviar tu respuesta. Inténtalo de nuevo.";
