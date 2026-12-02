@@ -142,4 +142,17 @@ final class TimelinePaletteTests: XCTestCase {
             }
         }
     }
+
+    func testOutOfOfficeIsAMutedBlockWithReadableTitles() {
+        for calendar in calendars {
+            for scheme in schemes {
+                let palette = TimelinePalette(calendar: calendar, scheme: scheme)
+                let colors = palette.outOfOfficeColors(isDimmed: false)
+                XCTAssertNil(colors.stripes)
+                XCTAssertNil(colors.border)
+                XCTAssertEqual(colors.background, palette.outOfOfficeShade)
+                XCTAssertGreaterThanOrEqual(colors.title.contrastRatio(with: colors.background), 4.5)
+            }
+        }
+    }
 }

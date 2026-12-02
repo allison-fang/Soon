@@ -303,3 +303,5 @@
 "notifications_open_system_settings_button" = "Otvori postavke obavijesti";
 "notifications_add_button" = "Dodaj obavijest";
 "notifications_list_empty" = "Nema obavijesti";
+"status_bar_details_created_from_email" = "Ovaj je događaj automatski stvoren iz e-pošte.";
+"status_bar_details_view_confirmation" = "Prikaži potvrdu";

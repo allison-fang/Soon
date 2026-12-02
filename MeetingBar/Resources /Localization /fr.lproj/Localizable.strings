@@ -298,3 +298,5 @@
 "notifications_open_system_settings_button" = "Ouvrir les réglages des notifications";
 "notifications_add_button" = "Ajouter une notification";
 "notifications_list_empty" = "Aucune notification";
+"status_bar_details_created_from_email" = "Cet événement a été créé automatiquement à partir d'un e-mail.";
+"status_bar_details_view_confirmation" = "Voir la confirmation";

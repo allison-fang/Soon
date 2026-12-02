@@ -85,7 +85,10 @@ final class GoogleCalendarDataReaderTests: BaseTestCase {
             XCTAssertEqual(parameters["timeMax"], formatter.string(from: end))
             XCTAssertEqual(parameters["singleEvents"], "true")
             XCTAssertEqual(parameters["orderBy"], "startTime")
-            XCTAssertEqual(parameters["eventTypes"], "default")
+            XCTAssertEqual(
+                components.queryItems?.filter { $0.name == "eventTypes" }.map(\.value),
+                ["default", "fromGmail", "focusTime", "outOfOffice"]
+            )
             XCTAssertEqual(request.httpMethod, "GET")
         }
         XCTAssertEqual(

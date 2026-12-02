@@ -304,3 +304,5 @@
 "notifications_open_system_settings_button" = "Bildirim Ayarlarını Aç";
 "notifications_add_button" = "Bildirim Ekle";
 "notifications_list_empty" = "Bildirim yok";
+"status_bar_details_created_from_email" = "Bu etkinlik bir e-postadan otomatik olarak oluşturuldu.";
+"status_bar_details_view_confirmation" = "Onayı görüntüle";

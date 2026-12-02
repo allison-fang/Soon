@@ -222,6 +222,8 @@
 "status_bar_details_open_google_calendar" = "Google Calendar";
 "status_bar_details_open_calendar" = "Calendar";
 "status_bar_details_open_fantastical" = "Fantastical";
+"status_bar_details_created_from_email" = "This event was automatically created from an email.";
+"status_bar_details_view_confirmation" = "View confirmation";
 "status_bar_details_status_accepted" = "Going";
 "status_bar_details_status_declined" = "Not going";
 "status_bar_details_status_tentative" = "Maybe";

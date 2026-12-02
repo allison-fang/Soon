@@ -253,3 +253,5 @@
 "notifications_open_system_settings_button" = "알림 설정 열기";
 "notifications_add_button" = "알림 추가";
 "notifications_list_empty" = "알림 없음";
+"status_bar_details_created_from_email" = "이 일정은 이메일에서 자동으로 생성되었습니다.";
+"status_bar_details_view_confirmation" = "확인 보기";

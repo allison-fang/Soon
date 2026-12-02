@@ -302,3 +302,5 @@
 "notifications_open_system_settings_button" = "Otvoriť nastavenia upozornení";
 "notifications_add_button" = "Pridať upozornenie";
 "notifications_list_empty" = "Žiadne upozornenia";
+"status_bar_details_created_from_email" = "Táto udalosť bola automaticky vytvorená z e-mailu.";
+"status_bar_details_view_confirmation" = "Zobraziť potvrdenie";

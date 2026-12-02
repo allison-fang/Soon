@@ -304,3 +304,5 @@
 "notifications_open_system_settings_button" = "Otwórz ustawienia powiadomień";
 "notifications_add_button" = "Dodaj powiadomienie";
 "notifications_list_empty" = "Brak powiadomień";
+"status_bar_details_created_from_email" = "To wydarzenie zostało utworzone automatycznie na podstawie e-maila.";
+"status_bar_details_view_confirmation" = "Wyświetl potwierdzenie";

@@ -10,3 +10,5 @@
 "onboarding_hint_allow_calendar_access" = "Allow calendar access";
 "preferences_status_state_error" = "Couldn’t load your calendars";
 "onboarding_calendar_selection_permission" = "Soon needs permission to see your calendars. Turn it on in System Settings, then click Refresh.";
+"status_bar_details_created_from_email" = "This event was automatically created from an email.";
+"status_bar_details_view_confirmation" = "View confirmation";
