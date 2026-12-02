@@ -32,13 +32,17 @@ enum KeychainQueryFactory {
         return query
     }
 
-    static func deleteQuery(service: String, account: String? = nil) -> [String: Any] {
+    static func matchQuery(service: String, account: String? = nil) -> [String: Any] {
         var query: [String: Any] = [
             kSecClass        as String: kSecClassGenericPassword,
             kSecAttrService  as String: service
         ]
         query[kSecAttrAccount as String] = account
         return query
+    }
+
+    static func deleteQuery(service: String, account: String? = nil) -> [String: Any] {
+        matchQuery(service: service, account: account)
     }
 
     /// Attributes only: the file-based macOS keychain rejects returning data
@@ -64,12 +68,27 @@ enum Keychain {
     }
 
     static func load(for service: String, account: String? = nil) -> Data? {
+        loadWithStatus(for: service, account: account).data
+    }
+
+    /// `errSecItemNotFound` tells a missing item apart from one the user
+    /// denied access to.
+    static func loadWithStatus(for service: String, account: String? = nil) -> (data: Data?, status: OSStatus) {
         let query = KeychainQueryFactory.loadQuery(service: service, account: account)
         var item: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess else {
-            return nil
-        }
-        return item as? Data
+        let status = SecItemCopyMatching(query as CFDictionary, &item)
+        return (status == errSecSuccess ? item as? Data : nil, status)
+    }
+
+    /// Replaces the data in place, so there is never a moment with no item
+    /// saved, unlike `save`.
+    @discardableResult
+    static func update(data: Data, for service: String, account: String? = nil) -> Bool {
+        let match = KeychainQueryFactory.matchQuery(service: service, account: account)
+        let status = SecItemUpdate(match as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        guard status == errSecItemNotFound else { return status == errSecSuccess }
+        let query = KeychainQueryFactory.saveQuery(data: data, service: service, account: account)
+        return SecItemAdd(query as CFDictionary, nil) == errSecSuccess
     }
 
     @discardableResult
