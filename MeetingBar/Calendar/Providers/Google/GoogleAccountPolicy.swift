@@ -37,49 +37,127 @@ enum GoogleAccountKey {
     }
 }
 
-/// Saved Google logins, one per account.
+enum GoogleCredentialRead: Equatable {
+    case found(Data)
+    case missing
+    /// The item exists but the user denied access, or it could not be decoded.
+    case unreadable
+}
+
+/// The Keychain items Google logins live in.
 @MainActor
-protocol GoogleCredentialStore {
-    func accountKeys() -> [String]
-    func load(account: String) -> Data?
-    @discardableResult func save(_ data: Data, account: String) -> Bool
-    func delete(account: String)
+protocol GoogleCredentialKeychain {
+    /// The one item holding every account's login.
+    func readLogins() -> GoogleCredentialRead
+    @discardableResult func writeLogins(_ data: Data) -> Bool
+    /// Earlier versions saved one item per account. Listing them never asks
+    /// for the Keychain password; reading each one does.
+    func perAccountKeys() -> [String]
+    func readPerAccount(_ key: String) -> Data?
+    func deletePerAccount(_ key: String)
     /// The single login saved by versions before multiple accounts.
-    func loadLegacy() -> Data?
+    func readLegacy() -> Data?
     func deleteLegacy()
 }
 
-enum GoogleLegacyCredentialMigration {
-    /// Moves the pre-multi-account login into the per-account store.
-    ///
-    /// `accountKey` returns `nil` when the saved data cannot be read. That
-    /// login is left exactly where it is: deleting something we failed to
-    /// understand would sign the user out for good.
-    ///
-    /// The old item is deleted only once the copy reads back identically, so
-    /// a failed write keeps the user signed in under the old item.
-    @MainActor
-    @discardableResult
-    static func migrate(
-        store: GoogleCredentialStore,
-        accountKey: (Data) -> String?
-    ) -> String? {
-        guard let legacy = store.loadLegacy() else { return nil }
+/// Every connected account's login, kept in a single Keychain item.
+///
+/// Soon is signed without a Team ID, so macOS ties each Keychain item to the
+/// exact build that saved it and asks for the password once per item after
+/// every update. One item means one prompt, whatever the number of accounts.
+@MainActor
+final class GoogleCredentialStore {
+    private struct SavedLogins: Codable {
+        var version = 1
+        var accounts: [String: Data]
+    }
 
-        // A previous launch copied it but could not delete the original.
-        if let existing = store.accountKeys().first(where: { store.load(account: $0) == legacy }) {
-            store.deleteLegacy()
-            return existing
+    private let keychain: GoogleCredentialKeychain
+    private var logins: [String: Data] = [:]
+    /// The saved item could not be read. Writing would replace logins that
+    /// were never loaded, so nothing is written until it can be.
+    private var isLocked = false
+
+    /// `legacyAccountKey` returns `nil` when the pre-multi-account login
+    /// cannot be read. That login is left exactly where it is.
+    init(keychain: GoogleCredentialKeychain, legacyAccountKey: (Data) -> String?) {
+        self.keychain = keychain
+        guard let saved = readSaved() else {
+            isLocked = true
+            return
+        }
+        logins = saved
+        moveOldItems(legacyAccountKey: legacyAccountKey)
+    }
+
+    func accountKeys() -> [String] { logins.keys.sorted() }
+
+    func load(account: String) -> Data? { logins[account] }
+
+    @discardableResult
+    func save(_ data: Data, account: String) -> Bool {
+        commit { $0[account] = data }
+    }
+
+    func delete(account: String) {
+        commit { $0[account] = nil }
+    }
+
+    private func commit(_ change: (inout [String: Data]) -> Void) -> Bool {
+        if isLocked {
+            guard let saved = readSaved() else { return false }
+            logins = saved
+            isLocked = false
+        }
+        change(&logins)
+        return write(logins)
+    }
+
+    private func readSaved() -> [String: Data]? {
+        switch keychain.readLogins() {
+        case .missing: [:]
+        case .unreadable: nil
+        case .found(let data): (try? PropertyListDecoder().decode(SavedLogins.self, from: data))?.accounts
+        }
+    }
+
+    private func write(_ accounts: [String: Data]) -> Bool {
+        guard let data = try? PropertyListEncoder().encode(SavedLogins(accounts: accounts)) else { return false }
+        return keychain.writeLogins(data)
+    }
+
+    /// Moves logins saved by earlier versions into the single item. An old
+    /// item is deleted only once the single item reads back with its login,
+    /// so a failure at any step keeps the user signed in and is retried at the
+    /// next launch. Old items already moved are deleted without being read.
+    private func moveOldItems(legacyAccountKey: (Data) -> String?) {
+        var merged = logins
+        var moved: [String] = []
+        for key in keychain.perAccountKeys() {
+            if merged[key] == nil {
+                guard let data = keychain.readPerAccount(key) else { continue }
+                merged[key] = data
+            }
+            moved.append(key)
         }
 
-        guard let key = accountKey(legacy) else { return nil }
-        if store.load(account: key) == nil {
-            guard store.save(legacy, account: key), store.load(account: key) == legacy else {
-                return nil
+        var legacyMoved = false
+        if let legacy = keychain.readLegacy() {
+            if merged.values.contains(legacy) {
+                legacyMoved = true
+            } else if let key = legacyAccountKey(legacy) {
+                // A newer login for the same account wins.
+                if merged[key] == nil { merged[key] = legacy }
+                legacyMoved = true
             }
         }
-        store.deleteLegacy()
-        return key
+
+        if merged != logins {
+            logins = merged
+            guard write(merged), readSaved() == merged else { return }
+        }
+        moved.forEach(keychain.deletePerAccount)
+        if legacyMoved { keychain.deleteLegacy() }
     }
 }
 

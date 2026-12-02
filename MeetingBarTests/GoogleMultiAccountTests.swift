@@ -261,3 +261,62 @@ final class GoogleAccountHealthTests: XCTestCase {
         XCTAssertEqual(list[kSecMatchLimit as String] as? String, kSecMatchLimitAll as String)
     }
 }
+
+/// Runs against the real Keychain, under a throwaway service that never
+/// matches the app's own items.
+@MainActor
+final class GoogleKeychainCredentialsTests: XCTestCase {
+    private let service = "com.allisonfang.Soon.tests.\(UUID().uuidString)"
+    private let work = Data("work-login".utf8)
+    private let home = Data("home-login".utf8)
+
+    override func tearDown() {
+        for suffix in ["", ".accounts", ".logins"] {
+            while Keychain.delete(for: service + suffix) {}
+        }
+        super.tearDown()
+    }
+
+    private func open() -> GoogleCredentialStore {
+        GoogleCredentialStore(keychain: GoogleKeychainCredentials(legacyService: service)) { _ in "legacy@example.com" }
+    }
+
+    func testEarlierItemsMoveIntoOneKeychainItem() {
+        Keychain.save(data: work, for: service + ".accounts", account: "work@example.com")
+        Keychain.save(data: home, for: service + ".accounts", account: "home@example.com")
+        let legacy = Data("legacy-login".utf8)
+        Keychain.save(data: legacy, for: service)
+
+        let store = open()
+
+        XCTAssertEqual(store.accountKeys(), ["home@example.com", "legacy@example.com", "work@example.com"])
+        XCTAssertEqual(store.load(account: "legacy@example.com"), legacy)
+        XCTAssertTrue(Keychain.accounts(for: service + ".accounts").isEmpty)
+        XCTAssertNil(Keychain.load(for: service))
+        XCTAssertNotNil(Keychain.load(for: service + ".logins"))
+        XCTAssertEqual(open().load(account: "work@example.com"), work)
+    }
+
+    func testSaveAndDeleteRewriteTheOneItem() {
+        let store = open()
+        XCTAssertNil(Keychain.load(for: service + ".logins"))
+
+        XCTAssertTrue(store.save(work, account: "work@example.com"))
+        XCTAssertTrue(store.save(home, account: "home@example.com"))
+        XCTAssertTrue(store.save(home, account: "work@example.com"))
+        XCTAssertEqual(open().load(account: "work@example.com"), home)
+        XCTAssertEqual(open().accountKeys(), ["home@example.com", "work@example.com"])
+
+        store.delete(account: "home@example.com")
+        XCTAssertEqual(open().accountKeys(), ["work@example.com"])
+        XCTAssertTrue(Keychain.accounts(for: service + ".accounts").isEmpty)
+    }
+
+    func testMissingItemIsToldApartFromAnUnreadableOne() {
+        let keychain = GoogleKeychainCredentials(legacyService: service)
+        XCTAssertEqual(keychain.readLogins(), .missing)
+
+        keychain.writeLogins(work)
+        XCTAssertEqual(keychain.readLogins(), .found(work))
+    }
+}

@@ -140,12 +140,12 @@ final class GCEventStore: NSObject,
     // Singleton
     static let shared = GCEventStore()
     private override init() {
-        credentials = GoogleKeychainCredentialStore(legacyService: Self.kKeychainName)
-        super.init()
-        GoogleLegacyCredentialMigration.migrate(store: credentials) { data in
+        let keychain = GoogleKeychainCredentials(legacyService: Self.kKeychainName)
+        credentials = GoogleCredentialStore(keychain: keychain) { data in
             guard let state = Self.unarchive(data) else { return nil }
             return state.userEmail.map(GoogleAccountKey.make(email:)) ?? GoogleAccountKey.placeholder()
         }
+        super.init()
         sessions = credentials.accountKeys().map { key in
             // An unreadable login stays listed as needing reconnect, so the
             // user can still see and remove it.
@@ -754,20 +754,24 @@ final class GCEventStore: NSObject,
     }
 }
 
-/// Saved Google logins in the Keychain: one item per account, labeled by the
-/// account's email, beside the single item earlier versions used.
+/// Where Google logins live in the Keychain: one item for every account
+/// now, beside the per-account and single-login items of earlier versions.
 @MainActor
-struct GoogleKeychainCredentialStore: GoogleCredentialStore {
+struct GoogleKeychainCredentials: GoogleCredentialKeychain {
     let legacyService: String
     private var accountsService: String { legacyService + ".accounts" }
+    private var loginsService: String { legacyService + ".logins" }
 
-    func accountKeys() -> [String] { Keychain.accounts(for: accountsService) }
-    func load(account: String) -> Data? { Keychain.load(for: accountsService, account: account) }
-    @discardableResult
-    func save(_ data: Data, account: String) -> Bool {
-        Keychain.save(data: data, for: accountsService, account: account)
+    func readLogins() -> GoogleCredentialRead {
+        let (data, status) = Keychain.loadWithStatus(for: loginsService)
+        if let data { return .found(data) }
+        return status == errSecItemNotFound ? .missing : .unreadable
     }
-    func delete(account: String) { Keychain.delete(for: accountsService, account: account) }
-    func loadLegacy() -> Data? { Keychain.load(for: legacyService) }
+    @discardableResult
+    func writeLogins(_ data: Data) -> Bool { Keychain.update(data: data, for: loginsService) }
+    func perAccountKeys() -> [String] { Keychain.accounts(for: accountsService) }
+    func readPerAccount(_ key: String) -> Data? { Keychain.load(for: accountsService, account: key) }
+    func deletePerAccount(_ key: String) { Keychain.delete(for: accountsService, account: key) }
+    func readLegacy() -> Data? { Keychain.load(for: legacyService) }
     func deleteLegacy() { Keychain.delete(for: legacyService) }
 }
