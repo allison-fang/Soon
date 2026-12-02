@@ -62,8 +62,8 @@ struct TimelineCardColors: Equatable {
     let quietActionText: TimelineRGB
 }
 
-/// Every state is drawn from the calendar's own hue, so color always answers
-/// "which calendar" and fill, stripes and strikethrough answer "which state".
+/// Every state is drawn from one hue (the event's own color, else its
+/// calendar's), so fill, stripes and strikethrough answer "which state".
 /// Colors are opaque so that hour lines never show through a card.
 struct TimelinePalette: Equatable {
     private static let readableContrast = 4.5
