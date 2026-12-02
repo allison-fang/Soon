@@ -68,6 +68,10 @@
 "constants_meeting_service_url" = "URL";
 "constants_meeting_service_zoom_native" = "Zoom natív";
 "fullscreen_notification_dismiss_action" = "Elvet";
+"fullscreen_notification_starting_now" = "Most kezdődik";
+"fullscreen_notification_starts_in_minutes" = "%d perc múlva kezdődik";
+"fullscreen_notification_ending_now" = "Most ér véget";
+"fullscreen_notification_ends_in_minutes" = "%d perc múlva ér véget";
 "general_meeting" = "Értekezlet";
 "general_refresh" = "Frissítés";
 "link_url_cant_open_message" = "Győződjön meg arról, hogy a(z) %@ telepítve van, vagy nyissa meg az ilyen hivatkozásokat webböngészőben a beállításokban.";

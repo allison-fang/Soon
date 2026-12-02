@@ -229,6 +229,10 @@
 "onboarding_calendar_selection_permission" = "Soon потрібен дозвіл, щоб бачити ваші календарі. Увімкніть його в Системних параметрах, а потім натисніть Оновити.";
 "onboarding_calendar_selection_reconnect" = "Google Calendar потребує повторного підключення.";
 "fullscreen_notification_dismiss_action" = "Закрити";
+"fullscreen_notification_starting_now" = "Починається зараз";
+"fullscreen_notification_starts_in_minutes" = "Почнеться через %d хв";
+"fullscreen_notification_ending_now" = "Закінчується зараз";
+"fullscreen_notification_ends_in_minutes" = "Закінчиться через %d хв";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Відкриває Google Meet через встановлений Chrome PWA, якщо доступний. Інакше повертається до браузера.";
 "preferences_meeting_opening_mode_jitsi_app" = "Jitsi App";

@@ -218,6 +218,10 @@
 "status_bar_join_with_other_link" = "הצטרף עם קישור אחר";
 "timeline_accessibility_label" = "ציר זמן עם %d אירועים";
 "fullscreen_notification_dismiss_action" = "סגור";
+"fullscreen_notification_starting_now" = "מתחיל עכשיו";
+"fullscreen_notification_starts_in_minutes" = "מתחיל בעוד %d דק׳";
+"fullscreen_notification_ending_now" = "מסתיים עכשיו";
+"fullscreen_notification_ends_in_minutes" = "מסתיים בעוד %d דק׳";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "פותח את Google Meet דרך Chrome PWA המותקן כאשר זמין. עובר לדפדפן אם לא.";
 "preferences_meeting_opening_mode_jitsi_app" = "Jitsi App";

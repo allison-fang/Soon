@@ -216,6 +216,10 @@
 "status_bar_join_with_other_link" = "Připojit se pomocí jiného odkazu";
 "timeline_accessibility_label" = "Počet událostí na časové ose: %d";
 "fullscreen_notification_dismiss_action" = "Zavřít";
+"fullscreen_notification_starting_now" = "Začíná teď";
+"fullscreen_notification_starts_in_minutes" = "Začíná za %d min";
+"fullscreen_notification_ending_now" = "Končí teď";
+"fullscreen_notification_ends_in_minutes" = "Končí za %d min";
 "notifications_meetingbar_dismiss_event_action" = "Vypnout upozornění";
 "preferences_appearance_status_bar_ongoing_time_ten_after_value" = "10 min";
 "preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "Do 10 min před další událostí";

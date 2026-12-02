@@ -284,6 +284,10 @@
 // MARK: - Shared
 
 "fullscreen_notification_dismiss_action" = "Dismiss";
+"fullscreen_notification_starting_now" = "Starting now";
+"fullscreen_notification_starts_in_minutes" = "Starts in %d min";
+"fullscreen_notification_ending_now" = "Ending now";
+"fullscreen_notification_ends_in_minutes" = "Ends in %d min";
 
 // MARK: - Constants
 "constants_meeting_service_phone" = "Phone number";

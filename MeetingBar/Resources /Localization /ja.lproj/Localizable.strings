@@ -232,6 +232,10 @@
 "status_bar_join_with_other_link" = "別のリンクで参加";
 "timeline_accessibility_label" = "%d 件のイベントのタイムライン";
 "fullscreen_notification_dismiss_action" = "閉じる";
+"fullscreen_notification_starting_now" = "まもなく開始";
+"fullscreen_notification_starts_in_minutes" = "%d分後に開始";
+"fullscreen_notification_ending_now" = "まもなく終了";
+"fullscreen_notification_ends_in_minutes" = "%d分後に終了";
 "notifications_meetingbar_dismiss_event_action" = "通知をオフにする";
 "preferences_appearance_status_bar_ongoing_time_ten_after_value" = "10分間";
 "preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "次のイベントの10分前まで";

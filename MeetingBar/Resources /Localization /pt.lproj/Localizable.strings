@@ -61,6 +61,10 @@
 "constants_meeting_service_url" = "URL";
 "constants_meeting_service_zoom_native" = "Zoom nativo";
 "fullscreen_notification_dismiss_action" = "Dispensar";
+"fullscreen_notification_starting_now" = "A começar agora";
+"fullscreen_notification_starts_in_minutes" = "Começa dentro de %d min";
+"fullscreen_notification_ending_now" = "A terminar agora";
+"fullscreen_notification_ends_in_minutes" = "Termina dentro de %d min";
 "general_refresh" = "Atualizar";
 "link_url_cant_open_message" = "Certifique-se de que tem o %@ instalado, ou abra esses links num browser nas preferências.";
 "link_url_cant_open_title" = "Ops! Não foi possível abrir o link no %@";

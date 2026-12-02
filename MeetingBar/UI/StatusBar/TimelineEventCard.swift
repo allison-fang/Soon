@@ -157,6 +157,7 @@ struct TimelineJoinButton: View {
     enum Size {
         case card
         case details
+        case fullscreen
     }
 
     let isPrimary: Bool
@@ -175,18 +176,40 @@ struct TimelineJoinButton: View {
         isPrimary ? colors.primaryActionText : colors.quietActionText
     }
 
-    private var height: CGFloat { size == .card ? metrics.joinHeight : 24 }
-    private var iconSize: CGFloat { size == .card ? 9 : 10 }
-    private var horizontalPadding: CGFloat { size == .card ? 5 : 12 }
+    private var height: CGFloat {
+        switch size {
+        case .card: metrics.joinHeight
+        case .details: 24
+        case .fullscreen: 36
+        }
+    }
+
+    private var iconSize: CGFloat {
+        switch size {
+        case .card: 9
+        case .details: 10
+        case .fullscreen: 13
+        }
+    }
+
+    private var horizontalPadding: CGFloat {
+        switch size {
+        case .card: 5
+        case .details: 12
+        case .fullscreen: 20
+        }
+    }
+
+    private var titleSize: CGFloat { size == .fullscreen ? 15 : 12 }
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 4) {
+            HStack(spacing: size == .fullscreen ? 6 : 4) {
                 Image(systemName: "video.fill")
                     .font(.system(size: iconSize, weight: .semibold))
-                if size == .details {
+                if size != .card {
                     Text(title)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: titleSize, weight: .semibold))
                         .lineLimit(1)
                 }
             }
