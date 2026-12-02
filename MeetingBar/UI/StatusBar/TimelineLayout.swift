@@ -88,27 +88,29 @@ extension TimelineWindow {
     }
 }
 
-/// What an event card shows at its size. As a card shrinks, details give way
-/// in reverse priority: the detail row, avatars, then the countdown. The title and Join always stay, with the title truncating
-/// beside Join.
+/// What an event card shows at its size. Rows below the title stack in
+/// priority order, guests then notes, each dropping when there is no room,
+/// so whatever shows stays left-aligned without gaps. The title and Join
+/// always stay, with the title truncating beside Join.
 struct TimelineCardContent: Equatable {
-    static let countdownMinimumWidth = 190.0
-    static let avatarsMinimumWidth = 150.0
+    static let avatarsMinimumWidth = 90.0
 
-    let rows: Int
-    let showsCountdown: Bool
     let showsAvatars: Bool
+    let showsDescription: Bool
+
+    var rows: Int { 1 + (showsAvatars ? 1 : 0) + (showsDescription ? 1 : 0) }
 
     init(
         width: Double,
         height: Double,
         twoRowHeight: Double,
-        hasCountdown: Bool,
-        hasGuests: Bool
+        threeRowHeight: Double,
+        hasGuests: Bool,
+        hasDescription: Bool
     ) {
-        rows = height < twoRowHeight ? 1 : 2
-        showsCountdown = hasCountdown && width >= Self.countdownMinimumWidth
-        showsAvatars = hasGuests && rows > 1 && width >= Self.avatarsMinimumWidth
+        let spareRows = height >= threeRowHeight ? 2 : height >= twoRowHeight ? 1 : 0
+        showsAvatars = hasGuests && spareRows > 0 && width >= Self.avatarsMinimumWidth
+        showsDescription = hasDescription && spareRows > (showsAvatars ? 1 : 0)
     }
 }
 

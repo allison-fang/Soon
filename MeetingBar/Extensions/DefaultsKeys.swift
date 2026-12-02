@@ -71,6 +71,13 @@ extension Defaults.Keys {
 
     // Menu Appearance
     static let timelineZoom = Key<TimelineZoom?>("timelineZoom", default: nil)
+    static let showCardGuests = Key<Bool>("showCardGuests", default: true)
+    static let showCardDescription = Key<Bool>("showCardDescription", default: true)
+    static let showDetailsDateAndTime = Key<Bool>("showDetailsDateAndTime", default: true)
+    static let showDetailsCalendar = Key<Bool>("showDetailsCalendar", default: true)
+    static let showDetailsLocation = Key<Bool>("showDetailsLocation", default: true)
+    static let showDetailsGuests = Key<Bool>("showDetailsGuests", default: true)
+    static let showDetailsDescription = Key<Bool>("showDetailsDescription", default: true)
 
     static let declinedEventsAppereance = Key<DeclinedEventsAppereance>(
         "declinedEventsAppereance", default: .strikethrough)

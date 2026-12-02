@@ -54,6 +54,12 @@
 "preferences_appearance_events_pending_title" = "保留中のイベントを表示";
 "preferences_appearance_events_declined_title" = "辞退したイベントを表示";
 "preferences_appearance_events_tentative_title" = "仮承諾のイベントを表示";
+"preferences_appearance_details_title" = "イベントの詳細";
+"preferences_appearance_details_date_time_title" = "日時を表示";
+"preferences_appearance_details_calendar_title" = "カレンダーを表示";
+"preferences_appearance_details_location_title" = "場所を表示";
+"preferences_appearance_show_guests_title" = "ゲストを表示";
+"preferences_appearance_show_description_title" = "説明を表示";
 "preferences_appearance_status_bar_title" = "ステータスバー";
 "preferences_appearance_status_bar_icon_title" = "アイコンを表示";
 "preferences_appearance_status_bar_icon_app_icon_value" = " Soon";
@@ -116,7 +122,7 @@
 "status_bar_submenu_location_title" = "場所:";
 "status_bar_submenu_organizer_title" = "主催者: %@";
 "status_bar_submenu_notes_title" = "ノート:";
-"status_bar_submenu_attendees_title" = "参加者 (%d)";
+"status_bar_submenu_attendees_title" = "ゲスト (%d)";
 "status_bar_submenu_attendees_no_name" = "名無しさん";
 "status_bar_submenu_attendees_you" = "%@ (あなた)";
 "status_bar_submenu_attendees_status_tentative" = " [名無しさん]";

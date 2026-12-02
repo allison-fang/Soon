@@ -45,6 +45,12 @@
 "preferences_appearance_events_pending_title" = "நிலுவையிலுள்ள நிகழ்வுகளைக் காட்டு";
 "preferences_appearance_events_declined_title" = "நிராகரித்த நிகழ்வுகளைக் காட்டு";
 "preferences_appearance_events_tentative_title" = "தற்காலிக நிகழ்வுகளைக் காட்டு";
+"preferences_appearance_details_title" = "நிகழ்வு விவரங்கள்";
+"preferences_appearance_details_date_time_title" = "தேதியையும் நேரத்தையும் காட்டு";
+"preferences_appearance_details_calendar_title" = "நாட்காட்டியைக் காட்டு";
+"preferences_appearance_details_location_title" = "இருப்பிடத்தைக் காட்டு";
+"preferences_appearance_show_guests_title" = "விருந்தினர்களைக் காட்டு";
+"preferences_appearance_show_description_title" = "விளக்கத்தைக் காட்டு";
 "preferences_appearance_status_bar_title" = "நிலை பட்டி";
 "preferences_appearance_status_bar_icon_title" = "ஐகானைக் காட்டு";
 "preferences_appearance_status_bar_icon_app_icon_value" = " Soon";
@@ -94,7 +100,7 @@
 "status_bar_submenu_location_title" = "இடம்:";
 "status_bar_submenu_organizer_title" = "அமைப்பாளர்: %@";
 "status_bar_submenu_notes_title" = "குறிப்புகள்:";
-"status_bar_submenu_attendees_title" = "பங்கேற்பாளர்கள் (%d)";
+"status_bar_submenu_attendees_title" = "விருந்தினர்கள் (%d)";
 "status_bar_submenu_attendees_no_name" = "அநாமதேய பங்கேற்பாளர்";
 "status_bar_submenu_attendees_you" = "%@ (நீங்கள்)";
 "status_bar_submenu_attendees_status_tentative" = " [தற்காலிக]";

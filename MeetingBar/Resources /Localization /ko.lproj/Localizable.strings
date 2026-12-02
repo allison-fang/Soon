@@ -25,6 +25,12 @@
 "preferences_appearance_events_pending_title" = "보류 중인 이벤트 표시";
 "preferences_appearance_events_declined_title" = "거절한 이벤트 표시";
 "preferences_appearance_events_tentative_title" = "미정 이벤트 표시";
+"preferences_appearance_details_title" = "이벤트 세부사항";
+"preferences_appearance_details_date_time_title" = "날짜 및 시간 표시";
+"preferences_appearance_details_calendar_title" = "캘린더 표시";
+"preferences_appearance_details_location_title" = "위치 표시";
+"preferences_appearance_show_guests_title" = "참석자 표시";
+"preferences_appearance_show_description_title" = "설명 표시";
 "preferences_general_shortcut_open_menu" = "메뉴 열기:";
 "preferences_general_option_preferred_language_system_value" = "시스템";
 "preferences_general_option_login_launch" = "로그인 시 실행";

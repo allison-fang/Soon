@@ -123,46 +123,59 @@ final class TimelineLayoutTests: XCTestCase {
     private func card(
         width: Double = 300,
         height: Double = 100,
-        hasCountdown: Bool = true,
-        hasGuests: Bool = true
+        hasGuests: Bool = true,
+        hasDescription: Bool = true
     ) -> TimelineCardContent {
         TimelineCardContent(
             width: width,
             height: height,
-            twoRowHeight: 51,
-            hasCountdown: hasCountdown,
-            hasGuests: hasGuests
+            twoRowHeight: 39,
+            threeRowHeight: 56,
+            hasGuests: hasGuests,
+            hasDescription: hasDescription
         )
     }
 
-    func testRoomyCardShowsEverything() {
+    func testRoomyCardShowsGuestsAndNotes() {
         let content = card()
 
-        XCTAssertEqual(content.rows, 2)
-        XCTAssertTrue(content.showsCountdown)
+        XCTAssertEqual(content.rows, 3)
         XCTAssertTrue(content.showsAvatars)
+        XCTAssertTrue(content.showsDescription)
     }
 
-    func testShorterCardsDropRowsBelowTheTitle() {
-        XCTAssertEqual(card(height: 60).rows, 2)
-        XCTAssertEqual(card(height: 22).rows, 1)
-        XCTAssertEqual(card(height: 1).rows, 1)
+    func testTwoRowCardKeepsGuestsOverNotes() {
+        let content = card(height: 45)
+
+        XCTAssertEqual(content.rows, 2)
+        XCTAssertTrue(content.showsAvatars)
+        XCTAssertFalse(content.showsDescription)
     }
 
-    func testOneLineCardHasNoRoomForAvatars() {
-        XCTAssertFalse(card(height: 22).showsAvatars)
+    func testNotesMoveUpWhenThereAreNoGuests() {
+        let content = card(height: 45, hasGuests: false)
+
+        XCTAssertEqual(content.rows, 2)
+        XCTAssertTrue(content.showsDescription)
     }
 
-    func testNarrowCardsDropCountdownAndAvatars() {
-        let narrow = card(width: 140)
+    func testOneLineCardShowsOnlyTheTitle() {
+        let content = card(height: 22)
 
-        XCTAssertFalse(narrow.showsCountdown)
+        XCTAssertEqual(content.rows, 1)
+        XCTAssertFalse(content.showsAvatars)
+        XCTAssertFalse(content.showsDescription)
+    }
+
+    func testNarrowCardsDropAvatarsAndGiveTheirRowToNotes() {
+        let narrow = card(width: 80, height: 45)
+
         XCTAssertFalse(narrow.showsAvatars)
+        XCTAssertTrue(narrow.showsDescription)
     }
 
-    func testCardsWithoutCountdownOrGuestsShowNeither() {
-        XCTAssertFalse(card(hasCountdown: false).showsCountdown)
-        XCTAssertFalse(card(hasGuests: false).showsAvatars)
+    func testCardsWithoutGuestsOrNotesShowOnlyTheTitle() {
+        XCTAssertEqual(card(hasGuests: false, hasDescription: false).rows, 1)
     }
 
     func testOffsetScalesWithHourHeight() {

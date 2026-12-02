@@ -83,6 +83,12 @@
 "preferences_appearance_events_pending_title" = "Zobraziť čakajúce udalosti";
 "preferences_appearance_events_declined_title" = "Zobraziť odmietnuté udalosti";
 "preferences_appearance_events_tentative_title" = "Zobraziť predbežné udalosti";
+"preferences_appearance_details_title" = "Podrobnosti udalosti";
+"preferences_appearance_details_date_time_title" = "Zobraziť dátum a čas";
+"preferences_appearance_details_calendar_title" = "Zobraziť kalendár";
+"preferences_appearance_details_location_title" = "Zobraziť miesto";
+"preferences_appearance_show_guests_title" = "Zobraziť hostí";
+"preferences_appearance_show_description_title" = "Zobraziť popis";
 "preferences_appearance_status_bar_title" = "Lišta";
 "preferences_appearance_status_bar_icon_title" = "Zobraziť ikonu";
 "preferences_appearance_status_bar_icon_app_icon_value" = " . Soon";
@@ -133,7 +139,7 @@
 "status_bar_submenu_status_tentative" = " ☝️ Predbežné";
 "status_bar_submenu_status_default_extended" = " ❔ (%@)";
 "status_bar_submenu_location_title" = "Miesto:";
-"status_bar_submenu_attendees_title" = "Účastníci (%d)";
+"status_bar_submenu_attendees_title" = "Hostia (%d)";
 "status_bar_submenu_attendees_no_name" = "Anonymný účastník";
 "status_bar_submenu_attendees_you" = "%@ (Ty)";
 "status_bar_submenu_attendees_status_tentative" = " [predbežne]";

@@ -123,8 +123,11 @@ struct TimelineMetrics {
 
     var bottomChromeHeight: CGFloat { footerHeight + 4 + 1 }
 
-    var twoRowCardHeight: CGFloat {
-        cardRowHeight * 2 + cardRowSpacing + cardVerticalPadding * 2
+    var twoRowCardHeight: CGFloat { cardHeight(rows: 2) }
+    var threeRowCardHeight: CGFloat { cardHeight(rows: 3) }
+
+    private func cardHeight(rows: Int) -> CGFloat {
+        cardRowHeight * CGFloat(rows) + cardRowSpacing * CGFloat(rows - 1) + cardVerticalPadding * 2
     }
 
     /// Sticky, so scrolling to a card has to clear it.
@@ -493,6 +496,7 @@ struct StatusBarPopoverView: View {
             metrics: metrics,
             isHovered: isHovered,
             isSelected: isSelected,
+            visibility: presentation.cardVisibility,
             onJoin: { model.actions.join(event.event) },
             onClick: { model.onEventClick(event.id) },
             onHover: { model.onEventHover(event.id, $0) },

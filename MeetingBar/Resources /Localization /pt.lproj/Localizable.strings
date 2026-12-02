@@ -92,6 +92,12 @@
 "onboarding_google_calendar_title" = "Google Calendar";
 "onboarding_welcome_title" = "Bem-vindo ao Soon";
 "preferences_appearance_events_tentative_title" = "Mostrar eventos provisórios";
+"preferences_appearance_details_title" = "Detalhes do evento";
+"preferences_appearance_details_date_time_title" = "Mostrar data e hora";
+"preferences_appearance_details_calendar_title" = "Mostrar calendário";
+"preferences_appearance_details_location_title" = "Mostrar local";
+"preferences_appearance_show_guests_title" = "Mostrar convidados";
+"preferences_appearance_show_description_title" = "Mostrar descrição";
 "preferences_appearance_status_bar_icon_app_icon_value" = "\U00A0Soon";
 "preferences_appearance_status_bar_ongoing_time_ten_after_value" = "Durante 10 min";
 "preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "Até 10 min antes do próximo evento";
@@ -164,7 +170,7 @@
 "status_bar_submenu_attendees_no_name" = "Participante anónimo";
 "status_bar_submenu_attendees_status_tentative" = " [provisório]";
 "status_bar_submenu_attendees_status_unknown" = " [?]";
-"status_bar_submenu_attendees_title" = "Participantes (%d)";
+"status_bar_submenu_attendees_title" = "Convidados (%d)";
 "status_bar_submenu_attendees_you" = "%@ (você)";
 "status_bar_submenu_calendar_title" = "Calendário: %@";
 "status_bar_submenu_copy_meeting_link" = "Copiar link da reunião";

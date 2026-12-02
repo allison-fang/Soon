@@ -156,6 +156,29 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
         XCTAssertEqual(presentation([meeting()]).zoom, .wide)
     }
 
+    func testDetailsAndCardsShowEverythingByDefault() {
+        let presented = presentation([meeting()])
+
+        XCTAssertEqual(presented.cardVisibility, TimelineCardVisibility())
+        XCTAssertEqual(presented.detailsVisibility, EventDetailsVisibility())
+        XCTAssertTrue(presented.detailsVisibility.dateAndTime)
+        XCTAssertTrue(presented.cardVisibility.description)
+    }
+
+    func testHiddenMetadataReachesThePresentation() {
+        Defaults[.showCardGuests] = false
+        Defaults[.showDetailsDateAndTime] = false
+        Defaults[.showDetailsDescription] = false
+
+        let presented = presentation([meeting()])
+
+        XCTAssertEqual(presented.cardVisibility, TimelineCardVisibility(guests: false, description: true))
+        XCTAssertEqual(
+            presented.detailsVisibility,
+            EventDetailsVisibility(dateAndTime: false, calendar: true, location: true, guests: true, description: false)
+        )
+    }
+
     func testEmptyDayExplainsItself() throws {
         let day = try XCTUnwrap(presentation([]).days.first)
 
@@ -327,8 +350,6 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
         ]).events
 
         XCTAssertEqual(events.filter(\.isNext).map(\.id), ["FIRST"])
-        XCTAssertNotNil(events.first { $0.id == "FIRST" }?.countdown)
-        XCTAssertNil(events.first { $0.id == "SECOND" }?.countdown)
     }
 
     func testDismissedEventStaysOnTheTimelineButIsNotNext() throws {

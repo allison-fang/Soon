@@ -100,6 +100,12 @@
 "preferences_appearance_events_pending_title" = "Show pending events";
 "preferences_appearance_events_declined_title" = "Show declined events";
 "preferences_appearance_events_tentative_title" = "Show tentative events";
+"preferences_appearance_details_title" = "Event details";
+"preferences_appearance_details_date_time_title" = "Show date and time";
+"preferences_appearance_details_calendar_title" = "Show calendar";
+"preferences_appearance_details_location_title" = "Show location";
+"preferences_appearance_show_guests_title" = "Show guests";
+"preferences_appearance_show_description_title" = "Show description";
 "preferences_appearance_status_bar_title" = "Status bar";
 "preferences_appearance_status_bar_icon_title" = "Show icon";
 "preferences_appearance_status_bar_icon_app_icon_value" = "\U00A0Soon";
@@ -206,7 +212,7 @@
 "status_bar_submenu_location_title" = "Location:";
 "status_bar_submenu_organizer_title" = "Organizer: %@";
 "status_bar_submenu_notes_title" = "Notes:";
-"status_bar_submenu_attendees_title" = "Attendees (%d)";
+"status_bar_submenu_attendees_title" = "Guests (%d)";
 "status_bar_submenu_attendees_no_name" = "Anonymous attendee";
 "status_bar_submenu_attendees_you" = "%@ (you)";
 "status_bar_submenu_attendees_status_tentative" = " [tentative]";

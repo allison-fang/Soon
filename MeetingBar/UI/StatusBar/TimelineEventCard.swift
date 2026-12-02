@@ -210,6 +210,7 @@ struct TimelineEventCard: View {
     let isHovered: Bool
     /// Clicked, so its details stay open: the card grows and takes a shadow.
     let isSelected: Bool
+    var visibility = TimelineCardVisibility()
     let onJoin: () -> Void
     let onClick: () -> Void
     let onHover: (Bool) -> Void
@@ -252,8 +253,9 @@ struct TimelineEventCard: View {
             width: size.width,
             height: size.height,
             twoRowHeight: metrics.twoRowCardHeight,
-            hasCountdown: event.countdown != nil,
-            hasGuests: !otherGuests.isEmpty
+            threeRowHeight: metrics.threeRowCardHeight,
+            hasGuests: visibility.guests && !otherGuests.isEmpty,
+            hasDescription: visibility.description && event.descriptionPreview != nil
         )
     }
 
@@ -285,28 +287,28 @@ struct TimelineEventCard: View {
     @ViewBuilder
     private func content(_ fit: TimelineCardContent) -> some View {
         if fit.rows == 1 {
-            titleRow(fit)
+            titleRow
         } else {
             VStack(alignment: .leading, spacing: metrics.cardRowSpacing) {
-                titleRow(fit)
-                detailRow(showsAvatars: fit.showsAvatars)
+                titleRow
+                if fit.showsAvatars {
+                    TimelineAvatarStack(guests: otherGuests, colors: colors, size: metrics.avatarSize)
+                        .frame(height: metrics.cardRowHeight)
+                }
+                if fit.showsDescription, let description = event.descriptionPreview {
+                    detailText(description)
+                        .frame(height: metrics.cardRowHeight)
+                }
             }
         }
     }
 
-    private func titleRow(_ fit: TimelineCardContent) -> some View {
+    private var titleRow: some View {
         HStack(spacing: 6) {
             titleText
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            if let countdown = event.countdown, fit.showsCountdown {
-                Text(countdown)
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundColor(Color(colors.detail))
-                    .lineLimit(1)
-                    .fixedSize()
-            }
             if event.canJoin {
                 TimelineJoinButton(
                     isPrimary: isPrimaryJoin,
@@ -325,19 +327,6 @@ struct TimelineEventCard: View {
         return text
             .font(.system(size: metrics.cardTitleSize, weight: .semibold))
             .foregroundColor(Color(colors.title))
-    }
-
-    private func detailRow(showsAvatars: Bool) -> some View {
-        HStack(spacing: 6) {
-            if let description = event.descriptionPreview {
-                detailText(description)
-            }
-            Spacer(minLength: 0)
-            if showsAvatars {
-                TimelineAvatarStack(guests: otherGuests, colors: colors, size: metrics.avatarSize)
-            }
-        }
-        .frame(height: metrics.cardRowHeight)
     }
 
     private func detailText(_ text: String) -> some View {
