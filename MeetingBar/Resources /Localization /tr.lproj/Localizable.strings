@@ -223,6 +223,10 @@
 "status_bar_join_with_other_link" = "Başka bağlantıyla katıl";
 "timeline_accessibility_label" = "%d etkinlikli zaman çizelgesi";
 "fullscreen_notification_dismiss_action" = "Kapat";
+"fullscreen_notification_starting_now" = "Şimdi başlıyor";
+"fullscreen_notification_starts_in_minutes" = "%d dk içinde başlıyor";
+"fullscreen_notification_ending_now" = "Şimdi bitiyor";
+"fullscreen_notification_ends_in_minutes" = "%d dk içinde bitiyor";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Mevcut olduğunda yüklü Chrome PWA aracılığıyla Google Meet'i açar. Aksi takdirde tarayıcıya geri döner.";
 "preferences_meeting_opening_mode_jitsi_app" = "Jitsi App";

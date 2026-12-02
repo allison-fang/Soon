@@ -227,6 +227,10 @@
 "status_bar_join_with_other_link" = "Entrar com outro link";
 "timeline_accessibility_label" = "Linha do tempo com %d eventos";
 "fullscreen_notification_dismiss_action" = "Dispensar";
+"fullscreen_notification_starting_now" = "Começando agora";
+"fullscreen_notification_starts_in_minutes" = "Começa em %d min";
+"fullscreen_notification_ending_now" = "Terminando agora";
+"fullscreen_notification_ends_in_minutes" = "Termina em %d min";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Abre o Google Meet pelo PWA do Chrome instalado quando disponível. Usa o navegador como alternativa.";
 "preferences_meeting_opening_mode_jitsi_app" = "App Jitsi";

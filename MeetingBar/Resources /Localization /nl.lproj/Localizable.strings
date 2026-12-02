@@ -217,6 +217,10 @@
 "status_bar_control_no_upcoming" = "Geen aankomende meetings";
 "status_bar_join_with_other_link" = "Deelnemen met andere link";
 "fullscreen_notification_dismiss_action" = "Sluiten";
+"fullscreen_notification_starting_now" = "Begint nu";
+"fullscreen_notification_starts_in_minutes" = "Begint over %d min";
+"fullscreen_notification_ending_now" = "Eindigt nu";
+"fullscreen_notification_ends_in_minutes" = "Eindigt over %d min";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Opent Google Meet via de geïnstalleerde Chrome PWA indien beschikbaar. Valt anders terug op uw browser.";
 "preferences_meeting_opening_mode_jitsi_app" = "Jitsi App";

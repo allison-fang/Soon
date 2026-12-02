@@ -221,6 +221,10 @@
 "status_bar_join_with_other_link" = "Pripojiť sa iným odkazom";
 "timeline_accessibility_label" = "Časová os s %d udalosťami";
 "fullscreen_notification_dismiss_action" = "Zamietnuť";
+"fullscreen_notification_starting_now" = "Začína teraz";
+"fullscreen_notification_starts_in_minutes" = "Začína o %d min";
+"fullscreen_notification_ending_now" = "Končí teraz";
+"fullscreen_notification_ends_in_minutes" = "Končí o %d min";
 "preferences_meeting_opening_mode_google_meet_pwa" = "Google Meet PWA (Chrome)";
 "preferences_meeting_opening_mode_google_meet_pwa_help" = "Otvorí Google Meet cez nainštalovaný Chrome PWA, keď je dostupný. Inak sa vráti k prehliadaču.";
 "preferences_meeting_opening_mode_jitsi_app" = "Jitsi App";

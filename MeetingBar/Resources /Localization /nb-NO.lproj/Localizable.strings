@@ -217,6 +217,10 @@
 "status_bar_join_with_other_link" = "Bli med med annen kobling";
 "timeline_accessibility_label" = "Tidslinje med %d hendelser";
 "fullscreen_notification_dismiss_action" = "Lukk";
+"fullscreen_notification_starting_now" = "Starter nå";
+"fullscreen_notification_starts_in_minutes" = "Starter om %d min";
+"fullscreen_notification_ending_now" = "Slutter nå";
+"fullscreen_notification_ends_in_minutes" = "Slutter om %d min";
 "notifications_meetingbar_dismiss_event_action" = "Slå av varsler";
 "preferences_appearance_status_bar_ongoing_time_ten_after_value" = "I 10 min";
 "preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "Til 10 min før neste begivenhet";

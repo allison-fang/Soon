@@ -34,6 +34,10 @@
 "constants_meeting_service_url" = "URL";
 "constants_meeting_service_zoom_native" = "Zoom 原生";
 "fullscreen_notification_dismiss_action" = "忽略";
+"fullscreen_notification_starting_now" = "即将开始";
+"fullscreen_notification_starts_in_minutes" = "%d 分钟后开始";
+"fullscreen_notification_ending_now" = "即将结束";
+"fullscreen_notification_ends_in_minutes" = "%d 分钟后结束";
 "general_refresh" = "刷新";
 "link_url_cant_open_message" = "请确保已安装 %@，或在偏好设置中选择用浏览器打开此类链接。";
 "link_url_cant_open_title" = "哎呀！无法在 %@ 中打开链接";
