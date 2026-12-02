@@ -22,6 +22,27 @@ struct GoogleCalendarHTTPClient {
         }
     }
 
+    /// Sends one invitation answer. Throws `GoogleEventResponseError`.
+    func sendResponse(_ request: URLRequest, retrying: Bool = false) async throws {
+        let token = try await accessToken(false)
+        var request = request
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let (data, response) = try await transport(request)
+        let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
+        switch GoogleEventResponsePolicy.classify(statusCode: statusCode, retrying: retrying, responseData: data) {
+        case .proceed:
+            return
+        case .retryWithForcedTokenRefresh:
+            _ = try await accessToken(true)
+            try Task.checkCancellation()
+            try await sendResponse(request, retrying: true)
+        case .needsReconnect:
+            throw GoogleEventResponseError.needsReconnect
+        case let .failed(statusCode):
+            throw GoogleEventResponseError.failed(statusCode: statusCode)
+        }
+    }
+
     private func fetchJSONPage(
         _ url: URL,
         calendarID: String?,

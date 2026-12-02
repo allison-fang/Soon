@@ -55,6 +55,8 @@ struct StatusBarMenuState: Equatable {
     var emptyStateReason: StatusBarEmptyStateReason?
     var selectedCalendarIDs: [String] = []
     var availableUpdate: AvailableUpdate?
+    var respondingEventIDs: Set<String> = []
+    var eventResponseErrors: [String: EventResponseError] = [:]
 
     // MARK: - Settings snapshot
 
@@ -156,6 +158,8 @@ extension StatusBarMenuState {
             ),
             selectedCalendarIDs: selectedCalendarIDs,
             availableUpdate: appState.availableUpdate,
+            respondingEventIDs: appState.respondingEventIDs,
+            eventResponseErrors: appState.eventResponseErrors,
             settings: settings,
             hasSelectedCalendars: selectedCount > 0,
             timeFormat: Defaults[.timeFormat]

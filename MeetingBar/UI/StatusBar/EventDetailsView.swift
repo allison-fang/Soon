@@ -133,7 +133,9 @@ struct EventDetailsView: View {
             VStack(alignment: .leading, spacing: 7) {
                 titleText
                     .fixedSize(horizontal: false, vertical: true)
-                if event.showsResponse {
+                if event.canRespond {
+                    responseRow
+                } else if event.showsResponse {
                     stateChip
                 }
             }
@@ -185,6 +187,68 @@ struct EventDetailsView: View {
         .frame(height: 19)
         .background(RoundedRectangle(cornerRadius: 4).fill(style.tint.opacity(0.16)))
         .accessibilityElement(children: .combine)
+    }
+
+    /// Google Calendar's own "Going? Yes No Maybe", with the current answer selected.
+    private var responseRow: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 6) {
+                Text("status_bar_details_rsvp_prompt".loco())
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundColor(.secondary)
+                ForEach(MBEventResponse.allCases, id: \.self) { response in
+                    responseButton(response)
+                }
+            }
+            .disabled(event.isSendingResponse)
+            if let error = event.responseError {
+                responseErrorRow(error)
+            }
+        }
+    }
+
+    private func responseButton(_ response: MBEventResponse) -> some View {
+        let isSelected = mbEvent.participationStatus == response.attendeeStatus
+        let style = TimelineResponseStyle.of(response.attendeeStatus)
+        return Button {
+            actions.respond(mbEvent, response)
+        } label: {
+            HStack(spacing: 4) {
+                if isSelected, let style {
+                    Image(systemName: style.systemImage)
+                        .font(.system(size: 9, weight: .bold))
+                }
+                Text(responseTitle(response))
+            }
+        }
+        .buttonStyle(TimelineButtonStyle(tint: isSelected ? style?.tint : nil))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private func responseTitle(_ response: MBEventResponse) -> String {
+        switch response {
+        case .accepted: return "status_bar_details_rsvp_yes".loco()
+        case .declined: return "status_bar_details_rsvp_no".loco()
+        case .tentative: return "status_bar_details_rsvp_maybe".loco()
+        }
+    }
+
+    private func responseErrorRow(_ error: EventResponseError) -> some View {
+        HStack(spacing: 6) {
+            Text(error == .needsReconnect
+                ? "status_bar_details_rsvp_reconnect_required".loco()
+                : "status_bar_details_rsvp_failed".loco())
+                .font(.system(size: 11))
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if let accountID = event.reconnectAccountID {
+                Button("preferences_status_reconnect".loco()) {
+                    actions.performNotice(.reconnectAccount(accountID))
+                }
+                .buttonStyle(.link)
+                .font(.system(size: 11))
+            }
+        }
     }
 
     private var joinSection: some View {

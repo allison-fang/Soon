@@ -243,6 +243,25 @@ public class CalendarSync: ObservableObject {
         repository.stop()
     }
 
+    /// Sends the user's answer, then shows it until a refresh confirms it.
+    /// Throws `EventResponseError`.
+    public func respond(to event: MBEvent, with response: MBEventResponse) async throws {
+        guard let store = repository.activeProvider as? EventResponding else {
+            throw EventResponseError.failed
+        }
+        let generation = providerGeneration
+        try await store.respond(to: event, with: response)
+        guard generation == providerGeneration else { return }
+        events = events.map { candidate in
+            candidate.id == event.id && candidate.calendar.id == event.calendar.id
+                ? candidate.responding(response)
+                : candidate
+        }
+        // A refresh already in flight may carry the old answer; the queued one
+        // that follows it replaces that.
+        refreshSubject.send()
+    }
+
     public func refreshSources() async throws {
         await repository.refreshSources()
         refreshSubject.send()

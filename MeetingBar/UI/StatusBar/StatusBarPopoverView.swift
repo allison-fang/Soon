@@ -12,6 +12,7 @@ struct StatusBarPopoverActions {
     var copyLink: @MainActor (MBEvent) -> Void = { _ in }
     var dismiss: @MainActor (MBEvent) -> Void = { _ in }
     var undismiss: @MainActor (MBEvent) -> Void = { _ in }
+    var respond: @MainActor (MBEvent, MBEventResponse) -> Void = { _, _ in }
     var openInCalendar: @MainActor (URL) -> Void = { _ in }
     var openInFantastical: @MainActor (MBEvent) -> Void = { _ in }
     var openCalendarApp: @MainActor (TimelineCalendarApp) -> Void = { _ in }

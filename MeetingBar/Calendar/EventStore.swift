@@ -36,6 +36,19 @@ public protocol AuthenticatedEventStore: EventStore {
     func signOut() async
 }
 
+public enum EventResponseError: Error, Equatable, Sendable {
+    /// The account's login predates RSVP support or was rejected.
+    case needsReconnect
+    case failed
+}
+
+/// Providers that can send the user's answer to an invitation (Google
+/// Calendar). EventKit cannot: its participants are read-only.
+public protocol EventResponding: AnyObject {
+    /// Throws `EventResponseError`.
+    @MainActor func respond(to event: MBEvent, with response: MBEventResponse) async throws
+}
+
 /// What removing one account changes in the calendar list.
 public struct CalendarAccountRemoval: Sendable {
     /// Calendars the account supplied in the latest calendar list.
