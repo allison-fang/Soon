@@ -313,3 +313,5 @@
 "notifications_list_empty" = "Geen meldingen";
 "status_bar_details_created_from_email" = "Deze afspraak is automatisch gemaakt op basis van een e-mail.";
 "status_bar_details_view_confirmation" = "Bevestiging bekijken";
+"status_bar_details_rsvp" = "Reactie nodig";
+"status_bar_details_rsvp_failed" = "Je reactie kon niet worden verzonden. Probeer het opnieuw.";

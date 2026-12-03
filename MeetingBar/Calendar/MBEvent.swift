@@ -38,6 +38,21 @@ public enum MBEventAttendeeStatus: Int, Sendable {
     case inProcess = 7
 }
 
+/// The user's answer to an invitation.
+public enum MBEventResponse: Sendable, CaseIterable {
+    case accepted
+    case declined
+    case tentative
+
+    var attendeeStatus: MBEventAttendeeStatus {
+        switch self {
+        case .accepted: return .accepted
+        case .declined: return .declined
+        case .tentative: return .tentative
+        }
+    }
+}
+
 public struct MBEventAttendee: Hashable, Sendable {
     public let name: String
     public let email: String?
@@ -104,6 +119,8 @@ public struct MBEvent: Identifiable, Hashable, Sendable {
     public var isAllDay: Bool
     public let recurrent: Bool
     public var attendees: [MBEventAttendee] = []
+    /// The provider can send the user's answer to this invitation from Soon.
+    public var canRespond = false
 
     init(id: String,
          meetingIdentifier: String? = nil,
@@ -175,5 +192,24 @@ public struct MBEvent: Identifiable, Hashable, Sendable {
         if let meetingLinkCandidate {
             meetingLink = MeetingLink(service: meetingLinkCandidate.service, url: meetingLinkCandidate.url)
         }
+    }
+}
+
+extension MBEvent {
+    /// This event as it reads once the user's answer is saved.
+    func responding(_ response: MBEventResponse) -> MBEvent {
+        var event = self
+        event.participationStatus = response.attendeeStatus
+        event.attendees = attendees.map { attendee in
+            guard attendee.isCurrentUser else { return attendee }
+            return MBEventAttendee(
+                email: attendee.email,
+                name: attendee.name,
+                status: response.attendeeStatus,
+                optional: attendee.optional,
+                isCurrentUser: true
+            )
+        }
+        return event
     }
 }

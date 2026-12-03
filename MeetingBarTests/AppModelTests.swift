@@ -522,4 +522,88 @@ final class AppModelTests: BaseTestCase {
         XCTAssertTrue(harness.snoozedEvents.isEmpty)
         XCTAssertTrue(harness.completedOnboardingProviders.isEmpty)
     }
+
+    // MARK: Invitation answers
+
+    private func invitation(_ harness: AppModelTestHarness, status: MBEventAttendeeStatus = .pending) -> MBEvent {
+        var event = makeFakeEvent(
+            id: "invite",
+            start: harness.fixedNow.addingTimeInterval(3600),
+            end: harness.fixedNow.addingTimeInterval(5400),
+            participationStatus: status,
+            attendees: [MBEventAttendee(email: "me@example.com", status: status, isCurrentUser: true)]
+        )
+        event.canRespond = true
+        return event
+    }
+
+    func testAnswerShowsAtOnceAndIsSent() async {
+        let harness = AppModelTestHarness()
+        harness.model.send(.eventsLoaded([invitation(harness)]))
+
+        harness.model.send(.respondToEvent(eventID: "invite", response: .accepted))
+
+        XCTAssertEqual(harness.model.state.events.first?.participationStatus, .accepted)
+        XCTAssertEqual(harness.model.state.events.first?.attendees.first?.status, .accepted)
+        XCTAssertEqual(harness.model.state.respondingEventIDs, ["invite"])
+        await harness.flushAsyncActions()
+
+        XCTAssertEqual(harness.eventResponses.map(\.id), ["invite"])
+        XCTAssertEqual(harness.eventResponses.map(\.response), [.accepted])
+        XCTAssertTrue(harness.model.state.respondingEventIDs.isEmpty)
+        XCTAssertTrue(harness.model.state.eventResponseErrors.isEmpty)
+        XCTAssertEqual(harness.model.state.events.first?.participationStatus, .accepted)
+    }
+
+    func testRefusedAnswerIsTakenBackWithItsReason() async {
+        let harness = AppModelTestHarness()
+        harness.eventResponseError = .needsReconnect
+        harness.model.send(.eventsLoaded([invitation(harness, status: .tentative)]))
+
+        harness.model.send(.respondToEvent(eventID: "invite", response: .declined))
+        await harness.flushAsyncActions()
+
+        XCTAssertEqual(harness.model.state.events.first?.participationStatus, .tentative)
+        XCTAssertEqual(harness.model.state.eventResponseErrors["invite"], .needsReconnect)
+    }
+
+    func testAReconnectClearsAnswerErrors() async {
+        let harness = AppModelTestHarness()
+        harness.eventResponseError = .needsReconnect
+        harness.model.send(.eventsLoaded([invitation(harness)]))
+        harness.model.send(.respondToEvent(eventID: "invite", response: .accepted))
+        await harness.flushAsyncActions()
+
+        harness.model.send(.reconnectCalendarAccount("me@example.com"))
+        await harness.flushAsyncActions()
+
+        XCTAssertTrue(harness.model.state.eventResponseErrors.isEmpty)
+    }
+
+    func testNoSecondAnswerWhileOneIsSent() async {
+        let harness = AppModelTestHarness(asyncOperationDelayNanoseconds: 50_000_000)
+        harness.model.send(.eventsLoaded([invitation(harness)]))
+
+        harness.model.send(.respondToEvent(eventID: "invite", response: .accepted))
+        harness.model.send(.respondToEvent(eventID: "invite", response: .declined))
+        try? await Task.sleep(nanoseconds: 150_000_000)
+        await harness.flushAsyncActions()
+
+        XCTAssertEqual(harness.eventResponses.map(\.response), [.accepted])
+        XCTAssertEqual(harness.model.state.events.first?.participationStatus, .accepted)
+    }
+
+    func testEventsThatCannotBeAnsweredOrAlreadyHaveTheAnswerSendNothing() async {
+        let harness = AppModelTestHarness()
+        var readOnly = invitation(harness)
+        readOnly.canRespond = false
+        readOnly.id = "read-only"
+        harness.model.send(.eventsLoaded([readOnly, invitation(harness, status: .accepted)]))
+
+        harness.model.send(.respondToEvent(eventID: "read-only", response: .accepted))
+        harness.model.send(.respondToEvent(eventID: "invite", response: .accepted))
+        await harness.flushAsyncActions()
+
+        XCTAssertTrue(harness.eventResponses.isEmpty)
+    }
 }

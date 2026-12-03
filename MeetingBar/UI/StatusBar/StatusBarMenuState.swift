@@ -55,6 +55,8 @@ struct StatusBarMenuState: Equatable {
     var emptyStateReason: StatusBarEmptyStateReason?
     var selectedCalendarIDs: [String] = []
     var availableUpdate: AvailableUpdate?
+    var respondingEventIDs: Set<String> = []
+    var eventResponseErrors: [String: EventResponseError] = [:]
 
     // MARK: - Settings snapshot
 
@@ -137,7 +139,8 @@ extension StatusBarMenuState {
         let nextEvent = events.nextEvent(settings: EventSelectionSettings(settings.events), now: now)
         let providerStatus = providerStatus(
             provider: activeProvider,
-            health: providerHealth
+            health: providerHealth,
+            answerReconnectEmail: answerReconnectEmail(appState)
         )
 
         return StatusBarMenuState(
@@ -156,15 +159,28 @@ extension StatusBarMenuState {
             ),
             selectedCalendarIDs: selectedCalendarIDs,
             availableUpdate: appState.availableUpdate,
+            respondingEventIDs: appState.respondingEventIDs,
+            eventResponseErrors: appState.eventResponseErrors,
             settings: settings,
             hasSelectedCalendars: selectedCount > 0,
             timeFormat: Defaults[.timeFormat]
         )
     }
 
+    /// An account whose login can read events but not answer them. Its
+    /// events are still current, so it waits for an answer to fail before
+    /// asking: someone who never RSVPs from Soon need not reconnect.
+    private static func answerReconnectEmail(_ appState: AppState) -> String? {
+        appState.eventResponseErrors
+            .filter { $0.value == .needsReconnect }
+            .compactMap { id, _ in appState.events.first { $0.id == id }?.calendar.email }
+            .min()
+    }
+
     private static func providerStatus(
         provider: EventStoreProvider,
-        health: ProviderHealth
+        health: ProviderHealth,
+        answerReconnectEmail: String? = nil
     ) -> StatusBarProviderStatus {
         if provider == .macOSEventKit, health.calendarPermissionRequired {
             return .permissionRequired(message: health.lastErrorDescription)
@@ -174,6 +190,9 @@ extension StatusBarMenuState {
         }
         if let account = health.firstAccountNeedingReconnect {
             return .accountAuthRequired(accountID: account.id, email: account.email)
+        }
+        if let email = answerReconnectEmail {
+            return .accountAuthRequired(accountID: GoogleAccountKey.make(email: email), email: email)
         }
         if health.isStale {
             return .stale(

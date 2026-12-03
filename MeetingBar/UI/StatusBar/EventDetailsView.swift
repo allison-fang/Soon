@@ -24,6 +24,7 @@ struct EventDetailsView: View {
     var sectionsHeight: CGFloat?
 
     @Environment(\.colorScheme) private var colorScheme
+    @State private var responseMenuAnchor = ResponseMenuAnchor.Box()
 
     private var mbEvent: MBEvent { event.event }
     private var notes: String? {
@@ -131,10 +132,11 @@ struct EventDetailsView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 7) {
-                titleText
+                Text(event.title)
+                    .font(.system(size: 15, weight: .semibold))
                     .fixedSize(horizontal: false, vertical: true)
                 if event.showsResponse {
-                    stateChip
+                    responseSection
                 }
             }
             if visibility.dateAndTime || visibility.calendar {
@@ -164,27 +166,97 @@ struct EventDetailsView: View {
         }
     }
 
-    private var titleText: Text {
-        let title = Text(event.title).font(.system(size: 15, weight: .semibold))
-        return event.response == .declined ? title.strikethrough() : title
+    private var responseSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if event.canRespond {
+                responseMenuChip
+            } else {
+                responseChip(showsMenuIndicator: false)
+            }
+            if event.responseError == .failed {
+                responseFailedBanner
+            }
+        }
     }
 
     /// Status colors, not the calendar's, so the response reads at a glance.
-    private var stateChip: some View {
+    /// An unanswered invitation is an empty dashed outline: a blank to fill in.
+    private func responseChip(showsMenuIndicator: Bool) -> some View {
+        let isUnanswered = !event.isCanceled && event.response == .pending
         let style = TimelineResponseStyle.of(event)
         return HStack(spacing: 4) {
-            Image(systemName: style.systemImage)
-                .font(.system(size: 9, weight: .bold))
-            Text(TimelineEventAccessibility.responseText(for: event))
+            if event.isSendingResponse {
+                ProgressView()
+                    .controlSize(.mini)
+                    .scaleEffect(0.7)
+                    .frame(width: 9, height: 9)
+            } else if !isUnanswered {
+                Image(systemName: style.systemImage)
+                    .font(.system(size: 9, weight: .bold))
+            }
+            Text(isUnanswered
+                ? "status_bar_details_rsvp".loco()
+                : TimelineEventAccessibility.responseText(for: event))
                 .font(.system(size: 10.5, weight: .semibold))
+            if showsMenuIndicator {
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 8, weight: .bold))
+            }
         }
         .foregroundColor(style.tint)
         .lineLimit(1)
         .fixedSize()
         .padding(.horizontal, 7)
         .frame(height: 19)
-        .background(RoundedRectangle(cornerRadius: 4).fill(style.tint.opacity(0.16)))
+        .background(
+            RoundedRectangle(cornerRadius: 4)
+                .fill(isUnanswered ? Color.clear : style.tint.opacity(0.16))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 4)
+                .strokeBorder(style.tint.opacity(isUnanswered ? 0.6 : 0), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+        )
+        .contentShape(RoundedRectangle(cornerRadius: 4))
         .accessibilityElement(children: .combine)
+    }
+
+    private var responseMenuChip: some View {
+        Button {
+            showResponseMenu()
+        } label: {
+            responseChip(showsMenuIndicator: true)
+        }
+        .buttonStyle(.plain)
+        .disabled(event.isSendingResponse)
+        .background(ResponseMenuAnchor(anchor: responseMenuAnchor))
+        .help("status_bar_details_rsvp".loco())
+    }
+
+    private func showResponseMenu() {
+        guard let view = responseMenuAnchor.view else { return }
+        let menu = NSMenu()
+        for response in MBEventResponse.allCases {
+            let item = ClosureMenuItem(title: responseTitle(response)) { [actions, mbEvent] in
+                actions.respond(mbEvent, response)
+            }
+            item.state = mbEvent.participationStatus == response.attendeeStatus ? .on : .off
+            menu.addItem(item)
+        }
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: view.isFlipped ? view.bounds.maxY + 4 : -4), in: view)
+    }
+
+    private func responseTitle(_ response: MBEventResponse) -> String {
+        switch response {
+        case .accepted: return "status_bar_details_status_accepted".loco()
+        case .declined: return "status_bar_details_status_declined".loco()
+        case .tentative: return "status_bar_details_status_tentative".loco()
+        }
+    }
+
+    /// A login that can't answer is an account problem: the timeline's
+    /// banner above says so, with its fix.
+    private var responseFailedBanner: some View {
+        PreferencesNoticeBanner(text: "status_bar_details_rsvp_failed".loco(), tone: .error) {}
     }
 
     private var joinSection: some View {
@@ -456,5 +528,43 @@ struct EventDetailsView: View {
         let service = candidate.service?.localizedValue ?? "constants_meeting_service_other".loco()
         guard let host = candidate.url.host else { return service }
         return "\(service) - \(host)"
+    }
+}
+
+/// The chip's AppKit view, so the answer menu opens just below it.
+private struct ResponseMenuAnchor: NSViewRepresentable {
+    final class Box {
+        weak var view: NSView?
+    }
+
+    let anchor: Box
+
+    func makeNSView(context _: Context) -> NSView {
+        let view = NSView()
+        anchor.view = view
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context _: Context) {
+        anchor.view = view
+    }
+}
+
+private final class ClosureMenuItem: NSMenuItem {
+    private let handler: () -> Void
+
+    init(title: String, handler: @escaping () -> Void) {
+        self.handler = handler
+        super.init(title: title, action: #selector(run), keyEquivalent: "")
+        target = self
+    }
+
+    @available(*, unavailable)
+    required init(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    @objc private func run() {
+        handler()
     }
 }

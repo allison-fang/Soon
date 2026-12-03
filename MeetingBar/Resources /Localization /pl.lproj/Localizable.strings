@@ -316,3 +316,5 @@
 "notifications_list_empty" = "Brak powiadomień";
 "status_bar_details_created_from_email" = "To wydarzenie zostało utworzone automatycznie na podstawie e-maila.";
 "status_bar_details_view_confirmation" = "Wyświetl potwierdzenie";
+"status_bar_details_rsvp" = "Wymaga odpowiedzi";
+"status_bar_details_rsvp_failed" = "Nie udało się wysłać odpowiedzi. Spróbuj ponownie.";

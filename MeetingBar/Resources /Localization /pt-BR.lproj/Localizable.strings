@@ -322,3 +322,5 @@
 "notifications_list_empty" = "Nenhuma notificação";
 "status_bar_details_created_from_email" = "Este evento foi criado automaticamente a partir de um e-mail.";
 "status_bar_details_view_confirmation" = "Ver confirmação";
+"status_bar_details_rsvp" = "Resposta pendente";
+"status_bar_details_rsvp_failed" = "Não foi possível enviar sua resposta. Tente novamente.";

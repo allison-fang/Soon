@@ -34,11 +34,15 @@ struct TimelineEventPresentation: Identifiable, Equatable {
     let descriptionPreview: String?
     /// Attendees without meeting rooms, most committed first.
     let guests: [TimelineGuest]
+    var isSendingResponse = false
+    var responseError: EventResponseError?
 
     var id: String { event.id }
     var isCanceled: Bool { event.status == .canceled }
     /// An event without guests has no RSVP; providers report it as accepted.
     var showsResponse: Bool { isCanceled || !guests.isEmpty }
+    /// The status chip opens a menu of answers.
+    var canRespond: Bool { event.canRespond && !isCanceled }
     var canJoin: Bool { event.meetingLink != nil }
 }
 
@@ -330,7 +334,9 @@ struct StatusBarPopoverPresenter {
             isDismissed: state.events.dismissedEvents.contains { $0.id == event.id },
             linkPreview: event.meetingLink.map { linkPreview(for: $0) },
             descriptionPreview: descriptionPreview(for: event),
-            guests: guests(of: event)
+            guests: guests(of: event),
+            isSendingResponse: state.respondingEventIDs.contains(event.id),
+            responseError: state.eventResponseErrors[event.id]
         )
     }
 

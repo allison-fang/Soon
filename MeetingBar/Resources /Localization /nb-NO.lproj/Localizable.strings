@@ -314,3 +314,5 @@
 "notifications_list_empty" = "Ingen varsler";
 "status_bar_details_created_from_email" = "Denne hendelsen ble opprettet automatisk fra en e-post.";
 "status_bar_details_view_confirmation" = "Vis bekreftelse";
+"status_bar_details_rsvp" = "Venter på svar";
+"status_bar_details_rsvp_failed" = "Kunne ikke sende svaret ditt. Prøv igjen.";
