@@ -178,6 +178,12 @@ final class TimelineLayoutTests: XCTestCase {
         XCTAssertEqual(card(hasGuests: false, hasDescription: false).rows, 1)
     }
 
+    func testOnlyCardsTooShortForTwoRowsCenterTheTitle() {
+        XCTAssertTrue(card(height: 22).centersTitle)
+        XCTAssertFalse(card(height: 45).centersTitle)
+        XCTAssertFalse(card(hasGuests: false, hasDescription: false).centersTitle)
+    }
+
     func testOffsetScalesWithHourHeight() {
         let window = TimelineWindow(start: at(9), end: at(11))
 

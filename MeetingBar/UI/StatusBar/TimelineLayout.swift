@@ -91,10 +91,12 @@ extension TimelineWindow {
 /// What an event card shows at its size. Rows below the title stack in
 /// priority order, guests then notes, each dropping when there is no room,
 /// so whatever shows stays left-aligned without gaps. The title and Join
-/// always stay, with the title truncating beside Join.
+/// always stay, with the title truncating beside Join. Only a card too short
+/// for a second row centers its title; taller ones keep it at the top.
 struct TimelineCardContent: Equatable {
     static let avatarsMinimumWidth = 90.0
 
+    let centersTitle: Bool
     let showsAvatars: Bool
     let showsDescription: Bool
 
@@ -108,6 +110,7 @@ struct TimelineCardContent: Equatable {
         hasGuests: Bool,
         hasDescription: Bool
     ) {
+        centersTitle = height < twoRowHeight
         let spareRows = height >= threeRowHeight ? 2 : height >= twoRowHeight ? 1 : 0
         showsAvatars = hasGuests && spareRows > 0 && width >= Self.avatarsMinimumWidth
         showsDescription = hasDescription && spareRows > (showsAvatars ? 1 : 0)
