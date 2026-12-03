@@ -316,9 +316,5 @@
 "notifications_list_empty" = "Keine Mitteilungen";
 "status_bar_details_created_from_email" = "Dieser Termin wurde automatisch aus einer E-Mail erstellt.";
 "status_bar_details_view_confirmation" = "Bestätigung ansehen";
-"status_bar_details_rsvp_prompt" = "Teilnehmen?";
-"status_bar_details_rsvp_yes" = "Ja";
-"status_bar_details_rsvp_no" = "Nein";
-"status_bar_details_rsvp_maybe" = "Vielleicht";
-"status_bar_details_rsvp_reconnect_required" = "Verbinde dieses Konto erneut, um in Soon zu antworten.";
+"status_bar_details_rsvp" = "Antwort ausstehend";
 "status_bar_details_rsvp_failed" = "Deine Antwort konnte nicht gesendet werden. Versuche es noch einmal.";

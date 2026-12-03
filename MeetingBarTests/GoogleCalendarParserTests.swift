@@ -398,13 +398,13 @@ final class GoogleCalendarParserTests: XCTestCase {
         )
     }
 
-    func testGuestsCanAnswerInvitationsOnTheirPrimaryCalendar() {
+    func testGuestsAndOrganizersCanAnswerOnTheirPrimaryCalendar() {
         let primary = MBCalendar(
             title: "Me", id: "User@example.com", source: nil, email: "user@example.com", color: .black
         )
 
         XCTAssertEqual(invitation(calendar: primary)?.canRespond, true)
-        XCTAssertEqual(invitation(calendar: primary, organizerIsMe: true)?.canRespond, false)
+        XCTAssertEqual(invitation(calendar: primary, organizerIsMe: true)?.canRespond, true)
         XCTAssertEqual(invitation(calendar: primary, status: "cancelled")?.canRespond, false)
         XCTAssertEqual(invitation(calendar: primary, includeMe: false)?.canRespond, false)
     }

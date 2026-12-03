@@ -393,7 +393,7 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
         XCTAssertFalse(try presented(meeting(id: "R")).canRespond)
     }
 
-    func testFailedAnswerOffersToReconnectItsAccount() throws {
+    func testAnswerNeedingReconnectWarnsAboutItsAccount() throws {
         var invite = MBEvent(
             id: "E",
             lastModifiedDate: nil,
@@ -417,14 +417,12 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
         appState.respondingEventIDs = ["E"]
         appState.eventResponseErrors = ["E": .needsReconnect]
 
-        let presented = try XCTUnwrap(StatusBarPopoverPresenter.presentation(
-            for: StatusBarMenuState.make(from: appState, settings: .current, now: now),
-            now: now
-        ).events.first)
+        let state = StatusBarMenuState.make(from: appState, settings: .current, now: now)
+        let presented = try XCTUnwrap(StatusBarPopoverPresenter.presentation(for: state, now: now).events.first)
 
         XCTAssertTrue(presented.isSendingResponse)
         XCTAssertEqual(presented.responseError, .needsReconnect)
-        XCTAssertEqual(presented.reconnectAccountID, "me@acme.co")
+        XCTAssertEqual(state.providerWarning, .accountAuthRequired(accountID: "me@acme.co", email: "Me@acme.co"))
     }
 
     // MARK: Card content

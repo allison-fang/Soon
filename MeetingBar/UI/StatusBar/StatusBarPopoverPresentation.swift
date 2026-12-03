@@ -41,13 +41,8 @@ struct TimelineEventPresentation: Identifiable, Equatable {
     var isCanceled: Bool { event.status == .canceled }
     /// An event without guests has no RSVP; providers report it as accepted.
     var showsResponse: Bool { isCanceled || !guests.isEmpty }
-    /// The answer buttons take the status chip's place.
+    /// The status chip opens a menu of answers.
     var canRespond: Bool { event.canRespond && !isCanceled }
-    /// The account to reconnect when its login cannot send answers.
-    var reconnectAccountID: String? {
-        guard responseError == .needsReconnect else { return nil }
-        return event.calendar.email.map(GoogleAccountKey.make(email:))
-    }
     var canJoin: Bool { event.meetingLink != nil }
 }
 

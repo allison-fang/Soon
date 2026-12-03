@@ -623,25 +623,20 @@ private struct TimelineUnavailableState: View {
     }
 }
 
+/// The settings window's warning banner, inset under the top buttons.
 private struct TimelineNoticeBanner: View {
     let notice: StatusBarNotice
     let metrics: TimelineMetrics
     let action: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Label(notice.title, systemImage: "exclamationmark.triangle.fill")
-                .font(.system(size: 12, weight: .medium))
-                .fixedSize(horizontal: false, vertical: true)
+        PreferencesNoticeBanner(text: notice.title, tone: .warning) {
             Button(notice.actionTitle, action: action)
-                .buttonStyle(.link)
-                .font(.system(size: 12))
-                .padding(.leading, 22)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .controlSize(.small)
         .padding(.horizontal, metrics.edgeInset)
-        .padding(.vertical, 8)
-        .background(Color.orange.opacity(0.14))
+        .padding(.top, 6)
+        .padding(.bottom, 10)
     }
 }
 

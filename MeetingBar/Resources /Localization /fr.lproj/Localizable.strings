@@ -310,9 +310,5 @@
 "notifications_list_empty" = "Aucune notification";
 "status_bar_details_created_from_email" = "Cet événement a été créé automatiquement à partir d'un e-mail.";
 "status_bar_details_view_confirmation" = "Voir la confirmation";
-"status_bar_details_rsvp_prompt" = "Participer ?";
-"status_bar_details_rsvp_yes" = "Oui";
-"status_bar_details_rsvp_no" = "Non";
-"status_bar_details_rsvp_maybe" = "Peut-être";
-"status_bar_details_rsvp_reconnect_required" = "Reconnectez ce compte pour répondre depuis Soon.";
+"status_bar_details_rsvp" = "Réponse attendue";
 "status_bar_details_rsvp_failed" = "Impossible d’envoyer votre réponse. Réessayez.";

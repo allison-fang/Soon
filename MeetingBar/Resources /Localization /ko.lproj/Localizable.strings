@@ -265,9 +265,5 @@
 "notifications_list_empty" = "알림 없음";
 "status_bar_details_created_from_email" = "이 일정은 이메일에서 자동으로 생성되었습니다.";
 "status_bar_details_view_confirmation" = "확인 보기";
-"status_bar_details_rsvp_prompt" = "참석하시겠어요?";
-"status_bar_details_rsvp_yes" = "예";
-"status_bar_details_rsvp_no" = "아니요";
-"status_bar_details_rsvp_maybe" = "미정";
-"status_bar_details_rsvp_reconnect_required" = "Soon에서 응답하려면 이 계정을 다시 연결하세요.";
+"status_bar_details_rsvp" = "응답 필요";
 "status_bar_details_rsvp_failed" = "응답을 보내지 못했습니다. 다시 시도하세요.";

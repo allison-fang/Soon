@@ -332,9 +332,5 @@
 "notifications_list_empty" = "通知はありません";
 "status_bar_details_created_from_email" = "この予定はメールから自動的に作成されました。";
 "status_bar_details_view_confirmation" = "確認メールを表示";
-"status_bar_details_rsvp_prompt" = "出席しますか？";
-"status_bar_details_rsvp_yes" = "はい";
-"status_bar_details_rsvp_no" = "いいえ";
-"status_bar_details_rsvp_maybe" = "未定";
-"status_bar_details_rsvp_reconnect_required" = "Soon から返信するには、このアカウントを再接続してください。";
+"status_bar_details_rsvp" = "出欠未回答";
 "status_bar_details_rsvp_failed" = "返信を送信できませんでした。もう一度お試しください。";

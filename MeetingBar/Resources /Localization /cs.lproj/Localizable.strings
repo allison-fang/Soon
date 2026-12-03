@@ -320,9 +320,5 @@
 "notifications_list_empty" = "Žádná oznámení";
 "status_bar_details_created_from_email" = "Tato událost byla automaticky vytvořena z e-mailu.";
 "status_bar_details_view_confirmation" = "Zobrazit potvrzení";
-"status_bar_details_rsvp_prompt" = "Zúčastníte se?";
-"status_bar_details_rsvp_yes" = "Ano";
-"status_bar_details_rsvp_no" = "Ne";
-"status_bar_details_rsvp_maybe" = "Možná";
-"status_bar_details_rsvp_reconnect_required" = "Znovu připojte tento účet, abyste mohli odpovídat ze Soon.";
+"status_bar_details_rsvp" = "Čeká na odpověď";
 "status_bar_details_rsvp_failed" = "Odpověď se nepodařilo odeslat. Zkuste to znovu.";

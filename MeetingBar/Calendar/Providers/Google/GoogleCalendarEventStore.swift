@@ -811,14 +811,13 @@ final class GCEventStore: NSObject,
             return event
         }
 
-        /// Only a guest's own copy can be answered: the one on their primary
+        /// Only the user's own copy can be answered: the one on their primary
         /// calendar, which is the only kind the write scope reaches. On a
         /// colleague's shared calendar, `self` marks the colleague instead.
         static func canRespond(to event: MBEvent) -> Bool {
             guard let accountEmail = event.calendar.email,
                   event.calendar.id.caseInsensitiveCompare(accountEmail) == .orderedSame,
-                  event.status != .canceled,
-                  event.organizer?.isCurrentUser != true
+                  event.status != .canceled
             else { return false }
             return event.attendees.contains { $0.isCurrentUser && $0.email != nil }
         }
