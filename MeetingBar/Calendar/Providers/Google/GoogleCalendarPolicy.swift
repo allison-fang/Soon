@@ -164,3 +164,106 @@ enum GoogleIDToken {
         return json["email"] as? String
     }
 }
+
+/// An answer to an invitation, in Google Calendar's own `responseStatus` terms.
+enum GoogleEventResponse: String, Sendable {
+    case accepted
+    case declined
+    case tentative
+}
+
+enum GoogleEventResponseError: Error, Equatable {
+    case needsReconnect
+    /// `reason` is Google's error reason, such as `forbidden`, for the log.
+    case failed(statusCode: Int?, reason: String? = nil)
+}
+
+enum GoogleEventResponseDecision: Equatable {
+    case proceed
+    case retryWithForcedTokenRefresh
+    /// The login lacks the write scope or was rejected: only a reconnect helps.
+    case needsReconnect
+    case failed(statusCode: Int, reason: String?)
+}
+
+/// Answering an invitation: which grants allow it, the request that does it,
+/// and how Google's reply is read.
+enum GoogleEventResponsePolicy {
+    /// Not the narrower `calendar.events.owned`: an invitation is owned by
+    /// the organizer's calendar, and in 1.10.0 a login holding only that
+    /// scope could not answer one.
+    static let writeScope = "https://www.googleapis.com/auth/calendar.events"
+
+    private static let sufficientScopes: Set<String> = [
+        writeScope,
+        "https://www.googleapis.com/auth/calendar"
+    ]
+
+    /// `scope` is the space-separated grant AppAuth stores with the login.
+    /// Logins made before RSVP support lack every sufficient scope.
+    static func allowsResponses(grantedScope scope: String?) -> Bool {
+        guard let scope else { return false }
+        return scope.split(separator: " ").contains { sufficientScopes.contains(String($0)) }
+    }
+
+    /// A PATCH of this one attendee's answer. `attendeesOmitted` tells Google
+    /// the list is partial, so every other guest is left as it was.
+    static func request(
+        calendarID: String,
+        eventID: String,
+        attendeeEmail: String,
+        response: GoogleEventResponse
+    ) throws -> URLRequest {
+        var comps = URLComponents()
+        comps.scheme = "https"
+        comps.host = "www.googleapis.com"
+        comps.path = "/calendar/v3/calendars/\(calendarID)/events/\(eventID)"
+        // Google Calendar tells the organizer when someone answers.
+        comps.queryItems = [.init(name: "sendUpdates", value: "all")]
+        guard let url = comps.url else { throw URLError(.badURL) }
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "PATCH"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONSerialization.data(
+            withJSONObject: [
+                "attendees": [["email": attendeeEmail, "responseStatus": response.rawValue]],
+                "attendeesOmitted": true
+            ],
+            options: [.sortedKeys]
+        )
+        return request
+    }
+
+    static func classify(statusCode: Int, retrying: Bool, responseData: Data?) -> GoogleEventResponseDecision {
+        switch statusCode {
+        case 200...299:
+            return .proceed
+        case 401:
+            return retrying ? .needsReconnect : .retryWithForcedTokenRefresh
+        case 403 where isScopeError(responseData):
+            return .needsReconnect
+        default:
+            return .failed(statusCode: statusCode, reason: errorReason(responseData))
+        }
+    }
+
+    /// Google's machine-readable reason, e.g. `forbidden` or `notFound`.
+    static func errorReason(_ data: Data?) -> String? {
+        guard let data,
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let error = root["error"] as? [String: Any] else { return nil }
+        let reasons = (error["errors"] as? [[String: Any]] ?? []).compactMap { $0["reason"] as? String }
+        return reasons.first ?? error["status"] as? String
+    }
+
+    private static func isScopeError(_ data: Data?) -> Bool {
+        guard let data,
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let error = root["error"] as? [String: Any] else { return false }
+        let reasons = (error["errors"] as? [[String: Any]] ?? []).compactMap { $0["reason"] as? String }
+        let details = (error["details"] as? [[String: Any]] ?? []).compactMap { $0["reason"] as? String }
+        return reasons.contains("insufficientPermissions")
+            || details.contains("ACCESS_TOKEN_SCOPE_INSUFFICIENT")
+    }
+}

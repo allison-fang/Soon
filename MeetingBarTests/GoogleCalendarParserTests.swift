@@ -372,6 +372,51 @@ final class GoogleCalendarParserTests: XCTestCase {
         XCTAssertEqual(gmail.sourceURL?.absoluteString, "https://mail.google.com/mail/#all/abc")
         XCTAssertNil(try XCTUnwrap(event(type: "fromGmail")).sourceURL)
     }
+
+    // MARK: Invitation answers
+
+    private func invitation(
+        calendar: MBCalendar,
+        organizerIsMe: Bool = false,
+        status: String = "confirmed",
+        includeMe: Bool = true
+    ) -> MBEvent? {
+        var attendees: [[String: Any]] = [["email": "organizer@example.com", "responseStatus": "accepted"]]
+        if includeMe {
+            attendees.append(["email": "user@example.com", "responseStatus": "needsAction", "self": true])
+        }
+        return GCEventStore.GCParser.event(
+            from: [
+                "id": "invite",
+                "status": status,
+                "start": ["dateTime": "2026-04-24T10:00:00Z"],
+                "end": ["dateTime": "2026-04-24T10:30:00Z"],
+                "organizer": ["email": "organizer@example.com", "self": organizerIsMe],
+                "attendees": attendees
+            ],
+            calendar: calendar
+        )
+    }
+
+    func testGuestsAndOrganizersCanAnswerOnTheirPrimaryCalendar() {
+        let primary = MBCalendar(
+            title: "Me", id: "User@example.com", source: nil, email: "user@example.com", color: .black
+        )
+
+        XCTAssertEqual(invitation(calendar: primary)?.canRespond, true)
+        XCTAssertEqual(invitation(calendar: primary, organizerIsMe: true)?.canRespond, true)
+        XCTAssertEqual(invitation(calendar: primary, status: "cancelled")?.canRespond, false)
+        XCTAssertEqual(invitation(calendar: primary, includeMe: false)?.canRespond, false)
+    }
+
+    func testInvitationsOnOtherCalendarsCannotBeAnswered() {
+        // On a shared calendar `self` marks that calendar's owner, not the user.
+        XCTAssertEqual(invitation(calendar: calendar)?.canRespond, false)
+        let unknownAccount = MBCalendar(
+            title: "Me", id: "user@example.com", source: nil, email: nil, color: .black
+        )
+        XCTAssertEqual(invitation(calendar: unknownAccount)?.canRespond, false)
+    }
 }
 
 @MainActor

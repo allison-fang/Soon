@@ -311,3 +311,5 @@
 "notifications_list_empty" = "אין התראות";
 "status_bar_details_created_from_email" = "האירוע הזה נוצר באופן אוטומטי מאימייל.";
 "status_bar_details_view_confirmation" = "הצגת האישור";
+"status_bar_details_rsvp" = "ממתין לאישור הגעה";
+"status_bar_details_rsvp_failed" = "לא ניתן היה לשלוח את התשובה. נסו שוב.";

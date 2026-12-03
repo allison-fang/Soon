@@ -315,3 +315,5 @@
 "notifications_list_empty" = "Nema obavijesti";
 "status_bar_details_created_from_email" = "Ovaj je događaj automatski stvoren iz e-pošte.";
 "status_bar_details_view_confirmation" = "Prikaži potvrdu";
+"status_bar_details_rsvp" = "Čeka odgovor";
+"status_bar_details_rsvp_failed" = "Odgovor nije poslan. Pokušajte ponovno.";

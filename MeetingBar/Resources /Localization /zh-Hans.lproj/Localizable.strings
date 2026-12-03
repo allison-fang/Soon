@@ -268,3 +268,5 @@
 "notifications_list_empty" = "没有通知";
 "status_bar_details_created_from_email" = "此活动是根据电子邮件自动创建的。";
 "status_bar_details_view_confirmation" = "查看确认信息";
+"status_bar_details_rsvp" = "待回复";
+"status_bar_details_rsvp_failed" = "无法发送你的回复，请重试。";

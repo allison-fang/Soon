@@ -49,6 +49,10 @@ struct AppState: Equatable {
     var accountAuthorizationInProgress = false
     /// Why the latest account add or reconnect failed, until the next attempt.
     var accountActionError: String?
+    /// Events whose invitation answer is being sent.
+    var respondingEventIDs: Set<String> = []
+    /// Why an event's latest invitation answer failed, until the next attempt.
+    var eventResponseErrors: [String: EventResponseError] = [:]
 
     // MARK: System
 
@@ -140,6 +144,7 @@ enum AppAction {
     case dismissMeeting(eventID: String)
     case dismissNearestMeeting
     case undismissMeeting(eventID: String)
+    case respondToEvent(eventID: String, response: MBEventResponse)
     case clearDismissedMeetings
     case snoozeMeeting(eventID: String, action: NotificationEventTimeAction)
 
@@ -242,6 +247,10 @@ struct AppEnvironment {
     var applyLanguage: @MainActor (AppLanguage) -> Bool
     var joinNotificationsEnabled: @MainActor () -> Bool
     var clearDeliveredNotifications: @MainActor () -> Void
+    /// Send the user's answer to an invitation. Throws `EventResponseError`.
+    var respondToEvent: @MainActor (MBEvent, MBEventResponse) async throws -> Void = { _, _ in
+        throw EventResponseError.failed
+    }
 
     @MainActor
     static func live(
@@ -330,7 +339,10 @@ struct AppEnvironment {
             joinNotificationsEnabled: {
                 AppSettings.current.notifications.rules.contains { $0.presentation == .system }
             },
-            clearDeliveredNotifications: { notificationScheduler.clearDeliveredNotifications() }
+            clearDeliveredNotifications: { notificationScheduler.clearDeliveredNotifications() },
+            respondToEvent: { event, response in
+                try await calendarSync.respond(to: event, with: response)
+            }
         )
     }
 }
@@ -360,6 +372,7 @@ final class AppModel: ObservableObject {
     private var onboardingTask: Task<Void, Never>?
     private var notificationReconcileTask: Task<Void, Never>?
     private var snoozeTasks: [String: Task<Void, Never>] = [:]
+    private var eventResponseTasks: [String: Task<Void, Never>] = [:]
     private var cancellables = Set<AnyCancellable>()
 
     init(environment: AppEnvironment) {
@@ -439,7 +452,7 @@ final class AppModel: ObservableObject {
             handleAccountAction(action)
         case .notificationResponse, .joinMeeting, .joinNearestMeeting, .dismissMeeting,
              .dismissNearestMeeting, .undismissMeeting, .clearDismissedMeetings,
-             .snoozeMeeting:
+             .snoozeMeeting, .respondToEvent:
             handleMeetingAction(action)
         case .onboardingCompleted, .openRoute:
             handleExternalAction(action)
@@ -528,6 +541,41 @@ final class AppModel: ObservableObject {
 
     private func event(withID id: String) -> MBEvent? {
         state.events.first { $0.id == id }
+    }
+
+    /// Shows the answer at once and takes it back if the provider refuses it.
+    /// One answer per event at a time, so a rollback can never undo a newer one.
+    private func respond(toEventID id: String, with response: MBEventResponse) {
+        guard !state.respondingEventIDs.contains(id),
+              let original = event(withID: id),
+              original.canRespond,
+              original.participationStatus != response.attendeeStatus
+        else { return }
+        let answered = original.responding(response)
+        state.respondingEventIDs.insert(id)
+        state.eventResponseErrors[id] = nil
+        replaceEvent(answered)
+        eventResponseTasks[id] = Task { [weak self] in
+            guard let self else { return }
+            defer {
+                state.respondingEventIDs.remove(id)
+                eventResponseTasks[id] = nil
+            }
+            do {
+                try await environment.respondToEvent(original, response)
+            } catch {
+                state.eventResponseErrors[id] = error as? EventResponseError ?? .failed
+                if event(withID: id) == answered {
+                    replaceEvent(original)
+                }
+            }
+        }
+    }
+
+    private func replaceEvent(_ event: MBEvent) {
+        guard let index = state.events.firstIndex(where: { $0.id == event.id }) else { return }
+        state.events[index] = event
+        send(.reconcileNotifications)
     }
 
     private func handleLifecycleAction(_ action: AppAction) {
@@ -641,7 +689,10 @@ final class AppModel: ObservableObject {
             switch result {
             case .authRequired(let message), .failed(let message):
                 state.accountActionError = message
-            case .success, .cancelled:
+            case .success:
+                // A reconnect may have granted what a failed answer lacked.
+                state.eventResponseErrors = [:]
+            case .cancelled:
                 break
             }
         }
@@ -680,6 +731,8 @@ final class AppModel: ObservableObject {
             environment.clearDismissedEvents()
         case .snoozeMeeting(let eventID, let action):
             scheduleSnooze(eventID: eventID, action: action)
+        case .respondToEvent(let eventID, let response):
+            respond(toEventID: eventID, with: response)
         default:
             break
         }
@@ -738,6 +791,7 @@ final class AppModel: ObservableObject {
         state.activeProvider = provider
         state.calendars = []
         state.events = []
+        state.eventResponseErrors = [:]
     }
 
     private func beginProviderChange() -> Int {
@@ -827,6 +881,8 @@ final class AppModel: ObservableObject {
         notificationReconcileTask = nil
         snoozeTasks.values.forEach { $0.cancel() }
         snoozeTasks.removeAll()
+        eventResponseTasks.values.forEach { $0.cancel() }
+        eventResponseTasks.removeAll()
         cancellables.removeAll()
     }
 }

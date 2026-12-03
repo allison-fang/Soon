@@ -382,6 +382,49 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
         XCTAssertFalse(presented.isNext)
     }
 
+    func testAnswerableInvitationsOfferButtonsInsteadOfTheStatus() throws {
+        var invite = meeting(response: .pending)
+        invite.canRespond = true
+        var canceled = meeting(id: "C", status: .canceled, response: .pending)
+        canceled.canRespond = true
+
+        XCTAssertTrue(try presented(invite).canRespond)
+        XCTAssertFalse(try presented(canceled).canRespond, "A canceled event keeps its status")
+        XCTAssertFalse(try presented(meeting(id: "R")).canRespond)
+    }
+
+    func testAnswerNeedingReconnectWarnsAboutItsAccount() throws {
+        var invite = MBEvent(
+            id: "E",
+            lastModifiedDate: nil,
+            title: "Invite",
+            status: .confirmed,
+            notes: nil,
+            location: nil,
+            url: nil,
+            organizer: nil,
+            attendees: [MBEventAttendee(email: "me@acme.co", status: .pending, isCurrentUser: true)],
+            startDate: now.addingTimeInterval(600),
+            endDate: now.addingTimeInterval(2400),
+            isAllDay: false,
+            recurrent: false,
+            calendar: MBCalendar(title: "Me", id: "me@acme.co", source: nil, email: "Me@acme.co", color: .systemBlue)
+        )
+        invite.canRespond = true
+        var appState = AppState()
+        appState.events = [invite]
+        appState.selectedCalendarIDs = ["me@acme.co"]
+        appState.respondingEventIDs = ["E"]
+        appState.eventResponseErrors = ["E": .needsReconnect]
+
+        let state = StatusBarMenuState.make(from: appState, settings: .current, now: now)
+        let presented = try XCTUnwrap(StatusBarPopoverPresenter.presentation(for: state, now: now).events.first)
+
+        XCTAssertTrue(presented.isSendingResponse)
+        XCTAssertEqual(presented.responseError, .needsReconnect)
+        XCTAssertEqual(state.providerWarning, .accountAuthRequired(accountID: "me@acme.co", email: "Me@acme.co"))
+    }
+
     // MARK: Card content
 
     func testLinkPreviewDropsTheQueryWithItsPassword() throws {

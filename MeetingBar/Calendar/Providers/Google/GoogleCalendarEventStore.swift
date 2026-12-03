@@ -94,6 +94,7 @@ final class GoogleAuthorizationFlowSlot {
 @MainActor
 final class GCEventStore: NSObject,
                            MultiAccountEventStore,
+                           EventResponding,
                            @preconcurrency OIDExternalUserAgent {
 
     // MARK: Static constants
@@ -186,8 +187,18 @@ final class GCEventStore: NSObject,
     }
 
     func reconnectAccount(_ id: String) async throws {
-        let email = sessions.first { $0.key == id }?.email
-        try await authorize(prompt: email == nil ? "select_account" : nil, loginHint: email, replacing: id)
+        let session = sessions.first { $0.key == id }
+        let prompt: String? = if session?.email == nil {
+            "select_account"
+        } else if !GoogleEventResponsePolicy.allowsResponses(grantedScope: session?.authState?.scope) {
+            // A login gaining a scope gets no new refresh token without the
+            // consent screen, and `authorize` would then send the user through
+            // Google a second time. Ask for consent in the first pass instead.
+            "consent"
+        } else {
+            nil
+        }
+        try await authorize(prompt: prompt, loginHint: session?.email, replacing: id)
     }
 
     func removeAccount(_ id: String) -> CalendarAccountRemoval {
@@ -272,7 +283,8 @@ final class GCEventStore: NSObject,
         let scopes = [
             "email",
             "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
-            "https://www.googleapis.com/auth/calendar.events.readonly"
+            "https://www.googleapis.com/auth/calendar.events.readonly",
+            GoogleEventResponsePolicy.writeScope
         ]
 
         // additional parameters to be sure we get refresh_token
@@ -417,6 +429,50 @@ final class GCEventStore: NSObject,
     ) async throws -> [MBEvent] {
         try requireAccount()
         return try await accountsReader.fetchEvents(from: readerAccounts(), for: calendars, from: from, to: to)
+    }
+
+    // MARK: - Invitation answers
+
+    func respond(to event: MBEvent, with response: MBEventResponse) async throws {
+        guard event.canRespond,
+              let accountEmail = event.calendar.email,
+              let attendeeEmail = event.attendees.first(where: \.isCurrentUser)?.email,
+              let account = sessions.first(where: { $0.key == GoogleAccountKey.make(email: accountEmail) })
+        else { throw EventResponseError.failed }
+        guard account.hasReusableSession,
+              GoogleEventResponsePolicy.allowsResponses(grantedScope: account.authState?.scope)
+        else { throw EventResponseError.needsReconnect }
+
+        let request = try GoogleEventResponsePolicy.request(
+            calendarID: event.calendar.id,
+            eventID: event.id,
+            attendeeEmail: attendeeEmail,
+            response: GoogleEventResponse(response)
+        )
+        let session = Self.session
+        let client = GoogleCalendarHTTPClient(
+            transport: { request in try await session.data(for: request) },
+            accessToken: { forceRefresh in
+                try await account.validAccessToken(forceRefresh: forceRefresh)
+            }
+        )
+        do {
+            try await client.sendResponse(request)
+        } catch GoogleEventResponseError.needsReconnect, AuthError.notSignedIn {
+            throw EventResponseError.needsReconnect
+        } catch let GoogleEventResponseError.failed(statusCode, reason) {
+            // Status and reason name no person or event, so they stay readable in the log.
+            MeetingBarLogger.calendar.error(
+                "Google RSVP failed: HTTP \(statusCode ?? 0, privacy: .public) \(reason ?? "-", privacy: .public)"
+            )
+            throw EventResponseError.failed
+        } catch {
+            let errorDescription = String(describing: error)
+            MeetingBarLogger.calendar.error(
+                "Google RSVP failed: \(errorDescription, privacy: .private)"
+            )
+            throw EventResponseError.failed
+        }
     }
 
     // MARK: - Private helpers
@@ -746,7 +802,7 @@ final class GCEventStore: NSObject,
             // Calendar" since `ical://ekevent/<google-id>` is not valid.
             let calendarOpenURL = (item["htmlLink"] as? String).flatMap(URL.init(string:))
 
-            return MBEvent(
+            var event = MBEvent(
                 id: eventID,
                 lastModifiedDate: lastModifiedDate,
                 title: title,
@@ -767,6 +823,19 @@ final class GCEventStore: NSObject,
                 kind: kind(of: item["eventType"] as? String),
                 sourceURL: ((item["source"] as? [String: Any])?["url"] as? String).flatMap(URL.init(string:))
             )
+            event.canRespond = canRespond(to: event)
+            return event
+        }
+
+        /// Only the user's own copy can be answered: the one on their primary
+        /// calendar, which is the only kind the write scope reaches. On a
+        /// colleague's shared calendar, `self` marks the colleague instead.
+        static func canRespond(to event: MBEvent) -> Bool {
+            guard let accountEmail = event.calendar.email,
+                  event.calendar.id.caseInsensitiveCompare(accountEmail) == .orderedSame,
+                  event.status != .canceled
+            else { return false }
+            return event.attendees.contains { $0.isCurrentUser && $0.email != nil }
         }
     }
 }
@@ -791,4 +860,14 @@ struct GoogleKeychainCredentials: GoogleCredentialKeychain {
     func deletePerAccount(_ key: String) { Keychain.delete(for: accountsService, account: key) }
     func readLegacy() -> Data? { Keychain.load(for: legacyService) }
     func deleteLegacy() { Keychain.delete(for: legacyService) }
+}
+
+private extension GoogleEventResponse {
+    init(_ response: MBEventResponse) {
+        switch response {
+        case .accepted: self = .accepted
+        case .declined: self = .declined
+        case .tentative: self = .tentative
+        }
+    }
 }

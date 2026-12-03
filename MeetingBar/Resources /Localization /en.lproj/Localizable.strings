@@ -235,6 +235,8 @@
 "status_bar_details_status_tentative" = "Maybe";
 "status_bar_details_status_pending" = "Awaiting reply";
 "status_bar_details_status_canceled" = "Canceled";
+"status_bar_details_rsvp" = "Needs RSVP";
+"status_bar_details_rsvp_failed" = "Couldn’t send your RSVP. Try again.";
 "status_bar_details_guests_summary" = "%d yes, %d no, %d awaiting";
 "status_bar_popover_updated" = "Updated %@";
 "status_bar_popover_updating" = "Updating…";
