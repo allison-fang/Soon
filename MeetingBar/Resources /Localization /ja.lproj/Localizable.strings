@@ -120,7 +120,6 @@
 "status_bar_submenu_status_unknown" = " ❔ 不明";
 "status_bar_submenu_status_default_extended" = " ❔ (%@)";
 "status_bar_submenu_location_title" = "場所:";
-"status_bar_submenu_organizer_title" = "主催者: %@";
 "status_bar_submenu_notes_title" = "ノート:";
 "status_bar_submenu_attendees_title" = "ゲスト (%d)";
 "status_bar_submenu_attendees_no_name" = "名無しさん";

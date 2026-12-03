@@ -185,7 +185,6 @@
 "status_bar_submenu_notes_title" = "Notas:";
 "status_bar_submenu_open_in_calendar" = "Abrir no App Calendário";
 "status_bar_submenu_open_in_fantastical" = "Abrir no Fantastical";
-"status_bar_submenu_organizer_title" = "Organizador: %@";
 "status_bar_submenu_status_accepted" = " 👍 Aceite";
 "status_bar_submenu_status_declined" = " 👎 Recusado";
 "status_bar_submenu_status_default_extended" = " ❔ (%@)";

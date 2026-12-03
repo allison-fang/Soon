@@ -71,7 +71,6 @@
 "status_bar_submenu_attendees_no_name" = "Anonymní účastník";
 "status_bar_submenu_attendees_title" = "Hosté (%d)";
 "status_bar_submenu_notes_title" = "Poznámky:";
-"status_bar_submenu_organizer_title" = "Organizátor: %@";
 "status_bar_submenu_location_title" = "Místo:";
 "status_bar_submenu_status_default_extended" = " ❔ (%@)";
 "status_bar_submenu_status_unknown" = " ❔ Neznámý";

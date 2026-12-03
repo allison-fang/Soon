@@ -73,7 +73,6 @@
 "status_bar_submenu_status_tentative" = " ☝️ Belirsiz";
 "status_bar_submenu_status_pending" = " ⏳ Bekliyor";
 "status_bar_submenu_status_unknown" = " ❔ Bilinmeyen";
-"status_bar_submenu_organizer_title" = "Organizasyon sahibi: %@";
 "status_bar_submenu_attendees_title" = "Davetliler (%d)";
 "status_bar_submenu_attendees_no_name" = "Anonim katılımcı";
 "status_bar_submenu_attendees_you" = "%@ (sen)";

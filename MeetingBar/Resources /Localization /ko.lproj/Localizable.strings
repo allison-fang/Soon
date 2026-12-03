@@ -86,7 +86,6 @@
 "status_bar_submenu_status_unknown" = " ❔ 알 수 없음";
 "status_bar_submenu_status_default_extended" = " ❔ (%@)";
 "status_bar_submenu_location_title" = "위치:";
-"status_bar_submenu_organizer_title" = "주최자: %@";
 "status_bar_submenu_notes_title" = "설명:";
 "status_bar_submenu_attendees_title" = "참석자 (%d)";
 "status_bar_submenu_attendees_no_name" = "익명";

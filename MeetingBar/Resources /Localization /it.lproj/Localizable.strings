@@ -118,7 +118,6 @@
 "status_bar_submenu_status_unknown" = " ❔ Sconosciuto";
 "status_bar_submenu_status_default_extended" = " ❔ (%@)";
 "status_bar_submenu_location_title" = "Posizione:";
-"status_bar_submenu_organizer_title" = "Organizzatore: %@";
 "status_bar_submenu_notes_title" = "Note:";
 "status_bar_submenu_attendees_title" = "Invitati (%d)";
 "status_bar_submenu_attendees_no_name" = "Partecipante anonimo";

@@ -98,7 +98,6 @@
 "status_bar_submenu_status_unknown" = " ❔ தெரியவில்லை";
 "status_bar_submenu_status_default_extended" = " ❔ (%@)";
 "status_bar_submenu_location_title" = "இடம்:";
-"status_bar_submenu_organizer_title" = "அமைப்பாளர்: %@";
 "status_bar_submenu_notes_title" = "குறிப்புகள்:";
 "status_bar_submenu_attendees_title" = "விருந்தினர்கள் (%d)";
 "status_bar_submenu_attendees_no_name" = "அநாமதேய பங்கேற்பாளர்";

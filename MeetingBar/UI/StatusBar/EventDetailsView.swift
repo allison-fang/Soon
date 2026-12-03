@@ -95,7 +95,7 @@ struct EventDetailsView: View {
     }
 
     private var hasSections: Bool {
-        visibleLocation != nil || !visibleGuests.isEmpty || unlistedOrganizer != nil || notes != nil
+        visibleLocation != nil || !visibleGuests.isEmpty || notes != nil
             || mbEvent.kind == .fromGmail
     }
 
@@ -108,11 +108,6 @@ struct EventDetailsView: View {
             }
             if !visibleGuests.isEmpty {
                 guests
-            }
-            if let organizer = unlistedOrganizer {
-                row(systemImage: "person.crop.circle") {
-                    Text("status_bar_submenu_organizer_title".loco(organizer.name))
-                }
             }
             if let notes {
                 row(systemImage: "text.alignleft") {
@@ -378,15 +373,6 @@ struct EventDetailsView: View {
     private func isOrganizer(_ guest: TimelineGuest) -> Bool {
         guard let email = mbEvent.organizer?.email, let guestEmail = guest.email else { return false }
         return email.caseInsensitiveCompare(guestEmail) == .orderedSame
-    }
-
-    /// Only shown when the organizer isn't already labeled in the guest list.
-    private var unlistedOrganizer: MBEventOrganizer? {
-        guard visibility.guests,
-              let organizer = mbEvent.organizer,
-              !event.guests.contains(where: isOrganizer)
-        else { return nil }
-        return organizer
     }
 
     private func guestName(_ guest: TimelineGuest) -> String {
