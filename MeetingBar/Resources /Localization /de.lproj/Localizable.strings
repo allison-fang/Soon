@@ -105,7 +105,6 @@
 "status_bar_submenu_attendees_you" = "%@ (Du)";
 "status_bar_submenu_attendees_no_name" = "Anonymer Teilnehmer";
 "status_bar_submenu_attendees_title" = "Gäste (%d)";
-"status_bar_submenu_organizer_title" = "Organisator/in: %@";
 "status_bar_submenu_notes_title" = "Notizen:";
 "status_bar_submenu_location_title" = "Ort:";
 "status_bar_submenu_status_default_extended" = " ❔ (%@)";

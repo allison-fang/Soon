@@ -176,7 +176,6 @@
 "status_bar_submenu_duration_all_day" = "%@ - %@ (%@ minút)";
 "status_bar_submenu_status_accepted" = " 👍 Prijaté";
 "status_bar_submenu_status_unknown" = " ❔ Neznáme";
-"status_bar_submenu_organizer_title" = "Organizátor: %@";
 "status_bar_submenu_notes_title" = "Poznámky:";
 "constants_meeting_service_url" = "URL adresa";
 "notifications_event_start_three_minutes_body" = "Udalosť sa začína o tri minúty";

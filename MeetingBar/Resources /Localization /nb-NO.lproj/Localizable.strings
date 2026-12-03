@@ -35,7 +35,6 @@
 "status_bar_error_link_missed_title" = "Oida. Kan ikke ta del i %@";
 "status_bar_submenu_attendees_status_tentative" = " [tentativt]";
 "status_bar_submenu_attendees_title" = "Gjester (%d)";
-"status_bar_submenu_organizer_title" = "Organisator: %@";
 "status_bar_submenu_location_title" = "Sted:";
 "status_bar_submenu_status_unknown" = " ❔ Ukjent";
 "status_bar_submenu_status_pending" = " ⏳ Forestående";

@@ -185,7 +185,6 @@
 "status_bar_submenu_notes_title" = "备注：";
 "status_bar_submenu_open_in_calendar" = "在日历应用中打开";
 "status_bar_submenu_open_in_fantastical" = "在 Fantastical 中打开";
-"status_bar_submenu_organizer_title" = "组织者：%@";
 "status_bar_submenu_status_accepted" = " 👍 已接受";
 "status_bar_submenu_status_declined" = " 👎 已拒绝";
 "status_bar_submenu_status_default_extended" = " ❔ (%@)";

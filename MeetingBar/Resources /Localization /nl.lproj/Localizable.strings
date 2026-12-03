@@ -117,7 +117,6 @@
 "status_bar_submenu_status_pending" = " ⏳ In behandeling";
 "status_bar_submenu_status_unknown" = " ❔ Onbekend";
 "status_bar_submenu_status_default_extended" = " ❔ (%@)";
-"status_bar_submenu_organizer_title" = "Organisator: %@";
 "status_bar_submenu_notes_title" = "Notities:";
 "status_bar_submenu_attendees_title" = "Gasten (%d)";
 "status_bar_submenu_attendees_you" = "%@ (jij)";

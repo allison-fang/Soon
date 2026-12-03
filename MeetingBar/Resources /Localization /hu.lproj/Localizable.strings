@@ -190,7 +190,6 @@
 "status_bar_submenu_notes_title" = "Megjegyzések:";
 "status_bar_submenu_open_in_calendar" = "Megnyitás a Naptár alkalmazásban";
 "status_bar_submenu_open_in_fantastical" = "Megnyitás a Fantasticalban";
-"status_bar_submenu_organizer_title" = "Szervező: %@";
 "status_bar_submenu_status_accepted" = " 👍 Elfogadva";
 "status_bar_submenu_status_declined" = " 👎 Elutasítva";
 "status_bar_submenu_status_default_extended" = " ❔ (%@)";
