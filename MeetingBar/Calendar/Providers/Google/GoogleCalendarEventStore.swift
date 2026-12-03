@@ -443,12 +443,7 @@ final class GCEventStore: NSObject,
               GoogleEventResponsePolicy.allowsResponses(grantedScope: account.authState?.scope)
         else { throw EventResponseError.needsReconnect }
 
-        let request = try GoogleEventResponsePolicy.request(
-            calendarID: event.calendar.id,
-            eventID: event.id,
-            attendeeEmail: attendeeEmail,
-            response: GoogleEventResponse(response)
-        )
+        let request = try Self.responseRequest(for: event, attendeeEmail: attendeeEmail, response: response)
         let session = Self.session
         let client = GoogleCalendarHTTPClient(
             transport: { request in try await session.data(for: request) },
@@ -473,6 +468,22 @@ final class GCEventStore: NSObject,
             )
             throw EventResponseError.failed
         }
+    }
+
+    /// Uses `meetingIdentifier`, Google's own event id: `id` gets the calendar
+    /// appended when a meeting shows on several selected calendars, and Google
+    /// answers 404 for that.
+    nonisolated static func responseRequest(
+        for event: MBEvent,
+        attendeeEmail: String,
+        response: MBEventResponse
+    ) throws -> URLRequest {
+        try GoogleEventResponsePolicy.request(
+            calendarID: event.calendar.id,
+            eventID: event.meetingIdentifier,
+            attendeeEmail: attendeeEmail,
+            response: GoogleEventResponse(response)
+        )
     }
 
     // MARK: - Private helpers
