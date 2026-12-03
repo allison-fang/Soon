@@ -38,8 +38,8 @@ struct GoogleCalendarHTTPClient {
             try await sendResponse(request, retrying: true)
         case .needsReconnect:
             throw GoogleEventResponseError.needsReconnect
-        case let .failed(statusCode):
-            throw GoogleEventResponseError.failed(statusCode: statusCode)
+        case let .failed(statusCode, reason):
+            throw GoogleEventResponseError.failed(statusCode: statusCode, reason: reason)
         }
     }
 

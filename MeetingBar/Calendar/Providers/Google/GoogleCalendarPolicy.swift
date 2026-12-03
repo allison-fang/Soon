@@ -174,7 +174,8 @@ enum GoogleEventResponse: String, Sendable {
 
 enum GoogleEventResponseError: Error, Equatable {
     case needsReconnect
-    case failed(statusCode: Int?)
+    /// `reason` is Google's error reason, such as `forbidden`, for the log.
+    case failed(statusCode: Int?, reason: String? = nil)
 }
 
 enum GoogleEventResponseDecision: Equatable {
@@ -182,19 +183,19 @@ enum GoogleEventResponseDecision: Equatable {
     case retryWithForcedTokenRefresh
     /// The login lacks the write scope or was rejected: only a reconnect helps.
     case needsReconnect
-    case failed(statusCode: Int)
+    case failed(statusCode: Int, reason: String?)
 }
 
 /// Answering an invitation: which grants allow it, the request that does it,
 /// and how Google's reply is read.
 enum GoogleEventResponsePolicy {
-    /// Answers live on the account's own primary calendar, so the narrowest
-    /// scope that permits the write is "events on calendars you own".
-    static let writeScope = "https://www.googleapis.com/auth/calendar.events.owned"
+    /// Not the narrower `calendar.events.owned`: an invitation is owned by
+    /// the organizer's calendar, and in 1.10.0 a login holding only that
+    /// scope could not answer one.
+    static let writeScope = "https://www.googleapis.com/auth/calendar.events"
 
     private static let sufficientScopes: Set<String> = [
         writeScope,
-        "https://www.googleapis.com/auth/calendar.events",
         "https://www.googleapis.com/auth/calendar"
     ]
 
@@ -243,8 +244,17 @@ enum GoogleEventResponsePolicy {
         case 403 where isScopeError(responseData):
             return .needsReconnect
         default:
-            return .failed(statusCode: statusCode)
+            return .failed(statusCode: statusCode, reason: errorReason(responseData))
         }
+    }
+
+    /// Google's machine-readable reason, e.g. `forbidden` or `notFound`.
+    static func errorReason(_ data: Data?) -> String? {
+        guard let data,
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let error = root["error"] as? [String: Any] else { return nil }
+        let reasons = (error["errors"] as? [[String: Any]] ?? []).compactMap { $0["reason"] as? String }
+        return reasons.first ?? error["status"] as? String
     }
 
     private static func isScopeError(_ data: Data?) -> Bool {

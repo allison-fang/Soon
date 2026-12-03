@@ -22,6 +22,19 @@ final class GoogleEventResponsePolicyTests: XCTestCase {
         XCTAssertTrue(GoogleEventResponsePolicy.allowsResponses(
             grantedScope: "https://www.googleapis.com/auth/calendar.events"
         ))
+        // 1.10.0's narrower grant could not answer invitations: reconnect for the wider one.
+        XCTAssertFalse(GoogleEventResponsePolicy.allowsResponses(
+            grantedScope: readOnly + " https://www.googleapis.com/auth/calendar.events.owned"
+        ))
+    }
+
+    func testReadsGooglesErrorReason() {
+        let forbidden = Data(#"{"error":{"code":403,"errors":[{"reason":"forbidden"}],"status":"PERMISSION_DENIED"}}"#.utf8)
+        let statusOnly = Data(#"{"error":{"code":404,"status":"NOT_FOUND"}}"#.utf8)
+
+        XCTAssertEqual(GoogleEventResponsePolicy.errorReason(forbidden), "forbidden")
+        XCTAssertEqual(GoogleEventResponsePolicy.errorReason(statusOnly), "NOT_FOUND")
+        XCTAssertNil(GoogleEventResponsePolicy.errorReason(Data("{}".utf8)))
     }
 
     func testRequestPatchesOnlyTheUsersOwnAnswer() throws {
@@ -76,11 +89,11 @@ final class GoogleEventResponsePolicyTests: XCTestCase {
         )
         XCTAssertEqual(
             GoogleEventResponsePolicy.classify(statusCode: 403, retrying: false, responseData: forbidden),
-            .failed(statusCode: 403)
+            .failed(statusCode: 403, reason: "forbidden")
         )
         XCTAssertEqual(
             GoogleEventResponsePolicy.classify(statusCode: 500, retrying: false, responseData: nil),
-            .failed(statusCode: 500)
+            .failed(statusCode: 500, reason: nil)
         )
     }
 

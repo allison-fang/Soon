@@ -187,8 +187,18 @@ final class GCEventStore: NSObject,
     }
 
     func reconnectAccount(_ id: String) async throws {
-        let email = sessions.first { $0.key == id }?.email
-        try await authorize(prompt: email == nil ? "select_account" : nil, loginHint: email, replacing: id)
+        let session = sessions.first { $0.key == id }
+        let prompt: String? = if session?.email == nil {
+            "select_account"
+        } else if !GoogleEventResponsePolicy.allowsResponses(grantedScope: session?.authState?.scope) {
+            // A login gaining a scope gets no new refresh token without the
+            // consent screen, and `authorize` would then send the user through
+            // Google a second time. Ask for consent in the first pass instead.
+            "consent"
+        } else {
+            nil
+        }
+        try await authorize(prompt: prompt, loginHint: session?.email, replacing: id)
     }
 
     func removeAccount(_ id: String) -> CalendarAccountRemoval {
@@ -450,6 +460,12 @@ final class GCEventStore: NSObject,
             try await client.sendResponse(request)
         } catch GoogleEventResponseError.needsReconnect, AuthError.notSignedIn {
             throw EventResponseError.needsReconnect
+        } catch let GoogleEventResponseError.failed(statusCode, reason) {
+            // Status and reason name no person or event, so they stay readable in the log.
+            MeetingBarLogger.calendar.error(
+                "Google RSVP failed: HTTP \(statusCode ?? 0, privacy: .public) \(reason ?? "-", privacy: .public)"
+            )
+            throw EventResponseError.failed
         } catch {
             let errorDescription = String(describing: error)
             MeetingBarLogger.calendar.error(
