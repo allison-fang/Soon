@@ -292,11 +292,11 @@ struct TimelineEventCard: View {
         return content(fit)
             .padding(.horizontal, metrics.cardHorizontalPadding)
             .padding(.leading, calendarStripe == nil ? 0 : metrics.cardCalendarStripeWidth)
-            .padding(.vertical, fit.rows == 1 ? 0 : metrics.cardVerticalPadding)
+            .padding(.vertical, fit.centersTitle ? 0 : metrics.cardVerticalPadding)
             .frame(
                 width: size.width,
                 height: size.height,
-                alignment: fit.rows == 1 ? .leading : .topLeading
+                alignment: fit.centersTitle ? .leading : .topLeading
             )
             .background(raisedBackground)
             .animation(growAnimation, value: isSelected)
