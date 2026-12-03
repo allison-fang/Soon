@@ -47,6 +47,19 @@ final class MBEventDeduplicationTests: BaseTestCase {
         }
     }
 
+    func testAnswerToRenamedCopyUsesGooglesEventID() throws {
+        let events = [organizerCopy(), guestCopy()].deduplicatedPerCalendar()
+        let guest = try XCTUnwrap(events.first { $0.calendar.id == "guest@example.com" })
+
+        let request = try GCEventStore.responseRequest(
+            for: guest,
+            attendeeEmail: "guest@example.com",
+            response: .accepted
+        )
+
+        XCTAssertEqual(request.url?.path, "/calendar/v3/calendars/guest@example.com/events/shared-meeting")
+    }
+
     func testDeduplicationIsStableWhenRepeated() {
         let once = [organizerCopy(), guestCopy()].deduplicatedPerCalendar()
         let twice = once.deduplicatedPerCalendar()
