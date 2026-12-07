@@ -76,7 +76,6 @@
 "preferences_appearance_events_declined_title" = "显示已拒绝的活动";
 "preferences_appearance_events_past_title" = "显示过去的活动";
 "preferences_appearance_events_pending_title" = "显示待定的活动";
-"preferences_appearance_events_show_events_for_title" = "显示以下时间的事件：";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "今天和明天";
 "preferences_appearance_events_show_events_for_today_value" = "今天";
 "preferences_appearance_events_tentative_title" = "显示暂定的活动";
@@ -200,6 +199,11 @@
 "onboarding_back" = "返回";
 "status_bar_popover_zoom_in" = "放大";
 "status_bar_popover_updating" = "正在更新…";
+"status_bar_popover_previous_day" = "前一天";
+"status_bar_popover_next_day" = "后一天";
+"status_bar_popover_loading" = "正在载入…";
+"status_bar_popover_day_load_failed" = "无法载入这一天";
+"preferences_appearance_status_bar_next_event_period_title" = "下一个会议来自";
 "status_bar_popover_more" = "更多";
 "status_bar_popover_open_google_calendar" = "打开 Google 日历";
 "status_bar_popover_open_fantastical" = "打开 Fantastical";

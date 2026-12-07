@@ -77,8 +77,8 @@ struct TimelineNowIndicator: Equatable {
 
 struct TimelineDayPresentation: Identifiable, Equatable {
     let id: Date
-    let title: String
     let dateText: String
+    let isToday: Bool
     let allDayEvents: [TimelineEventPresentation]
     let timedEvents: [TimelinePlacedEvent]
     /// The color of an all-day out-of-office event, which shades the whole day.
@@ -145,9 +145,10 @@ struct StatusBarPopoverPresenter {
     }
 
     func make() -> StatusBarPopoverPresentation {
+        let providerNotice = notice()
         var presentation = StatusBarPopoverPresentation(
             zoom: state.menu.resolvedTimelineZoom,
-            notice: notice(),
+            notice: providerNotice ?? staleDayNotice,
             lastUpdatedText: lastUpdatedText,
             updateAvailableText: state.availableUpdate.map { _ in
                 "status_bar_popover_update_available".loco()
@@ -156,24 +157,11 @@ struct StatusBarPopoverPresenter {
             cardVisibility: state.menu.cardVisibility,
             detailsVisibility: state.menu.detailsVisibility
         )
-        guard state.hasSelectedCalendars, !hidesEmptyDays(for: presentation.notice) else {
+        guard state.hasSelectedCalendars, !hidesEmptyDays(for: providerNotice) else {
             return presentation
         }
 
-        let today = calendar.startOfDay(for: now)
-        presentation.days.append(
-            day(start: today, title: "status_bar_section_today".loco(), events: state.todayEvents, isToday: true)
-        )
-        if state.events.showEventsForPeriod == .today_n_tomorrow,
-           let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) {
-            presentation.days.append(
-                day(
-                    start: tomorrow,
-                    title: "status_bar_section_tomorrow".loco(),
-                    events: state.tomorrowEvents
-                )
-            )
-        }
+        presentation.days.append(day(start: state.day, events: state.dayEvents))
         return presentation
     }
 
@@ -186,7 +174,17 @@ struct StatusBarPopoverPresenter {
 
     /// With a failure showing, an empty day means "unknown", not "free".
     private func hidesEmptyDays(for notice: StatusBarNotice?) -> Bool {
-        notice != nil && state.todayEvents.isEmpty && state.tomorrowEvents.isEmpty
+        notice != nil && state.dayEvents.isEmpty
+    }
+
+    /// A browsed day that failed to reload still shows what it had, marked as such.
+    private var staleDayNotice: StatusBarNotice? {
+        guard state.dayStatus == .failed, !state.dayEvents.isEmpty else { return nil }
+        return StatusBarNotice(
+            title: "status_bar_popover_day_load_failed".loco(),
+            actionTitle: "general_refresh".loco(),
+            action: .refresh
+        )
     }
 
     func notice() -> StatusBarNotice? {
@@ -250,12 +248,8 @@ struct StatusBarPopoverPresenter {
 
     // MARK: - Days
 
-    private func day(
-        start: Date,
-        title: String,
-        events: [MBEvent],
-        isToday: Bool = false
-    ) -> TimelineDayPresentation {
+    private func day(start: Date, events: [MBEvent]) -> TimelineDayPresentation {
+        let isToday = calendar.isDate(start, inSameDayAs: now)
         let end = calendar.date(byAdding: .day, value: 1, to: start) ?? start
         let interval = DateInterval(start: start, end: end)
         let visible = events
@@ -280,15 +274,15 @@ struct StatusBarPopoverPresenter {
 
         return TimelineDayPresentation(
             id: start,
-            title: title,
             dateText: dayFormatter.string(from: start),
+            isToday: isToday,
             allDayEvents: visible.filter(\.isAllDay).map(event),
             timedEvents: placed,
             outOfOfficeColor: visible.first { $0.isAllDay && $0.kind == .outOfOffice }?.displayColor,
             gridHeight: window?.height ?? 0,
             hourLabels: window.map(hourLabels) ?? [],
             now: window.flatMap(nowIndicator),
-            emptyMessage: visible.isEmpty ? emptyMessage(title: title, isToday: isToday) : nil
+            emptyMessage: visible.isEmpty ? emptyMessage(start: start, isToday: isToday) : nil
         )
     }
 
@@ -296,10 +290,26 @@ struct StatusBarPopoverPresenter {
         TimelineScale.standard.zoomed(to: state.menu.resolvedTimelineZoom)
     }
 
-    private func emptyMessage(title: String, isToday: Bool) -> String {
-        isToday && state.emptyStateReason == .noUpcomingMeetings
-            ? "🎉 \("status_bar_control_no_upcoming".loco())"
-            : "status_bar_section_date_nothing".loco(title.lowercased())
+    /// Until its events arrive, a day is unknown rather than empty.
+    private func emptyMessage(start: Date, isToday: Bool) -> String {
+        switch state.dayStatus {
+        case .loading:
+            return "status_bar_popover_loading".loco()
+        case .failed:
+            return "status_bar_popover_day_load_failed".loco()
+        case .loaded:
+            break
+        }
+        if isToday {
+            return state.emptyStateReason == .noUpcomingMeetings
+                ? "🎉 \("status_bar_control_no_upcoming".loco())"
+                : "status_bar_section_date_nothing".loco("status_bar_section_today".loco().lowercased())
+        }
+        if let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)),
+           calendar.isDate(start, inSameDayAs: tomorrow) {
+            return "status_bar_section_date_nothing".loco("status_bar_section_tomorrow".loco().lowercased())
+        }
+        return "status_bar_section_date_nothing".loco(dayFormatter.string(from: start))
     }
 
     private func hourLabels(in window: TimelineWindow) -> [TimelineHourLabel] {
@@ -482,7 +492,7 @@ struct StatusBarPopoverPresenter {
     private var dayFormatter: DateFormatter {
         let formatter = DateFormatter()
         formatter.locale = I18N.instance.locale
-        formatter.setLocalizedDateFormatFromTemplate("EEEdMMM")
+        formatter.setLocalizedDateFormatFromTemplate("EEEMMMd")
         return formatter
     }
 }

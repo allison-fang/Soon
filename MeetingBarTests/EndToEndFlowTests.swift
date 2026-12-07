@@ -265,7 +265,7 @@ class EndToEndFlowTestCase: BaseTestCase {
 
     fileprivate func popoverTitles(_ harness: EndToEndHarness) -> [String] {
         let popover = presentation(harness)
-        return popover.days.map(\.title)
+        return popover.days.map(\.dateText)
             + popover.events.map(\.title)
             + [popover.notice?.title].compactMap { $0 }
     }
@@ -332,7 +332,7 @@ final class StatusBarEndToEndFlowTests: EndToEndFlowTestCase {
 
         XCTAssertTrue(titles.contains { $0.contains("Event E1") })
         XCTAssertTrue(titles.contains { $0.contains("Event E2") })
-        XCTAssertTrue(titles.contains { $0.hasPrefix("status_bar_section_today".loco()) })
+        XCTAssertEqual(presentation(harness).days.map(\.isToday), [true])
         XCTAssertEqual(nextEvent(harness)?.id, "E1")
     }
 
@@ -824,7 +824,7 @@ final class CalendarSettingsEndToEndFlowTests: EndToEndFlowTestCase {
         XCTAssertEqual(harness.providerChanges.map(\.provider), [.googleCalendar])
     }
 
-    func testShowEventsPeriodSettingControlsTomorrowSection() async {
+    func testTimelineShowsOnlyTodayWhateverThePeriodSetting() async {
         configureDisplayDefaults()
         Defaults[.showEventsForPeriod] = .today
         let now = Date()
@@ -841,21 +841,13 @@ final class CalendarSettingsEndToEndFlowTests: EndToEndFlowTestCase {
             $0.events.count == 2
         }
 
-        let todayOnly = popoverTitles(harness)
-        XCTAssertTrue(todayOnly.contains { $0.contains("Event TODAY") })
-        XCTAssertFalse(todayOnly.contains { $0.contains("Event TMRW") })
-        XCTAssertFalse(todayOnly.contains {
-            $0.hasPrefix("status_bar_section_tomorrow".loco())
-        })
-
-        Defaults[.showEventsForPeriod] = .today_n_tomorrow
-
-        let bothDays = popoverTitles(harness)
-        XCTAssertTrue(bothDays.contains { $0.contains("Event TODAY") })
-        XCTAssertTrue(bothDays.contains { $0.contains("Event TMRW") })
-        XCTAssertTrue(bothDays.contains {
-            $0.hasPrefix("status_bar_section_tomorrow".loco())
-        })
+        for period in [ShowEventsForPeriod.today, .today_n_tomorrow] {
+            Defaults[.showEventsForPeriod] = period
+            let titles = popoverTitles(harness)
+            XCTAssertTrue(titles.contains { $0.contains("Event TODAY") })
+            XCTAssertFalse(titles.contains { $0.contains("Event TMRW") })
+            XCTAssertEqual(presentation(harness).days.count, 1)
+        }
     }
 
     func testDeclinedEventsHiddenBySettingEndToEnd() async throws {

@@ -300,6 +300,19 @@ public class CalendarSync: ObservableObject {
         }
     }
 
+    /// Events of the selected calendars in a range the timeline browses to.
+    /// Unlike a refresh, the result is not published: notifications and the
+    /// next meeting stay with the refresh window.
+    public func fetchEvents(in range: DateInterval) async throws -> [MBEvent] {
+        let calendars = calendars
+        let generation = providerGeneration
+        let rawEvents = try await withRefreshTimeout { [repository] in
+            try await repository.fetchSelectedEvents(fromAllCalendars: calendars, from: range.start, to: range.end)
+        }
+        guard generation == providerGeneration else { throw CancellationError() }
+        return rawEvents.deduplicatedPerCalendar().filtered().sorted { $0.startDate < $1.startDate }
+    }
+
     /// Fetches events for the selected calendars within the specified date range
     private func fetchEvents(fromCalendars: [MBCalendar]) async throws -> [MBEvent] {
         let rawEvents: [MBEvent]

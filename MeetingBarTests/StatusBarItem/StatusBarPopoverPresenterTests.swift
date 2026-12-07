@@ -61,25 +61,41 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
         _ events: [MBEvent],
         health: ProviderHealth = ProviderHealth(),
         selectedCalendars: [String] = ["work"],
-        settings: AppSettings = .current
+        settings: AppSettings = .current,
+        day: TimelineDay = .today,
+        browsed: BrowsedEvents? = nil
     ) -> StatusBarMenuState {
         var appState = AppState()
         appState.events = events
         appState.selectedCalendarIDs = selectedCalendars
         appState.providerHealth = health
-        return StatusBarMenuState.make(from: appState, settings: settings, now: now)
+        appState.browsed = browsed
+        return StatusBarMenuState.make(from: appState, settings: settings, now: now, day: day)
     }
 
     private func presentation(
         _ events: [MBEvent],
         health: ProviderHealth = ProviderHealth(),
         selectedCalendars: [String] = ["work"],
-        settings: AppSettings = .current
+        settings: AppSettings = .current,
+        day: TimelineDay = .today,
+        browsed: BrowsedEvents? = nil
     ) -> StatusBarPopoverPresentation {
         StatusBarPopoverPresenter.presentation(
-            for: state(events, health: health, selectedCalendars: selectedCalendars, settings: settings),
+            for: state(
+                events,
+                health: health,
+                selectedCalendars: selectedCalendars,
+                settings: settings,
+                day: day,
+                browsed: browsed
+            ),
             now: now
         )
+    }
+
+    private func dayInterval(_ day: TimelineDay) -> DateInterval {
+        day.interval(now: now, calendar: .current)
     }
 
     private func presented(_ event: MBEvent) throws -> TimelineEventPresentation {
@@ -233,39 +249,111 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
     func testTomorrowWithoutTimedEventsKeepsItsMessageInsteadOfAGrid() throws {
         var settings = AppSettings.current
         settings.events.showEventsForPeriod = .today_n_tomorrow
-        let tomorrow = try XCTUnwrap(presentation([meeting()], settings: settings).days.last)
+        let tomorrow = try XCTUnwrap(presentation([meeting()], settings: settings, day: .today.stepped(
+            by: 1, now: now, calendar: .current
+        )).days.first)
 
         XCTAssertEqual(tomorrow.gridHeight, 0)
-        XCTAssertNotNil(tomorrow.emptyMessage)
+        XCTAssertEqual(
+            tomorrow.emptyMessage,
+            "status_bar_section_date_nothing".loco("status_bar_section_tomorrow".loco().lowercased())
+        )
     }
 
     func testTomorrowWithEventsShowsItsWholeDay() throws {
         var settings = AppSettings.current
         settings.events.showEventsForPeriod = .today_n_tomorrow
-        let result = presentation([meeting(id: "TMRW", startingIn: 86_400)], settings: settings)
-        let tomorrow = try XCTUnwrap(result.days.last)
-        let start = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: now)))
-        let hours = try XCTUnwrap(Calendar.current.dateInterval(of: .day, for: start)).duration / 3600
+        let next = TimelineDay.today.stepped(by: 1, now: now, calendar: .current)
+        let result = presentation([meeting(id: "TMRW", startingIn: 86_400)], settings: settings, day: next)
+        let tomorrow = try XCTUnwrap(result.days.first)
+        let hours = dayInterval(next).duration / 3600
 
         XCTAssertEqual(tomorrow.gridHeight, hours * result.zoom.hourHeight)
         XCTAssertNil(tomorrow.now)
+        XCTAssertFalse(tomorrow.isToday)
     }
 
-    func testTomorrowFollowsTodayOnlyWhenEnabled() {
+    func testTimelineShowsOneDayWhateverThePeriod() {
         var settings = AppSettings.current
-        settings.events.showEventsForPeriod = .today
-        XCTAssertEqual(presentation([meeting()], settings: settings).days.count, 1)
-
         settings.events.showEventsForPeriod = .today_n_tomorrow
-        let days = presentation(
-            [meeting(), meeting(id: "TMRW", startingIn: 86_400)],
-            settings: settings
-        ).days
-        XCTAssertEqual(days.map(\.title), [
-            "status_bar_section_today".loco(),
-            "status_bar_section_tomorrow".loco()
-        ])
-        XCTAssertEqual(days.last?.timedEvents.map(\.id), ["TMRW"])
+        let days = presentation([meeting(), meeting(id: "TMRW", startingIn: 86_400)], settings: settings).days
+
+        XCTAssertEqual(days.count, 1)
+        XCTAssertEqual(days.first?.timedEvents.map(\.id), ["E"])
+        XCTAssertEqual(days.first?.isToday, true)
+    }
+
+    func testHeaderShowsTheShortDate() throws {
+        let day = try XCTUnwrap(presentation([meeting()]).days.first)
+        let formatter = DateFormatter()
+        formatter.locale = I18N.instance.locale
+        formatter.setLocalizedDateFormatFromTemplate("EEEMMMd")
+
+        XCTAssertEqual(day.dateText, formatter.string(from: now))
+    }
+
+    // MARK: Browsing
+
+    func testDayOutsideTheRefreshWindowShowsItsFetchedEvents() throws {
+        let later = TimelineDay.today.stepped(by: 3, now: now, calendar: .current)
+        let event = meeting(id: "LATER", startingIn: 3 * 86_400)
+        var browsed = BrowsedEvents(range: dayInterval(later))
+        browsed.events = [event]
+        browsed.status = .loaded
+
+        let result = presentation([meeting()], day: later, browsed: browsed)
+        let day = try XCTUnwrap(result.days.first)
+
+        XCTAssertEqual(day.timedEvents.map(\.id), ["LATER"])
+        XCTAssertFalse(day.isToday)
+        XCTAssertNil(result.notice)
+    }
+
+    func testDayStillLoadingIsNotCalledEmpty() throws {
+        let later = TimelineDay.today.stepped(by: -2, now: now, calendar: .current)
+        let day = try XCTUnwrap(presentation([], day: later, browsed: BrowsedEvents(range: dayInterval(later))).days.first)
+
+        XCTAssertEqual(day.emptyMessage, "status_bar_popover_loading".loco())
+    }
+
+    func testDayWithoutAFetchYetIsLoading() throws {
+        let later = TimelineDay.today.stepped(by: 5, now: now, calendar: .current)
+        let day = try XCTUnwrap(presentation([], day: later).days.first)
+
+        XCTAssertEqual(day.emptyMessage, "status_bar_popover_loading".loco())
+    }
+
+    func testDayThatFailedToLoadSaysSo() throws {
+        let later = TimelineDay.today.stepped(by: 5, now: now, calendar: .current)
+        var browsed = BrowsedEvents(range: dayInterval(later))
+        browsed.status = .failed
+        let result = presentation([], day: later, browsed: browsed)
+
+        XCTAssertEqual(try XCTUnwrap(result.days.first).emptyMessage, "status_bar_popover_day_load_failed".loco())
+        XCTAssertNil(result.notice)
+    }
+
+    func testDayThatFailedToReloadKeepsItsEventsAndWarns() throws {
+        let later = TimelineDay.today.stepped(by: 5, now: now, calendar: .current)
+        var browsed = BrowsedEvents(range: dayInterval(later))
+        browsed.events = [meeting(id: "LATER", startingIn: 5 * 86_400)]
+        browsed.status = .failed
+        let result = presentation([], day: later, browsed: browsed)
+
+        XCTAssertEqual(try XCTUnwrap(result.days.first).timedEvents.map(\.id), ["LATER"])
+        XCTAssertEqual(result.notice?.title, "status_bar_popover_day_load_failed".loco())
+        XCTAssertEqual(result.notice?.action, .refresh)
+    }
+
+    func testFetchForAnotherDayIsIgnored() throws {
+        let later = TimelineDay.today.stepped(by: 5, now: now, calendar: .current)
+        var stale = BrowsedEvents(range: dayInterval(.today.stepped(by: 4, now: now, calendar: .current)))
+        stale.events = [meeting(id: "OTHER", startingIn: 4 * 86_400)]
+        stale.status = .loaded
+        let day = try XCTUnwrap(presentation([], day: later, browsed: stale).days.first)
+
+        XCTAssertTrue(day.timedEvents.isEmpty)
+        XCTAssertEqual(day.emptyMessage, "status_bar_popover_loading".loco())
     }
 
     func testHideSettingsStillRemoveEvents() {

@@ -56,6 +56,8 @@ struct AppState: Equatable {
     /// Repeat rules of Google series, fetched when an occurrence's details open.
     /// A series is asked for once a launch; a failed or unwordable answer stays `nil`.
     var recurrenceRules: [RecurrenceSeriesKey: RecurrenceRule?] = [:]
+    /// A day the timeline shows outside the refresh window.
+    var browsed: BrowsedEvents?
 
     // MARK: System
 
@@ -79,6 +81,22 @@ struct AppState: Equatable {
     func nextEvent(settings: EventSelectionSettings, now: Date, linkRequired: Bool = false) -> MBEvent? {
         events.nextEvent(settings: settings, linkRequired: linkRequired, now: now)
     }
+}
+
+/// Events fetched for a range the timeline browses to. They never reach
+/// notifications or the next meeting.
+struct BrowsedEvents: Equatable {
+    enum Status: Equatable {
+        case loading
+        case loaded
+        case failed
+    }
+
+    var range: DateInterval
+    var events: [MBEvent] = []
+    var status: Status = .loading
+    /// Refreshes with the calendar only while the timeline shows it.
+    var isVisible = true
 }
 
 // MARK: - Routing
@@ -122,6 +140,8 @@ enum AppAction {
     case calendarRefreshFailed(Error)
     case providerChanged(EventStoreProvider)
     case selectCalendar(id: String, selected: Bool)
+    /// The timeline shows this range; `nil` once it closes.
+    case timelineRangeShown(DateInterval?)
 
     // Settings
     case settingsChanged
@@ -256,6 +276,8 @@ struct AppEnvironment {
         throw EventResponseError.failed
     }
     var fetchRecurrenceRule: @MainActor (MBEvent) async throws -> RecurrenceRule? = { _ in nil }
+    /// Fetch the selected calendars' events in a range without publishing them.
+    var fetchEvents: @MainActor (DateInterval) async throws -> [MBEvent] = { _ in [] }
 
     @MainActor
     static func live(
@@ -350,6 +372,9 @@ struct AppEnvironment {
             },
             fetchRecurrenceRule: { event in
                 try await calendarSync.recurrenceRule(for: event)
+            },
+            fetchEvents: { range in
+                try await calendarSync.fetchEvents(in: range)
             }
         )
     }
@@ -381,6 +406,7 @@ final class AppModel: ObservableObject {
     private var notificationReconcileTask: Task<Void, Never>?
     private var snoozeTasks: [String: Task<Void, Never>] = [:]
     private var eventResponseTasks: [String: Task<Void, Never>] = [:]
+    private var browseTask: Task<Void, Never>?
     private var cancellables = Set<AnyCancellable>()
 
     init(environment: AppEnvironment) {
@@ -453,7 +479,7 @@ final class AppModel: ObservableObject {
              .eventsLoaded, .selectedCalendarsChanged, .providerHealthChanged,
              .refreshActivityChanged, .calendarRefreshFailed, .providerChanged,
              .selectCalendar, .changeProvider, .settingsChanged,
-             .toggleMeetingTitleVisibility:
+             .toggleMeetingTitleVisibility, .timelineRangeShown:
             handleCalendarAction(action)
         case .reconnectProvider, .addCalendarAccount, .reconnectCalendarAccount,
              .removeCalendarAccount:
@@ -548,7 +574,7 @@ final class AppModel: ObservableObject {
     // MARK: Private
 
     private func event(withID id: String) -> MBEvent? {
-        state.events.first { $0.id == id }
+        state.events.first { $0.id == id } ?? state.browsed?.events.first { $0.id == id }
     }
 
     /// Shows the answer at once and takes it back if the provider refuses it.
@@ -600,9 +626,54 @@ final class AppModel: ObservableObject {
     }
 
     private func replaceEvent(_ event: MBEvent) {
+        if let index = state.browsed?.events.firstIndex(where: { $0.id == event.id }) {
+            state.browsed?.events[index] = event
+        }
         guard let index = state.events.firstIndex(where: { $0.id == event.id }) else { return }
         state.events[index] = event
         send(.reconcileNotifications)
+    }
+
+    // MARK: Browsing
+
+    /// Days inside the refresh window come from the refresh; any other day is
+    /// fetched on its own. A closed timeline keeps its last day for next time.
+    private func showTimelineRange(_ range: DateInterval?) {
+        guard let range else {
+            browseTask?.cancel()
+            state.browsed?.isVisible = false
+            return
+        }
+        let window = environment.eventSelectionSettings().period
+            .refreshWindow(now: environment.clock.now(), calendar: .current)
+        guard !window.encloses(range) else {
+            browseTask?.cancel()
+            state.browsed = nil
+            return
+        }
+        loadBrowsedEvents(in: range)
+    }
+
+    private func loadBrowsedEvents(in range: DateInterval) {
+        browseTask?.cancel()
+        if state.browsed?.range == range {
+            state.browsed?.isVisible = true
+            if state.browsed?.status == .failed { state.browsed?.status = .loading }
+        } else {
+            state.browsed = BrowsedEvents(range: range)
+        }
+        browseTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                let events = try await environment.fetchEvents(range)
+                guard !Task.isCancelled, state.browsed?.range == range else { return }
+                state.browsed?.events = events
+                state.browsed?.status = .loaded
+            } catch {
+                guard !Task.isCancelled, state.browsed?.range == range else { return }
+                state.browsed?.status = .failed
+            }
+        }
     }
 
     private func handleLifecycleAction(_ action: AppAction) {
@@ -641,6 +712,9 @@ final class AppModel: ObservableObject {
         case .eventsLoaded(let events):
             state.events = events
             send(.reconcileNotifications)
+            if let browsed = state.browsed, browsed.isVisible {
+                loadBrowsedEvents(in: browsed.range)
+            }
         case .selectedCalendarsChanged(let selectedCalendarIDs):
             state.selectedCalendarIDs = selectedCalendarIDs
         case .providerHealthChanged(let health):
@@ -654,6 +728,8 @@ final class AppModel: ObservableObject {
             scheduleRefresh()
         case .selectCalendar(let id, let selected):
             environment.toggleCalendarSelection(id, selected)
+        case .timelineRangeShown(let range):
+            showTimelineRange(range)
         case .changeProvider(let provider, let signOut):
             providerChangeTask?.cancel()
             let generation = beginProviderChange()
@@ -817,9 +893,11 @@ final class AppModel: ObservableObject {
     }
 
     private func resetProviderState(to provider: EventStoreProvider) {
+        browseTask?.cancel()
         state.activeProvider = provider
         state.calendars = []
         state.events = []
+        state.browsed = nil
         state.eventResponseErrors = [:]
     }
 
@@ -842,6 +920,8 @@ final class AppModel: ObservableObject {
             state.activeProvider = provider
             state.calendars = snapshotProvider == provider ? calendars : []
             state.events = []
+            browseTask?.cancel()
+            state.browsed = nil
         }
         state.providerChangeInProgress = false
         return result
@@ -892,6 +972,8 @@ final class AppModel: ObservableObject {
     private func cancelPendingOperations() {
         refreshTask?.cancel()
         refreshTask = nil
+        browseTask?.cancel()
+        browseTask = nil
         refreshIndicatorTask?.cancel()
         refreshIndicatorTask = nil
         providerChangeTask?.cancel()

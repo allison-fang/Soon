@@ -132,7 +132,6 @@
 "preferences_appearance_events_all_day_title" = "Afficher les évènements sur toute la journée";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "Aujourd'hui et demain";
 "preferences_appearance_events_show_events_for_today_value" = "Aujourd'hui";
-"preferences_appearance_events_show_events_for_title" = "Afficher les évènements pour";
 
 // MARK: - Preferences Appearance
 
@@ -242,6 +241,11 @@
 "preferences_appearance_events_no_meeting_link_title" = "Afficher les évènements sans lien de réunion";
 "status_bar_popover_zoom_in" = "Zoom avant";
 "status_bar_popover_updating" = "Mise à jour…";
+"status_bar_popover_previous_day" = "Jour précédent";
+"status_bar_popover_next_day" = "Jour suivant";
+"status_bar_popover_loading" = "Chargement…";
+"status_bar_popover_day_load_failed" = "Impossible de charger ce jour";
+"preferences_appearance_status_bar_next_event_period_title" = "Prochaine réunion parmi";
 "status_bar_popover_more" = "Plus";
 "status_bar_popover_open_google_calendar" = "Ouvrir Google Agenda";
 "status_bar_popover_open_fantastical" = "Ouvrir Fantastical";

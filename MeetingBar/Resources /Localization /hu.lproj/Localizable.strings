@@ -113,7 +113,6 @@
 "onboarding_done" = "Kész";
 "onboarding_google_calendar_title" = "Google Naptár";
 "onboarding_welcome_title" = "Üdvözöljük a Soon-ban";
-"preferences_appearance_events_show_events_for_title" = "Események megjelenítése ennyi időre:";
 "preferences_appearance_status_bar_icon_app_icon_value" = "\U00A0Soon";
 "preferences_appearance_status_bar_ongoing_time_ten_after_value" = "10 percig";
 "preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "A következő esemény előtti 10 percig";
@@ -202,6 +201,11 @@
 "preferences_appearance_events_no_meeting_link_title" = "Megbeszéléslink nélküli események megjelenítése";
 "status_bar_popover_zoom_in" = "Nagyítás";
 "status_bar_popover_updating" = "Frissítés…";
+"status_bar_popover_previous_day" = "Előző nap";
+"status_bar_popover_next_day" = "Következő nap";
+"status_bar_popover_loading" = "Betöltés…";
+"status_bar_popover_day_load_failed" = "Ezt a napot nem sikerült betölteni";
+"preferences_appearance_status_bar_next_event_period_title" = "Következő megbeszélés innen";
 "status_bar_popover_more" = "Továbbiak";
 "status_bar_popover_open_google_calendar" = "Google Naptár megnyitása";
 "status_bar_popover_open_fantastical" = "Fantastical megnyitása";

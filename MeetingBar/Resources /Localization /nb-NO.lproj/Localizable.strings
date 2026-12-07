@@ -146,7 +146,6 @@
 "preferences_appearance_events_all_day_title" = "Vis heldagsbegivenheter";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "I dag og i morgen";
 "preferences_appearance_events_show_events_for_today_value" = "I dag";
-"preferences_appearance_events_show_events_for_title" = "Vise begivenheter for";
 
 // MARK: - Preferences Appearance
 
@@ -246,6 +245,11 @@
 "preferences_appearance_events_no_meeting_link_title" = "Vis begivenheter uten møtelenke";
 "status_bar_popover_zoom_in" = "Zoom inn";
 "status_bar_popover_updating" = "Oppdaterer…";
+"status_bar_popover_previous_day" = "Forrige dag";
+"status_bar_popover_next_day" = "Neste dag";
+"status_bar_popover_loading" = "Laster inn…";
+"status_bar_popover_day_load_failed" = "Kunne ikke laste inn denne dagen";
+"preferences_appearance_status_bar_next_event_period_title" = "Neste møte fra";
 "status_bar_popover_more" = "Mer";
 "status_bar_popover_open_google_calendar" = "Åpne Google Kalender";
 "status_bar_popover_open_fantastical" = "Åpne Fantastical";

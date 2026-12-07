@@ -29,25 +29,11 @@ struct EventsSection: View {
     @Default(.nonAllDayEvents) var nonAllDayEvents
     @Default(.showPendingEvents) var showPendingEvents
     @Default(.showTentativeEvents) var showTentativeEvents
-    @Default(.showEventsForPeriod) var showEventsForPeriod
     @Default(.showCardGuests) var showCardGuests
     @Default(.showCardDescription) var showCardDescription
 
     var body: some View {
         Section(header: Text("preferences_appearance_events_title".loco())) {
-            Picker(
-                preferenceLabel("preferences_appearance_events_show_events_for_title"),
-                selection: $showEventsForPeriod
-            ) {
-                Text("preferences_appearance_events_show_events_for_today_value".loco())
-                    .tag(ShowEventsForPeriod.today)
-                Text("preferences_appearance_events_show_events_for_today_tomorrow_value".loco())
-                    .tag(ShowEventsForPeriod.today_n_tomorrow)
-            }
-            .pickerStyle(.radioGroup)
-        }
-
-        Section {
             Toggle(
                 preferenceLabel("preferences_appearance_events_all_day_title"),
                 isOn: isShown($allDayEvents, shown: .show, hidden: .hide)
@@ -119,6 +105,7 @@ struct StatusBarSection: View {
     @Default(.showEventMaxTimeUntilEventThreshold) var showEventMaxTimeUntilEventThreshold
     @Default(.showEventMaxTimeUntilEventEnabled) var showEventMaxTimeUntilEventEnabled
     @Default(.ongoingEventVisibility) var ongoingEventVisibility
+    @Default(.showEventsForPeriod) var showEventsForPeriod
 
     var body: some View {
         Section(header: Text("preferences_appearance_status_bar_title".loco())) {
@@ -179,6 +166,17 @@ struct StatusBarSection: View {
         }
 
         Section {
+            Picker(
+                preferenceLabel("preferences_appearance_status_bar_next_event_period_title"),
+                selection: $showEventsForPeriod
+            ) {
+                Text("preferences_appearance_events_show_events_for_today_value".loco())
+                    .tag(ShowEventsForPeriod.today)
+                Text("preferences_appearance_events_show_events_for_today_tomorrow_value".loco())
+                    .tag(ShowEventsForPeriod.today_n_tomorrow)
+            }
+            .pickerStyle(.radioGroup)
+
             Toggle(
                 preferenceLabel("preferences_appearance_status_bar_next_event_toggle"),
                 isOn: $showEventMaxTimeUntilEventEnabled

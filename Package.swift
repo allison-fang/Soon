@@ -46,6 +46,7 @@ let package = Package(
                 // UI/StatusBar
                 "UI/StatusBar/StatusBarPresentation.swift",
                 "UI/StatusBar/TimelineLayout.swift",
+                "UI/StatusBar/TimelineNavigation.swift",
                 "UI/StatusBar/TimelinePalette.swift"
             ],
             swiftSettings: [

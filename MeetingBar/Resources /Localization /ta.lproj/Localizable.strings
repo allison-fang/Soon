@@ -36,7 +36,6 @@
 "preferences_general_meeting_bar_description" = "Mac மெனு பட்டிக்கான கூட்டப் பயன்பாடு. உங்கள் அடுத்த கூட்டம், நேரடி கவுண்ட்டவுன் மற்றும் உங்கள் அட்டவணையைப் பாருங்கள்.";
 "preferences_general_version" = "பதிப்பு %@";
 "preferences_appearance_events_title" = "காலவரிசை";
-"preferences_appearance_events_show_events_for_title" = "நிகழ்வுகளைக் காட்டு";
 "preferences_appearance_events_show_events_for_today_value" = "இன்று";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "இன்றும் நாளை";
 "preferences_appearance_events_all_day_title" = "நாள் முழுவதுமான நிகழ்வுகளைக் காட்டு";
@@ -197,6 +196,11 @@
 "preferences_appearance_events_no_meeting_link_title" = "சந்திப்பு இணைப்பு இல்லாத நிகழ்வுகளைக் காட்டு";
 "status_bar_popover_zoom_in" = "பெரிதாக்கு";
 "status_bar_popover_updating" = "புதுப்பிக்கிறது…";
+"status_bar_popover_previous_day" = "முந்தைய நாள்";
+"status_bar_popover_next_day" = "அடுத்த நாள்";
+"status_bar_popover_loading" = "ஏற்றுகிறது…";
+"status_bar_popover_day_load_failed" = "இந்த நாளை ஏற்ற முடியவில்லை";
+"preferences_appearance_status_bar_next_event_period_title" = "அடுத்த கூட்டம் இதிலிருந்து";
 "status_bar_popover_more" = "மேலும்";
 "status_bar_popover_open_google_calendar" = "Google Calendar-ஐத் திற";
 "status_bar_popover_open_fantastical" = "Fantastical-ஐத் திற";

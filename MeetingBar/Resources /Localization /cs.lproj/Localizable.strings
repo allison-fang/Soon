@@ -136,7 +136,6 @@
 "preferences_appearance_events_all_day_title" = "Zobrazit celodenní události";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "Dnes a zítra";
 "preferences_appearance_events_show_events_for_today_value" = "Dnes";
-"preferences_appearance_events_show_events_for_title" = "Období zobrazení událostí";
 
 // MARK: - Preferences Appearance
 
@@ -252,6 +251,11 @@
 "preferences_calendars_remove_missing" = "Odebrat";
 "status_bar_popover_zoom_in" = "Zvětšit";
 "status_bar_popover_updating" = "Aktualizace…";
+"status_bar_popover_previous_day" = "Předchozí den";
+"status_bar_popover_next_day" = "Následující den";
+"status_bar_popover_loading" = "Načítání…";
+"status_bar_popover_day_load_failed" = "Tento den se nepodařilo načíst";
+"preferences_appearance_status_bar_next_event_period_title" = "Další schůzka z";
 "status_bar_popover_more" = "Další";
 "status_bar_popover_open_google_calendar" = "Otevřít Kalendář Google";
 "status_bar_popover_open_fantastical" = "Otevřít Fantastical";

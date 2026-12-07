@@ -65,6 +65,8 @@ final class StatusBarItemController {
     var stackedHostingView: NSHostingView<StatusBarStackedTitleView>?
 
     private var dependencies = StatusBarDependencies()
+    /// Kept while Soon runs, so the popover reopens on the last day shown.
+    private(set) var timelineDay: TimelineDay = .today
 
     private var cancellables = Set<AnyCancellable>()
     private var stateCancellable: AnyCancellable?
@@ -89,6 +91,7 @@ final class StatusBarItemController {
 
         popover.model.actions = popoverActions()
         popover.onClockTick = { [weak self] in self?.updateMenu() }
+        popover.onClose = { [weak self] in self?.dependencies.send(.timelineRangeShown(nil)) }
 
         setupDefaultsObservers()
         setupKeyboardShortcuts()
@@ -153,6 +156,7 @@ final class StatusBarItemController {
         guard let button = statusItem.button else { return }
 
         popover.isFantasticalInstalled = checkIsFantasticalInstalled()
+        dependencies.send(.timelineRangeShown(timelineDay.interval(now: Date(), calendar: .current)))
         let state = menuState()
         popover.timeFormat = state.timeFormat
         popover.update(StatusBarPopoverPresenter.presentation(for: state, now: Date()))
@@ -328,7 +332,7 @@ final class StatusBarItemController {
     private func menuState(now: Date = Date()) -> StatusBarMenuState {
         var appState = dependencies.appState()
         appState.events = events
-        var state = StatusBarMenuState.make(from: appState, now: now)
+        var state = StatusBarMenuState.make(from: appState, now: now, day: timelineDay)
         state.isFantasticalInstalled = popover.isFantasticalInstalled
         return state
     }
@@ -381,6 +385,12 @@ final class StatusBarItemController {
             },
             performNotice: { [weak self] action in self?.perform(action) },
             refresh: { [weak self] in self?.dependencies.send(.refreshCalendars) },
+            showPreviousDay: { [weak self] in self?.stepTimelineDay(by: -1) },
+            showNextDay: { [weak self] in self?.stepTimelineDay(by: 1) },
+            showToday: { [weak self] in
+                self?.showTimelineDay(.today)
+                DispatchQueue.main.async { self?.popover.model.scrollToNow() }
+            },
             openPreferences: { [weak self] in
                 self?.popover.close()
                 self?.dependencies.openPreferences()
@@ -394,6 +404,17 @@ final class StatusBarItemController {
                 self?.dependencies.quit()
             }
         )
+    }
+
+    func stepTimelineDay(by days: Int) {
+        showTimelineDay(timelineDay.stepped(by: days, now: Date(), calendar: .current))
+    }
+
+    func showTimelineDay(_ day: TimelineDay) {
+        timelineDay = day
+        guard popover.isOpen else { return }
+        dependencies.send(.timelineRangeShown(day.interval(now: Date(), calendar: .current)))
+        updateMenu()
     }
 
     /*

@@ -578,6 +578,66 @@ final class StatusBarItemControllerPresentationTests: BaseTestCase {
         XCTAssertNil(Defaults[.timelineZoom])
     }
 
+    func test_timelineRemembersItsDayUntilTodayIsChosen() throws {
+        configureStatusBarDefaults()
+        let controller = StatusBarItemController()
+        defer {
+            controller.popover.close()
+            NSStatusBar.system.removeStatusItem(controller.statusItem)
+        }
+        var shownRanges: [DateInterval?] = []
+        controller.configure(dependencies: StatusBarDependencies(
+            appState: {
+                var state = AppState()
+                state.selectedCalendarIDs = [Self.calendarID]
+                return state
+            },
+            send: { action in
+                if case .timelineRangeShown(let range) = action { shownRanges.append(range) }
+            }
+        ))
+        let today = TimelineDay.today.interval(now: Date(), calendar: .current)
+        let next = TimelineDay.today.stepped(by: 1, now: Date(), calendar: .current)
+
+        controller.openMenu()
+        XCTAssertTrue(try openPanel().onKeyDown?(try key("", keyCode: 124)) == true)
+        XCTAssertEqual(controller.timelineDay, next)
+        XCTAssertEqual(controller.popover.model.presentation.days.first?.isToday, false)
+
+        controller.openMenu()
+        controller.openMenu()
+        XCTAssertEqual(controller.timelineDay, next)
+        XCTAssertEqual(shownRanges, [
+            today,
+            next.interval(now: Date(), calendar: .current),
+            nil,
+            next.interval(now: Date(), calendar: .current)
+        ])
+
+        XCTAssertTrue(try openPanel().onKeyDown?(try key("t", keyCode: 17)) == true)
+        XCTAssertEqual(controller.timelineDay, .today)
+
+        XCTAssertTrue(try openPanel().onKeyDown?(try key("", keyCode: 123)) == true)
+        XCTAssertEqual(controller.timelineDay, .today.stepped(by: -1, now: Date(), calendar: .current))
+        controller.popover.model.actions.showToday()
+        XCTAssertEqual(controller.timelineDay, .today)
+    }
+
+    private func key(_ character: String, keyCode: UInt16) throws -> NSEvent {
+        try XCTUnwrap(NSEvent.keyEvent(
+            with: .keyDown,
+            location: .zero,
+            modifierFlags: [],
+            timestamp: 0,
+            windowNumber: 0,
+            context: nil,
+            characters: character,
+            charactersIgnoringModifiers: character,
+            isARepeat: false,
+            keyCode: keyCode
+        ))
+    }
+
     private func openPanel() throws -> StatusBarPanel {
         try XCTUnwrap(NSApp.windows.compactMap { $0 as? StatusBarPanel }.first { $0.isVisible && $0.canBecomeKey })
     }

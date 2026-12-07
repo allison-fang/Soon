@@ -33,16 +33,25 @@ enum StatusBarProviderWarning: Equatable {
     case refreshFailed
 }
 
+/// Whether the shown day's events are known yet.
+enum TimelineDayStatus: Equatable {
+    case loading
+    case loaded
+    case failed
+}
+
 /// Value-typed snapshot of everything the status bar popover needs to render
 /// without reading `Defaults` or reaching through singletons.
 ///
 /// Built by `StatusBarMenuState.make(...)` and consumed by `StatusBarPopoverPresenter`.
 /// Must not import AppKit or UserNotifications.
 struct StatusBarMenuState: Equatable {
-    // MARK: - Events (split by day)
+    // MARK: - Events
 
-    var todayEvents: [MBEvent] = []
-    var tomorrowEvents: [MBEvent] = []
+    /// Start of the day the timeline shows.
+    var day: Date = Calendar.current.startOfDay(for: Date())
+    var dayEvents: [MBEvent] = []
+    var dayStatus: TimelineDayStatus = .loaded
     var nextEvent: MBEvent?
 
     // MARK: - Provider
@@ -91,12 +100,14 @@ extension StatusBarMenuState {
     static func make(
         from appState: AppState,
         settings: AppSettings = .current,
-        now: Date = Date()
+        now: Date = Date(),
+        day: TimelineDay = .today
     ) -> StatusBarMenuState {
         makeSnapshot(
             appState: appState,
             settings: settings,
-            now: now
+            now: now,
+            day: day
         )
     }
 
@@ -113,28 +124,22 @@ extension StatusBarMenuState {
         return makeSnapshot(
             appState: appState,
             settings: settings,
-            now: Date()
+            now: Date(),
+            day: .today
         )
     }
 
     private static func makeSnapshot(
         appState: AppState,
         settings: AppSettings,
-        now: Date
+        now: Date,
+        day: TimelineDay
     ) -> StatusBarMenuState {
         let events = appState.events
         let activeProvider = appState.activeProvider
         let providerHealth = appState.providerHealth
         let selectedCalendarIDs = appState.selectedCalendarIDs
-        let today = Calendar.current.startOfDay(for: now)
-        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: today)!
-
-        let todayEvents = events.filter {
-            Calendar.current.isDate($0.startDate, inSameDayAs: today)
-        }
-        let tomorrowEvents = events.filter {
-            Calendar.current.isDate($0.startDate, inSameDayAs: tomorrow)
-        }
+        let (dayEvents, dayStatus) = eventsShown(on: day, appState: appState, settings: settings, now: now)
 
         let selectedCount = selectedCalendarIDs.count
         let nextEvent = events.nextEvent(settings: EventSelectionSettings(settings.events), now: now)
@@ -145,8 +150,9 @@ extension StatusBarMenuState {
         )
 
         return StatusBarMenuState(
-            todayEvents: todayEvents,
-            tomorrowEvents: tomorrowEvents,
+            day: day.start(now: now, calendar: .current),
+            dayEvents: dayEvents,
+            dayStatus: dayStatus,
             nextEvent: nextEvent,
             activeProvider: activeProvider,
             providerHealth: providerHealth,
@@ -167,6 +173,35 @@ extension StatusBarMenuState {
             hasSelectedCalendars: selectedCount > 0,
             timeFormat: Defaults[.timeFormat]
         )
+    }
+
+    /// A day in the refresh window shows the refreshed events; any other day
+    /// waits for its own fetch.
+    private static func eventsShown(
+        on day: TimelineDay,
+        appState: AppState,
+        settings: AppSettings,
+        now: Date
+    ) -> ([MBEvent], TimelineDayStatus) {
+        let calendar = Calendar.current
+        let interval = day.interval(now: now, calendar: calendar)
+        let window = EventSelectionSettings(settings.events).period.refreshWindow(now: now, calendar: calendar)
+        let source: [MBEvent]
+        let status: TimelineDayStatus
+        if window.encloses(interval) {
+            source = appState.events
+            status = .loaded
+        } else if let browsed = appState.browsed, browsed.range == interval {
+            source = browsed.events
+            switch browsed.status {
+            case .loading: status = browsed.events.isEmpty ? .loading : .loaded
+            case .loaded: status = .loaded
+            case .failed: status = .failed
+            }
+        } else {
+            return ([], .loading)
+        }
+        return (source.filter { calendar.isDate($0.startDate, inSameDayAs: interval.start) }, status)
     }
 
     /// An account whose login can read events but not answer them. Its
