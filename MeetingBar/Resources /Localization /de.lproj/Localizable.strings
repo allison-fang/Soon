@@ -58,6 +58,7 @@
 // MARK: - Preferences Appearance
 
 "preferences_appearance_events_title" = "Zeitleiste";
+"preferences_appearance_week_start_title" = "Woche beginnt am";
 "preferences_general_shortcut_open_menu" = "Menü öffnen:";
 "preferences_general_option_preferred_language_system_value" = "System";
 "preferences_general_option_preferred_language_title" = "Sprache:";

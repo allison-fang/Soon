@@ -43,6 +43,7 @@
 // MARK: - Preferences Appearance
 
 "preferences_appearance_events_title" = "Cronología";
+"preferences_appearance_week_start_title" = "La semana empieza el";
 "preferences_appearance_events_show_events_for_today_value" = "Hoy";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "Hoy y mañana";
 "preferences_appearance_events_all_day_title" = "Mostrar eventos de todo el día";

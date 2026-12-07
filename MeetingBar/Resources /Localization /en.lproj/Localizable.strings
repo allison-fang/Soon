@@ -90,6 +90,7 @@
 // MARK: - Preferences Appearance
 
 "preferences_appearance_events_title" = "Timeline";
+"preferences_appearance_week_start_title" = "Week starts on";
 "preferences_appearance_events_show_events_for_today_value" = "Today";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "Today and tomorrow";
 "preferences_appearance_events_no_meeting_link_title" = "Show events without a meeting link";

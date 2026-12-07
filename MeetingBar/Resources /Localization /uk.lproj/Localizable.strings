@@ -41,6 +41,7 @@
 // MARK: - Preferences Appearance
 
 "preferences_appearance_events_title" = "Часова шкала";
+"preferences_appearance_week_start_title" = "Тиждень починається з";
 "preferences_appearance_events_show_events_for_today_value" = "Сьогодні";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "Сьогодні та завтра";
 "preferences_appearance_events_no_meeting_link_title" = "Показувати події без посилання на зустріч";

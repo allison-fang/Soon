@@ -47,6 +47,27 @@ enum TimelineMode: String, CaseIterable, Sendable {
     }
 }
 
+enum WeekStart: String, CaseIterable, Sendable {
+    case sunday
+    case monday
+
+    /// `Calendar.firstWeekday` numbering: 1 is Sunday.
+    var firstWeekday: Int {
+        switch self {
+        case .sunday: 1
+        case .monday: 2
+        }
+    }
+}
+
+extension Calendar {
+    func startingWeeks(on start: WeekStart) -> Calendar {
+        var calendar = self
+        calendar.firstWeekday = start.firstWeekday
+        return calendar
+    }
+}
+
 extension TimelineDay {
     /// The day itself, or its week from the calendar's first weekday.
     func range(in mode: TimelineMode, now: Date, calendar: Calendar) -> DateInterval {

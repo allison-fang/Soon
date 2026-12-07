@@ -555,28 +555,29 @@ struct StatusBarPopoverView: View {
         .padding(.trailing, metrics.trailingInset)
     }
 
-    /// In a week, the line is solid across today's column only.
+    /// In a week, the line marks only today's column: other days aren't at
+    /// this time. The pill stays with the hour labels; when today is the
+    /// first column the line reaches it, and otherwise starts at a dot.
     private func nowIndicator(_ now: TimelineNowIndicator, column: Int? = nil) -> some View {
         HStack(spacing: 0) {
-            Text(now.text)
-                .font(.system(size: 10, weight: .semibold).monospacedDigit())
-                .foregroundColor(.white)
-                .lineLimit(1)
-                .fixedSize()
-                .padding(.horizontal, 5)
-                .frame(height: 14)
-                .background(Capsule().fill(Color.red))
+            nowPill(now.text)
                 .frame(width: TimelineGrid.gutter - 8, alignment: .trailing)
             if let column {
-                ZStack(alignment: .leading) {
-                    Rectangle()
-                        .fill(Color.red.opacity(0.35))
-                        .frame(height: 1)
+                let reachesPill = column == 0
+                let dot: CGFloat = 7
+                HStack(spacing: 0) {
+                    if !reachesPill {
+                        Circle()
+                            .fill(Color.red)
+                            .frame(width: dot, height: dot)
+                    }
                     Rectangle()
                         .fill(Color.red)
-                        .frame(width: metrics.weekColumnWidth, height: 1.5)
-                        .padding(.leading, 8 + metrics.weekColumnWidth * CGFloat(column))
+                        .frame(height: 1.5)
                 }
+                .frame(width: metrics.weekColumnWidth + (reachesPill ? 8 : dot / 2))
+                .padding(.leading, reachesPill ? 0 : 8 + metrics.weekColumnWidth * CGFloat(column) - dot / 2)
+                .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 Rectangle()
                     .fill(Color.red)
@@ -590,6 +591,17 @@ struct StatusBarPopoverView: View {
         .padding(.top, CGFloat(now.offset) - 7)
         .padding(.trailing, metrics.trailingInset)
         .allowsHitTesting(false)
+    }
+
+    private func nowPill(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 10, weight: .semibold).monospacedDigit())
+            .foregroundColor(.white)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 5)
+            .frame(height: 14)
+            .background(Capsule().fill(Color.red))
     }
 
     // MARK: - Week

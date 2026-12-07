@@ -23,6 +23,7 @@
 "preferences_general_meeting_bar_description" = "Uma app de reuniões para a barra de menus do Mac. Veja a sua próxima reunião, uma contagem decrescente em direto e a sua agenda.";
 "preferences_general_version" = "Versão %@";
 "preferences_appearance_events_title" = "Cronologia";
+"preferences_appearance_week_start_title" = "A semana começa ao";
 "preferences_appearance_events_show_events_for_today_value" = "Hoje";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "Hoje e amanhã";
 "preferences_appearance_events_all_day_title" = "Mostrar eventos de dia inteiro";

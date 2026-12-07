@@ -44,6 +44,7 @@
 // MARK: - Preferences Appearance
 
 "preferences_appearance_events_title" = "Linha do tempo";
+"preferences_appearance_week_start_title" = "A semana começa no";
 "preferences_appearance_events_show_events_for_today_value" = "Hoje";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "Hoje e amanhã";
 "preferences_appearance_events_all_day_title" = "Mostrar eventos de dia inteiro";

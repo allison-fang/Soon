@@ -31,6 +31,7 @@ struct EventsSection: View {
     @Default(.showTentativeEvents) var showTentativeEvents
     @Default(.showCardGuests) var showCardGuests
     @Default(.showCardDescription) var showCardDescription
+    @Default(.weekStart) var weekStart
 
     var body: some View {
         Section(header: Text("preferences_appearance_events_title".loco())) {
@@ -71,6 +72,21 @@ struct EventsSection: View {
             Toggle(preferenceLabel("preferences_appearance_show_guests_title"), isOn: $showCardGuests)
             Toggle(preferenceLabel("preferences_appearance_show_description_title"), isOn: $showCardDescription)
         }
+
+        Section {
+            Picker(preferenceLabel("preferences_appearance_week_start_title"), selection: $weekStart) {
+                ForEach(WeekStart.allCases, id: \.self) { start in
+                    Text(weekdayName(start)).tag(start)
+                }
+            }
+            .pickerStyle(.radioGroup)
+        }
+    }
+
+    private func weekdayName(_ start: WeekStart) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = I18N.instance.locale
+        return formatter.standaloneWeekdaySymbols[start.firstWeekday - 1]
     }
 }
 

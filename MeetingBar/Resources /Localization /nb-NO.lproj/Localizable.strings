@@ -150,6 +150,7 @@
 // MARK: - Preferences Appearance
 
 "preferences_appearance_events_title" = "Tidslinje";
+"preferences_appearance_week_start_title" = "Uken starter på";
 "preferences_general_shortcut_join_next" = "Ta del i neste møte:";
 "preferences_general_shortcut_open_menu" = "Åpne meny:";
 "preferences_general_option_preferred_language_system_value" = "System";

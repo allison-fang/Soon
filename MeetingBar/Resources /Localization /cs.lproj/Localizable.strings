@@ -140,6 +140,7 @@
 // MARK: - Preferences Appearance
 
 "preferences_appearance_events_title" = "Časová osa";
+"preferences_appearance_week_start_title" = "Týden začíná v";
 "preferences_general_meeting_bar_description" = "Aplikace pro schůzky v řádku nabídek Macu. Uvidíte svou další schůzku, živé odpočítávání a svůj program.";
 "preferences_general_version" = "Verze %@";
 "preferences_general_shortcut_toggle_meeting_name_visibility" = "Přepnout zobrazení názvu v řádku nabídek:";

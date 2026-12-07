@@ -300,8 +300,20 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
         return settings
     }
 
-    private func weekRange(_ day: TimelineDay = .today) -> DateInterval {
-        day.range(in: .week, now: now, calendar: .current)
+    private func weekRange(_ day: TimelineDay = .today, startingOn start: WeekStart? = nil) -> DateInterval {
+        let calendar = Calendar.current.startingWeeks(on: start ?? weekSettings.menu.weekStart)
+        return day.range(in: .week, now: now, calendar: calendar)
+    }
+
+    func testWeekStartsOnTheChosenDay() throws {
+        for start in WeekStart.allCases {
+            var settings = weekSettings
+            settings.menu.weekStart = start
+            let first = try XCTUnwrap(presentation([], settings: settings).days.first)
+
+            XCTAssertEqual(Calendar.current.component(.weekday, from: first.id), start.firstWeekday)
+            XCTAssertEqual(first.id, weekRange(startingOn: start).start)
+        }
     }
 
     func testWeekShowsEveryDayOnOneGrid() throws {

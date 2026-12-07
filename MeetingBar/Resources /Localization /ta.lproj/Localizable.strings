@@ -36,6 +36,7 @@
 "preferences_general_meeting_bar_description" = "Mac மெனு பட்டிக்கான கூட்டப் பயன்பாடு. உங்கள் அடுத்த கூட்டம், நேரடி கவுண்ட்டவுன் மற்றும் உங்கள் அட்டவணையைப் பாருங்கள்.";
 "preferences_general_version" = "பதிப்பு %@";
 "preferences_appearance_events_title" = "காலவரிசை";
+"preferences_appearance_week_start_title" = "வாரம் தொடங்கும் நாள்";
 "preferences_appearance_events_show_events_for_today_value" = "இன்று";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "இன்றும் நாளை";
 "preferences_appearance_events_all_day_title" = "நாள் முழுவதுமான நிகழ்வுகளைக் காட்டு";

@@ -642,7 +642,7 @@ final class StatusBarItemControllerPresentationTests: BaseTestCase {
                 if case .timelineRangeShown(let range) = action { shownRanges.append(range) }
             }
         ))
-        let calendar = Calendar.current
+        let calendar = Calendar.current.startingWeeks(on: Defaults[.weekStart])
 
         controller.openMenu()
         XCTAssertTrue(try openPanel().onKeyDown?(try key("w", keyCode: 13)) == true)

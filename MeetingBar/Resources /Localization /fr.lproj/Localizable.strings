@@ -136,6 +136,7 @@
 // MARK: - Preferences Appearance
 
 "preferences_appearance_events_title" = "Chronologie";
+"preferences_appearance_week_start_title" = "La semaine commence le";
 "preferences_general_meeting_bar_description" = "Une app de réunions pour la barre des menus du Mac. Voyez votre prochaine réunion, un compte à rebours en direct et votre agenda.";
 "preferences_general_version" = "Version %@";
 "preferences_general_shortcut_toggle_meeting_name_visibility" = "Basculer la visibilité du titre dans la barre d'état :";

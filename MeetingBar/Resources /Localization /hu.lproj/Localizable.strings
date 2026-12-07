@@ -44,6 +44,7 @@
 "preferences_general_shortcut_open_menu" = "Menü megnyitása:";
 "preferences_general_shortcut_join_next" = "Csatlakozás a következő találkozóhoz:";
 "preferences_appearance_events_title" = "Idővonal";
+"preferences_appearance_week_start_title" = "A hét kezdőnapja";
 "preferences_appearance_events_show_events_for_today_value" = "Ma";
 "preferences_appearance_events_all_day_title" = "Egész napos események megjelenítése";
 "preferences_appearance_events_without_guest_title" = "Vendég nélküli események megjelenítése";

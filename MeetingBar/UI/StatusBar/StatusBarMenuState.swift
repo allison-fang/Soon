@@ -141,7 +141,11 @@ extension StatusBarMenuState {
         let activeProvider = appState.activeProvider
         let providerHealth = appState.providerHealth
         let selectedCalendarIDs = appState.selectedCalendarIDs
-        let range = day.range(in: settings.menu.timelineMode, now: now, calendar: .current)
+        let range = day.range(
+            in: settings.menu.timelineMode,
+            now: now,
+            calendar: Calendar.current.startingWeeks(on: settings.menu.weekStart)
+        )
         let (dayEvents, dayStatus) = eventsShown(in: range, appState: appState, settings: settings, now: now)
 
         let selectedCount = selectedCalendarIDs.count

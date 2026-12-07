@@ -24,6 +24,7 @@
 // MARK: - Preferences Appearance
 
 "preferences_appearance_events_title" = "Tijdlijn";
+"preferences_appearance_week_start_title" = "Week begint op";
 "preferences_appearance_events_all_day_title" = "Hele-dagactiviteiten tonen";
 "preferences_appearance_events_past_title" = "Afgelopen activiteiten tonen";
 "preferences_appearance_events_pending_title" = "Openstaande activiteiten tonen";

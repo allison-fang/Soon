@@ -45,6 +45,7 @@
 
 
 "preferences_appearance_events_title" = "タイムライン";
+"preferences_appearance_week_start_title" = "週の始まり";
 "preferences_appearance_events_show_events_for_today_value" = "今日";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "今日と明日";
 "preferences_appearance_events_all_day_title" = "終日イベントを表示";

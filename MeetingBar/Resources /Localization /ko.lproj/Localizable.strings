@@ -16,6 +16,7 @@
 "preferences_general_shortcut_join_from_clipboard" = "클립보드의 회의 참석:";
 "preferences_general_shortcut_toggle_meeting_name_visibility" = "메뉴 막대에서 제목 표시 토글:";
 "preferences_appearance_events_title" = "타임라인";
+"preferences_appearance_week_start_title" = "주 시작 요일";
 "preferences_appearance_events_show_events_for_today_value" = "오늘";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "내일까지";
 "preferences_appearance_events_all_day_title" = "종일 이벤트 표시";

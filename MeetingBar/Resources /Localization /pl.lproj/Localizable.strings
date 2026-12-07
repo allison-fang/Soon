@@ -41,6 +41,7 @@
 // MARK: - Preferences Appearance
 
 "preferences_appearance_events_title" = "Oś czasu";
+"preferences_appearance_week_start_title" = "Tydzień zaczyna się w";
 "preferences_appearance_events_show_events_for_today_value" = "Dzisiaj";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "Dziś i jutro";
 "preferences_appearance_events_all_day_title" = "Pokaż wydarzenia całodniowe";

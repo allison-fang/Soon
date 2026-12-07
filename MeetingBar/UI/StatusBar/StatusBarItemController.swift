@@ -103,7 +103,7 @@ final class StatusBarItemController {
             keys: .statusbarEventTitleLength, .eventTimeFormat,
             .eventTitleIconFormat, .showEventMaxTimeUntilEventThreshold,
             .showEventMaxTimeUntilEventEnabled,
-            .timeFormat, .timelineZoom,
+            .timeFormat, .timelineZoom, .weekStart,
             .pastEventsAppereance, .declinedEventsAppereance,
             .eventTitleFormat,
             .showCardGuests, .showCardDescription,
@@ -425,7 +425,11 @@ final class StatusBarItemController {
     }
 
     private var timelineRange: DateInterval {
-        timelineDay.range(in: Defaults[.timelineMode], now: Date(), calendar: .current)
+        timelineDay.range(
+            in: Defaults[.timelineMode],
+            now: Date(),
+            calendar: Calendar.current.startingWeeks(on: Defaults[.weekStart])
+        )
     }
 
     /*

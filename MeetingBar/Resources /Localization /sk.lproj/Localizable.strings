@@ -78,6 +78,7 @@
 // MARK: - Preferences Appearance
 
 "preferences_appearance_events_title" = "Časová os";
+"preferences_appearance_week_start_title" = "Týždeň začína v";
 "preferences_appearance_events_without_guest_title" = "Zobraziť udalosti bez hostí";
 "preferences_appearance_events_pending_title" = "Zobraziť čakajúce udalosti";
 "preferences_appearance_events_declined_title" = "Zobraziť odmietnuté udalosti";

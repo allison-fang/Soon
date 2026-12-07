@@ -40,6 +40,7 @@
 // MARK: - Preferences Appearance
 
 "preferences_appearance_events_title" = "Timeline";
+"preferences_appearance_week_start_title" = "La settimana inizia di";
 "preferences_appearance_events_show_events_for_today_value" = "Oggi";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "Oggi e domani";
 "preferences_appearance_events_all_day_title" = "Mostra eventi di tutto il giorno";

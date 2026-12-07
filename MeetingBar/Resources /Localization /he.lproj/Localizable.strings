@@ -124,6 +124,7 @@
 // MARK: - Preferences Appearance
 
 "preferences_appearance_events_title" = "ציר זמן";
+"preferences_appearance_week_start_title" = "השבוע מתחיל ביום";
 "preferences_appearance_status_bar_icon_specific_icon_value" = " סמל מוכוון אירוע (למשל MS Teams)";
 "preferences_appearance_status_bar_title_shorten_stepper" = "%d תווים";
 "preferences_appearance_status_bar_next_event_stepper" = "%d דקות";
