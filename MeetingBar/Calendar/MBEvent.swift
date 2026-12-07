@@ -53,6 +53,12 @@ public enum MBEventResponse: Sendable, CaseIterable {
     }
 }
 
+/// Which occurrences of a repeating event an answer covers.
+public enum MBEventResponseScope: Sendable {
+    case thisEvent
+    case allEvents
+}
+
 public struct MBEventAttendee: Hashable, Sendable {
     public let name: String
     public let email: String?
@@ -201,6 +207,15 @@ public struct MBEvent: Identifiable, Hashable, Sendable {
 }
 
 extension MBEvent {
+    /// Whether answering `event` for `scope` also answers this one: the same
+    /// calendar's copy, and for all events, any occurrence of its series.
+    func isAnswered(by event: MBEvent, scope: MBEventResponseScope) -> Bool {
+        guard calendar.id == event.calendar.id else { return false }
+        if id == event.id { return true }
+        guard scope == .allEvents, let recurrenceSeries else { return false }
+        return recurrenceSeries == event.recurrenceSeries
+    }
+
     /// This event as it reads once the user's answer is saved.
     func responding(_ response: MBEventResponse) -> MBEvent {
         var event = self

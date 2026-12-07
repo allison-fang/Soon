@@ -268,6 +268,16 @@
 "status_bar_details_view_confirmation" = "查看确认信息";
 "status_bar_details_rsvp" = "待回复";
 "status_bar_details_rsvp_failed" = "无法发送你的回复，请重试。";
+"status_bar_details_rsvp_question" = "参加吗？";
+"status_bar_details_rsvp_yes" = "是";
+"status_bar_details_rsvp_no" = "否";
+"status_bar_details_rsvp_maybe" = "可能";
+"status_bar_details_rsvp_scope_title" = "将“%@”应用于";
+"status_bar_details_rsvp_scope_this" = "此活动";
+"status_bar_details_rsvp_scope_all" = "所有活动";
+"status_bar_details_rsvp_back" = "返回";
+"status_bar_details_rsvp_send" = "发送回复";
+"status_bar_details_rsvp_next" = "下一步";
 
 // MARK: - Event details repeat rule
 "status_bar_details_duration_repeat" = "%1$@，%2$@";

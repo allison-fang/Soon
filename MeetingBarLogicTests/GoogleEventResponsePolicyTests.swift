@@ -59,6 +59,22 @@ final class GoogleEventResponsePolicyTests: XCTestCase {
         XCTAssertEqual(attendees, [["email": "guest@example.com", "responseStatus": "tentative"]])
     }
 
+    func testAnswerGoesToTheOccurrenceOrItsSeries() {
+        XCTAssertEqual(
+            GoogleEventResponsePolicy.targetEventID(
+                occurrenceID: "abc123_20261203T170000Z", seriesID: "abc123", allEvents: false
+            ),
+            "abc123_20261203T170000Z"
+        )
+        XCTAssertEqual(
+            GoogleEventResponsePolicy.targetEventID(
+                occurrenceID: "abc123_20261203T170000Z", seriesID: "abc123", allEvents: true
+            ),
+            "abc123"
+        )
+        XCTAssertNil(GoogleEventResponsePolicy.targetEventID(occurrenceID: "single", seriesID: nil, allEvents: true))
+    }
+
     func testRequestEscapesCalendarIDs() throws {
         let request = try GoogleEventResponsePolicy.request(
             calendarID: "team#1@group.calendar.google.com",

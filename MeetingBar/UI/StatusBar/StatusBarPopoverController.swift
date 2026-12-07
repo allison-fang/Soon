@@ -93,6 +93,7 @@ final class StatusBarPopoverController {
         didSet { model.pinnedEventID = pinnedEventID }
     }
     private var hoveredEventID: String?
+    private var responseDraft: EventResponseDraft?
     private var pendingDetailsChange: DispatchWorkItem?
     /// When the popover last closed, by the event clock.
     private var closeTime: TimeInterval?
@@ -406,6 +407,9 @@ final class StatusBarPopoverController {
         else { return }
         model.actions.loadDetails(event.event)
 
+        if responseDraft?.eventID != eventID {
+            responseDraft = nil
+        }
         let metrics = metrics
         let content = EventDetailsView(
             event: event,
@@ -413,7 +417,11 @@ final class StatusBarPopoverController {
             timeFormat: timeFormat,
             isFantasticalInstalled: isFantasticalInstalled,
             actions: model.actions,
-            visibility: model.presentation.detailsVisibility
+            visibility: model.presentation.detailsVisibility,
+            responseDraft: responseDraft,
+            onResponseDraftChange: { [weak self] draft in
+                self?.responseDraftChanged(draft, eventID: eventID)
+            }
         )
         let fitted = content.fitted(
             maxHeight: min(Self.detailsMaxHeight, screen.visibleFrame.height - 16)
@@ -440,6 +448,17 @@ final class StatusBarPopoverController {
         detailsEvent = event
     }
 
+    /// The card resizes the panel, so it is rebuilt and refitted. An open
+    /// card pins the details, so moving the pointer away can't lose it.
+    private func responseDraftChanged(_ draft: EventResponseDraft?, eventID: String) {
+        pendingDetailsChange?.cancel()
+        responseDraft = draft
+        if draft != nil {
+            pinnedEventID = eventID
+        }
+        showDetails(eventID: eventID)
+    }
+
     private func makeDetailsPanel() -> StatusBarPanel {
         let details = StatusBarPanel(acceptsKey: false)
         detailsPanel = details
@@ -451,6 +470,7 @@ final class StatusBarPopoverController {
         detailsPanel = nil
         detailsEvent = nil
         pinnedEventID = nil
+        responseDraft = nil
     }
 
     // MARK: - Keyboard
@@ -464,7 +484,11 @@ final class StatusBarPopoverController {
         case StatusBarPopoverKey.upArrow:
             moveHighlight(by: -1)
         case StatusBarPopoverKey.escape:
-            close()
+            if let eventID = responseDraft?.eventID {
+                responseDraftChanged(nil, eventID: eventID)
+            } else {
+                close()
+            }
         case StatusBarPopoverKey.returnKey, StatusBarPopoverKey.keypadEnter:
             if let event = highlightedEvent, event.canJoin {
                 model.actions.join(event.event)
