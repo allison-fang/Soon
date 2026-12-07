@@ -321,3 +321,24 @@
 "status_bar_details_view_confirmation" = "Переглянути підтвердження";
 "status_bar_details_rsvp" = "Потрібна відповідь";
 "status_bar_details_rsvp_failed" = "Не вдалося надіслати відповідь. Спробуйте ще раз.";
+
+// MARK: - Event details repeat rule
+"status_bar_details_duration_repeat" = "%1$@, %2$@";
+"status_bar_details_repeat_daily" = "щодня";
+"status_bar_details_repeat_every_days" = "кожні %@ дні";
+"status_bar_details_repeat_weekly_on" = "щотижня: %@";
+"status_bar_details_repeat_every_weeks_on" = "кожні %1$@ тижні: %2$@";
+"status_bar_details_repeat_every_weekday" = "щобудня";
+"status_bar_details_repeat_monthly_on_day" = "щомісяця %@-го числа";
+"status_bar_details_repeat_every_months_on_day" = "кожні %1$@ місяці %2$@-го числа";
+"status_bar_details_repeat_monthly_on_nth_weekday" = "щомісяця: %1$@ %2$@";
+"status_bar_details_repeat_every_months_on_nth_weekday" = "кожні %1$@ місяці: %2$@ %3$@";
+"status_bar_details_repeat_annually_on" = "щороку %@";
+"status_bar_details_repeat_every_years_on" = "кожні %1$@ роки %2$@";
+"status_bar_details_repeat_first" = "перший";
+"status_bar_details_repeat_second" = "другий";
+"status_bar_details_repeat_third" = "третій";
+"status_bar_details_repeat_fourth" = "четвертий";
+"status_bar_details_repeat_last" = "останній";
+"status_bar_details_repeat_until" = "%1$@, до %2$@";
+"status_bar_details_repeat_times" = "%1$@, %2$@ разів";

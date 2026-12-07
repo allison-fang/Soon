@@ -95,6 +95,7 @@ final class GoogleAuthorizationFlowSlot {
 final class GCEventStore: NSObject,
                            MultiAccountEventStore,
                            EventResponding,
+                           RecurrenceFetching,
                            @preconcurrency OIDExternalUserAgent {
 
     // MARK: Static constants
@@ -470,6 +471,33 @@ final class GCEventStore: NSObject,
         }
     }
 
+    func recurrenceRule(for event: MBEvent) async throws -> RecurrenceRule? {
+        guard let series = event.recurrenceSeries,
+              let accountEmail = event.calendar.email,
+              let account = sessions.first(where: { $0.key == GoogleAccountKey.make(email: accountEmail) }),
+              account.hasReusableSession
+        else { return nil }
+        let session = Self.session
+        let client = GoogleCalendarHTTPClient(
+            transport: { request in try await session.data(for: request) },
+            accessToken: { forceRefresh in
+                try await account.validAccessToken(forceRefresh: forceRefresh)
+            }
+        )
+        let item = try await client.fetchObject(try Self.seriesURL(series), calendarID: series.calendarID)
+        return (item["recurrence"] as? [String]).flatMap(RecurrenceRule.parse(googleRecurrence:))
+    }
+
+    static func seriesURL(_ series: RecurrenceSeriesKey) throws -> URL {
+        var comps = URLComponents()
+        comps.scheme = "https"
+        comps.host = "www.googleapis.com"
+        comps.path = "/calendar/v3/calendars/\(series.calendarID)/events/\(series.seriesID)"
+        comps.queryItems = [.init(name: "fields", value: "recurrence")]
+        guard let url = comps.url else { throw URLError(.badURL) }
+        return url
+    }
+
     /// Uses `meetingIdentifier`, Google's own event id: `id` gets the calendar
     /// appended when a meeting shows on several selected calendars, and Google
     /// answers 404 for that.
@@ -835,6 +863,9 @@ final class GCEventStore: NSObject,
                 sourceURL: ((item["source"] as? [String: Any])?["url"] as? String).flatMap(URL.init(string:))
             )
             event.canRespond = canRespond(to: event)
+            event.recurrenceSeries = (item["recurringEventId"] as? String).map {
+                RecurrenceSeriesKey(calendarID: calendar.id, seriesID: $0)
+            }
             return event
         }
 

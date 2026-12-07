@@ -32,6 +32,8 @@ final class AppModelTestHarness {
     private(set) var snoozedEvents: [(id: String, action: NotificationEventTimeAction)] = []
     private(set) var eventResponses: [(id: String, response: MBEventResponse)] = []
     var eventResponseError: EventResponseError?
+    private(set) var recurrenceFetches: [RecurrenceSeriesKey] = []
+    var fetchedRecurrenceRule: RecurrenceRule?
     private(set) var completedOnboardingProviders: [EventStoreProvider] = []
     private(set) var openPreferencesCallCount = 0
     private(set) var resumedOAuthURLs: [URL] = []
@@ -136,6 +138,11 @@ final class AppModelTestHarness {
             guard await self.waitForAsyncOperationDelay() else { throw CancellationError() }
             self.eventResponses.append((event.id, response))
             if let error = self.eventResponseError { throw error }
+        },
+        fetchRecurrenceRule: { [weak self] event in
+            guard let self, let series = event.recurrenceSeries else { return nil }
+            self.recurrenceFetches.append(series)
+            return self.fetchedRecurrenceRule
         }
     )
 

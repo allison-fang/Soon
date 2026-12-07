@@ -284,7 +284,7 @@ func mbEvent(from rawEvent: EKEvent, calendar: MBCalendar) -> MBEvent {
     // own id — mirroring Google's per-instance event ids. True duplicates
     // (same item, same start) still share an id, which keeps the id-keyed
     // dedup collapsing them (34293d6) without eating recurring occurrences.
-    return MBEvent(
+    var event = MBEvent(
         id: "\(rawEvent.calendarItemIdentifier):\(Int(rawEvent.startDate.timeIntervalSince1970))",
         meetingIdentifier: rawEvent.calendarItemIdentifier,
         lastModifiedDate: rawEvent.lastModifiedDate,
@@ -302,6 +302,64 @@ func mbEvent(from rawEvent: EKEvent, calendar: MBCalendar) -> MBEvent {
         recurrent: rawEvent.hasRecurrenceRules,
         calendar: calendar
     )
+    if let rules = rawEvent.recurrenceRules, rules.count == 1 {
+        event.recurrenceRule = recurrenceRule(from: rules[0])
+    }
+    return event
+}
+
+/// `nil` for shapes the details panel can't word, as for Google's rules.
+func recurrenceRule(from rule: EKRecurrenceRule) -> RecurrenceRule? {
+    guard rule.setPositions?.isEmpty ?? true,
+          rule.daysOfTheYear?.isEmpty ?? true,
+          rule.weeksOfTheYear?.isEmpty ?? true,
+          rule.monthsOfTheYear?.isEmpty ?? true,
+          rule.interval >= 1
+    else { return nil }
+    let days = rule.daysOfTheWeek ?? []
+    let monthDays = rule.daysOfTheMonth ?? []
+
+    let frequency: RecurrenceRule.Frequency
+    var pattern = RecurrenceRule.Pattern.simple
+    switch rule.frequency {
+    case .daily:
+        guard days.isEmpty, monthDays.isEmpty else { return nil }
+        frequency = .daily
+    case .weekly:
+        guard monthDays.isEmpty, days.allSatisfy({ $0.weekNumber == 0 }) else { return nil }
+        frequency = .weekly
+        if !days.isEmpty {
+            pattern = .weekdays(Set(days.map { $0.dayOfTheWeek.rawValue }))
+        }
+    case .monthly:
+        frequency = .monthly
+        if monthDays.count == 1, days.isEmpty {
+            let day = monthDays[0].intValue
+            guard (1 ... 31).contains(day) else { return nil }
+            pattern = .monthDay(day)
+        } else if days.count == 1, monthDays.isEmpty {
+            let position = days[0].weekNumber
+            guard (1 ... 4).contains(position) || position == -1 else { return nil }
+            pattern = .nthWeekday(position: position, weekday: days[0].dayOfTheWeek.rawValue)
+        } else if !days.isEmpty || !monthDays.isEmpty {
+            return nil
+        }
+    case .yearly:
+        guard days.isEmpty, monthDays.isEmpty else { return nil }
+        frequency = .yearly
+    @unknown default:
+        return nil
+    }
+
+    var end = RecurrenceRule.End.never
+    if let recurrenceEnd = rule.recurrenceEnd {
+        if let date = recurrenceEnd.endDate {
+            end = .until(date)
+        } else if recurrenceEnd.occurrenceCount > 0 {
+            end = .count(recurrenceEnd.occurrenceCount)
+        }
+    }
+    return RecurrenceRule(frequency: frequency, interval: rule.interval, pattern: pattern, end: end)
 }
 
 func eventKitCalendarOpenURL(for identifier: String) -> URL? {

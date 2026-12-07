@@ -265,3 +265,24 @@
 "status_bar_details_view_confirmation" = "확인 보기";
 "status_bar_details_rsvp" = "응답 필요";
 "status_bar_details_rsvp_failed" = "응답을 보내지 못했습니다. 다시 시도하세요.";
+
+// MARK: - Event details repeat rule
+"status_bar_details_duration_repeat" = "%1$@, %2$@";
+"status_bar_details_repeat_daily" = "매일";
+"status_bar_details_repeat_every_days" = "%@일마다";
+"status_bar_details_repeat_weekly_on" = "매주 %@";
+"status_bar_details_repeat_every_weeks_on" = "%1$@주마다 %2$@";
+"status_bar_details_repeat_every_weekday" = "매주 평일";
+"status_bar_details_repeat_monthly_on_day" = "매월 %@일";
+"status_bar_details_repeat_every_months_on_day" = "%1$@개월마다 %2$@일";
+"status_bar_details_repeat_monthly_on_nth_weekday" = "매월 %1$@ %2$@";
+"status_bar_details_repeat_every_months_on_nth_weekday" = "%1$@개월마다 %2$@ %3$@";
+"status_bar_details_repeat_annually_on" = "매년 %@";
+"status_bar_details_repeat_every_years_on" = "%1$@년마다 %2$@";
+"status_bar_details_repeat_first" = "첫째 주";
+"status_bar_details_repeat_second" = "둘째 주";
+"status_bar_details_repeat_third" = "셋째 주";
+"status_bar_details_repeat_fourth" = "넷째 주";
+"status_bar_details_repeat_last" = "마지막 주";
+"status_bar_details_repeat_until" = "%1$@, %2$@까지";
+"status_bar_details_repeat_times" = "%1$@, %2$@회";

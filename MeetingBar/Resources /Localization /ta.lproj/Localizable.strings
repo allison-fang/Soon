@@ -265,3 +265,24 @@
 "status_bar_details_view_confirmation" = "உறுதிப்படுத்தலைக் காண்க";
 "status_bar_details_rsvp" = "பதில் தேவை";
 "status_bar_details_rsvp_failed" = "உங்கள் பதிலை அனுப்ப முடியவில்லை. மீண்டும் முயலவும்.";
+
+// MARK: - Event details repeat rule
+"status_bar_details_duration_repeat" = "%1$@, %2$@";
+"status_bar_details_repeat_daily" = "தினமும்";
+"status_bar_details_repeat_every_days" = "ஒவ்வொரு %@ நாட்களுக்கும்";
+"status_bar_details_repeat_weekly_on" = "வாரந்தோறும் %@";
+"status_bar_details_repeat_every_weeks_on" = "ஒவ்வொரு %1$@ வாரங்களுக்கும் %2$@";
+"status_bar_details_repeat_every_weekday" = "ஒவ்வொரு வார நாளும்";
+"status_bar_details_repeat_monthly_on_day" = "மாதந்தோறும் %@ ஆம் தேதி";
+"status_bar_details_repeat_every_months_on_day" = "ஒவ்வொரு %1$@ மாதங்களுக்கும் %2$@ ஆம் தேதி";
+"status_bar_details_repeat_monthly_on_nth_weekday" = "மாதந்தோறும் %1$@ %2$@";
+"status_bar_details_repeat_every_months_on_nth_weekday" = "ஒவ்வொரு %1$@ மாதங்களுக்கும் %2$@ %3$@";
+"status_bar_details_repeat_annually_on" = "ஆண்டுதோறும் %@";
+"status_bar_details_repeat_every_years_on" = "ஒவ்வொரு %1$@ ஆண்டுகளுக்கும் %2$@";
+"status_bar_details_repeat_first" = "முதல்";
+"status_bar_details_repeat_second" = "இரண்டாவது";
+"status_bar_details_repeat_third" = "மூன்றாவது";
+"status_bar_details_repeat_fourth" = "நான்காவது";
+"status_bar_details_repeat_last" = "கடைசி";
+"status_bar_details_repeat_until" = "%1$@, %2$@ வரை";
+"status_bar_details_repeat_times" = "%1$@, %2$@ முறை";

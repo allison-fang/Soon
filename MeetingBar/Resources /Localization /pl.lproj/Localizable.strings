@@ -316,3 +316,24 @@
 "status_bar_details_view_confirmation" = "Wyświetl potwierdzenie";
 "status_bar_details_rsvp" = "Wymaga odpowiedzi";
 "status_bar_details_rsvp_failed" = "Nie udało się wysłać odpowiedzi. Spróbuj ponownie.";
+
+// MARK: - Event details repeat rule
+"status_bar_details_duration_repeat" = "%1$@, %2$@";
+"status_bar_details_repeat_daily" = "codziennie";
+"status_bar_details_repeat_every_days" = "co %@ dni";
+"status_bar_details_repeat_weekly_on" = "co tydzień w: %@";
+"status_bar_details_repeat_every_weeks_on" = "co %1$@ tyg. w: %2$@";
+"status_bar_details_repeat_every_weekday" = "w każdy dzień roboczy";
+"status_bar_details_repeat_monthly_on_day" = "co miesiąc %@. dnia";
+"status_bar_details_repeat_every_months_on_day" = "co %1$@ mies. %2$@. dnia";
+"status_bar_details_repeat_monthly_on_nth_weekday" = "co miesiąc w %1$@ %2$@";
+"status_bar_details_repeat_every_months_on_nth_weekday" = "co %1$@ mies. w %2$@ %3$@";
+"status_bar_details_repeat_annually_on" = "co roku %@";
+"status_bar_details_repeat_every_years_on" = "co %1$@ lata %2$@";
+"status_bar_details_repeat_first" = "pierwszy";
+"status_bar_details_repeat_second" = "drugi";
+"status_bar_details_repeat_third" = "trzeci";
+"status_bar_details_repeat_fourth" = "czwarty";
+"status_bar_details_repeat_last" = "ostatni";
+"status_bar_details_repeat_until" = "%1$@, do %2$@";
+"status_bar_details_repeat_times" = "%1$@, %2$@ razy";

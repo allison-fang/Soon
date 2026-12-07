@@ -311,3 +311,24 @@
 "status_bar_details_view_confirmation" = "הצגת האישור";
 "status_bar_details_rsvp" = "ממתין לאישור הגעה";
 "status_bar_details_rsvp_failed" = "לא ניתן היה לשלוח את התשובה. נסו שוב.";
+
+// MARK: - Event details repeat rule
+"status_bar_details_duration_repeat" = "%1$@, %2$@";
+"status_bar_details_repeat_daily" = "מדי יום";
+"status_bar_details_repeat_every_days" = "כל %@ ימים";
+"status_bar_details_repeat_weekly_on" = "מדי שבוע ב%@";
+"status_bar_details_repeat_every_weeks_on" = "כל %1$@ שבועות ב%2$@";
+"status_bar_details_repeat_every_weekday" = "כל יום חול";
+"status_bar_details_repeat_monthly_on_day" = "מדי חודש ביום %@";
+"status_bar_details_repeat_every_months_on_day" = "כל %1$@ חודשים ביום %2$@";
+"status_bar_details_repeat_monthly_on_nth_weekday" = "מדי חודש ב%2$@ ה%1$@";
+"status_bar_details_repeat_every_months_on_nth_weekday" = "כל %1$@ חודשים ב%3$@ ה%2$@";
+"status_bar_details_repeat_annually_on" = "מדי שנה ב-%@";
+"status_bar_details_repeat_every_years_on" = "כל %1$@ שנים ב-%2$@";
+"status_bar_details_repeat_first" = "ראשון";
+"status_bar_details_repeat_second" = "שני";
+"status_bar_details_repeat_third" = "שלישי";
+"status_bar_details_repeat_fourth" = "רביעי";
+"status_bar_details_repeat_last" = "אחרון";
+"status_bar_details_repeat_until" = "%1$@, עד %2$@";
+"status_bar_details_repeat_times" = "%1$@, %2$@ פעמים";

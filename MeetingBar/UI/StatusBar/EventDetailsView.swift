@@ -50,6 +50,7 @@ struct EventDetailsView: View {
             start: mbEvent.startDate,
             end: mbEvent.endDate,
             isAllDay: mbEvent.isAllDay,
+            recurrence: event.recurrenceRule,
             timeFormat: timeFormat,
             locale: I18N.instance.locale
         )

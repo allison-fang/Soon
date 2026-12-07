@@ -332,3 +332,24 @@
 "status_bar_details_view_confirmation" = "確認メールを表示";
 "status_bar_details_rsvp" = "出欠未回答";
 "status_bar_details_rsvp_failed" = "返信を送信できませんでした。もう一度お試しください。";
+
+// MARK: - Event details repeat rule
+"status_bar_details_duration_repeat" = "%1$@、%2$@";
+"status_bar_details_repeat_daily" = "毎日";
+"status_bar_details_repeat_every_days" = "%@日ごと";
+"status_bar_details_repeat_weekly_on" = "毎週%@";
+"status_bar_details_repeat_every_weeks_on" = "%1$@週間ごとの%2$@";
+"status_bar_details_repeat_every_weekday" = "毎週平日";
+"status_bar_details_repeat_monthly_on_day" = "毎月%@日";
+"status_bar_details_repeat_every_months_on_day" = "%1$@か月ごとの%2$@日";
+"status_bar_details_repeat_monthly_on_nth_weekday" = "毎月%1$@%2$@";
+"status_bar_details_repeat_every_months_on_nth_weekday" = "%1$@か月ごとの%2$@%3$@";
+"status_bar_details_repeat_annually_on" = "毎年%@";
+"status_bar_details_repeat_every_years_on" = "%1$@年ごとの%2$@";
+"status_bar_details_repeat_first" = "第1";
+"status_bar_details_repeat_second" = "第2";
+"status_bar_details_repeat_third" = "第3";
+"status_bar_details_repeat_fourth" = "第4";
+"status_bar_details_repeat_last" = "最終";
+"status_bar_details_repeat_until" = "%1$@、%2$@まで";
+"status_bar_details_repeat_times" = "%1$@、%2$@回";

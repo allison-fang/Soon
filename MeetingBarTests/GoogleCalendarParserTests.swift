@@ -192,6 +192,7 @@ final class GoogleCalendarParserTests: XCTestCase {
 
         XCTAssertEqual(event?.status, .canceled)
         XCTAssertTrue(event?.recurrent ?? false)
+        XCTAssertEqual(event?.recurrenceSeries, RecurrenceSeriesKey(calendarID: calendar.id, seriesID: "series-1"))
         XCTAssertEqual(event?.attendees.map(\.status) ?? [], [.pending, .tentative, .declined, .unknown])
         XCTAssertEqual(event?.attendees.first?.optional, true)
     }
@@ -313,6 +314,18 @@ final class GoogleCalendarParserTests: XCTestCase {
             GoogleCalendarError.missingItems(url).errorDescription,
             "Google Calendar response did not contain an items array: \(url.absoluteString)"
         )
+    }
+
+    func testSeriesURLAsksOnlyForTheRule() throws {
+        let url = try GCEventStore.seriesURL(
+            RecurrenceSeriesKey(calendarID: "team#holidays@example.com", seriesID: "series-1")
+        )
+
+        XCTAssertNil(url.fragment)
+        XCTAssertTrue(url.absoluteString.contains("/calendar/v3/calendars/team%23holidays@example.com/events/series-1"))
+        XCTAssertEqual(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems, [
+            URLQueryItem(name: "fields", value: "recurrence")
+        ])
     }
 
     func testEventsURLPercentEncodesSpecialCalendarIDCharacters() throws {

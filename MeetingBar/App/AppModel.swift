@@ -53,6 +53,9 @@ struct AppState: Equatable {
     var respondingEventIDs: Set<String> = []
     /// Why an event's latest invitation answer failed, until the next attempt.
     var eventResponseErrors: [String: EventResponseError] = [:]
+    /// Repeat rules of Google series, fetched when an occurrence's details open.
+    /// A series is asked for once a launch; a failed or unwordable answer stays `nil`.
+    var recurrenceRules: [RecurrenceSeriesKey: RecurrenceRule?] = [:]
 
     // MARK: System
 
@@ -145,6 +148,7 @@ enum AppAction {
     case dismissNearestMeeting
     case undismissMeeting(eventID: String)
     case respondToEvent(eventID: String, response: MBEventResponse)
+    case loadRecurrenceRule(eventID: String)
     case clearDismissedMeetings
     case snoozeMeeting(eventID: String, action: NotificationEventTimeAction)
 
@@ -251,6 +255,7 @@ struct AppEnvironment {
     var respondToEvent: @MainActor (MBEvent, MBEventResponse) async throws -> Void = { _, _ in
         throw EventResponseError.failed
     }
+    var fetchRecurrenceRule: @MainActor (MBEvent) async throws -> RecurrenceRule? = { _ in nil }
 
     @MainActor
     static func live(
@@ -342,6 +347,9 @@ struct AppEnvironment {
             clearDeliveredNotifications: { notificationScheduler.clearDeliveredNotifications() },
             respondToEvent: { event, response in
                 try await calendarSync.respond(to: event, with: response)
+            },
+            fetchRecurrenceRule: { event in
+                try await calendarSync.recurrenceRule(for: event)
             }
         )
     }
@@ -452,7 +460,7 @@ final class AppModel: ObservableObject {
             handleAccountAction(action)
         case .notificationResponse, .joinMeeting, .joinNearestMeeting, .dismissMeeting,
              .dismissNearestMeeting, .undismissMeeting, .clearDismissedMeetings,
-             .snoozeMeeting, .respondToEvent:
+             .snoozeMeeting, .respondToEvent, .loadRecurrenceRule:
             handleMeetingAction(action)
         case .onboardingCompleted, .openRoute:
             handleExternalAction(action)
@@ -568,6 +576,25 @@ final class AppModel: ObservableObject {
                 if event(withID: id) == answered {
                     replaceEvent(original)
                 }
+            }
+        }
+    }
+
+    private func loadRecurrenceRule(eventID: String) {
+        guard let event = event(withID: eventID),
+              event.recurrenceRule == nil,
+              let series = event.recurrenceSeries,
+              state.recurrenceRules.index(forKey: series) == nil
+        else { return }
+        state.recurrenceRules[series] = .some(nil)
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                state.recurrenceRules[series] = try await environment.fetchRecurrenceRule(event)
+            } catch {
+                MeetingBarLogger.calendar.error(
+                    "Repeat rule fetch failed: \(String(describing: error), privacy: .private)"
+                )
             }
         }
     }
@@ -733,6 +760,8 @@ final class AppModel: ObservableObject {
             scheduleSnooze(eventID: eventID, action: action)
         case .respondToEvent(let eventID, let response):
             respond(toEventID: eventID, with: response)
+        case .loadRecurrenceRule(let eventID):
+            loadRecurrenceRule(eventID: eventID)
         default:
             break
         }

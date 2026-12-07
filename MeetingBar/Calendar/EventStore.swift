@@ -29,6 +29,13 @@ public extension EventStore {
     func cancelPendingOperations() {}
 }
 
+/// Providers whose occurrences arrive without their series' repeat rule
+/// (Google Calendar, fetched with `singleEvents`).
+public protocol RecurrenceFetching: AnyObject {
+    /// `nil` when the series has no rule the details panel can word.
+    @MainActor func recurrenceRule(for event: MBEvent) async throws -> RecurrenceRule?
+}
+
 /// Extended contract for providers that require explicit sign-in/sign-out flows
 /// (e.g. OAuth-based providers such as Google Calendar).
 public protocol AuthenticatedEventStore: EventStore {

@@ -314,3 +314,24 @@
 "status_bar_details_view_confirmation" = "Zobraziť potvrdenie";
 "status_bar_details_rsvp" = "Čaká na odpoveď";
 "status_bar_details_rsvp_failed" = "Odpoveď sa nepodarilo odoslať. Skúste to znova.";
+
+// MARK: - Event details repeat rule
+"status_bar_details_duration_repeat" = "%1$@, %2$@";
+"status_bar_details_repeat_daily" = "denne";
+"status_bar_details_repeat_every_days" = "každé %@ dni";
+"status_bar_details_repeat_weekly_on" = "týždenne v: %@";
+"status_bar_details_repeat_every_weeks_on" = "každé %1$@ týždne v: %2$@";
+"status_bar_details_repeat_every_weekday" = "každý pracovný deň";
+"status_bar_details_repeat_monthly_on_day" = "mesačne %@. deň";
+"status_bar_details_repeat_every_months_on_day" = "každé %1$@ mesiace %2$@. deň";
+"status_bar_details_repeat_monthly_on_nth_weekday" = "mesačne %1$@ %2$@";
+"status_bar_details_repeat_every_months_on_nth_weekday" = "každé %1$@ mesiace %2$@ %3$@";
+"status_bar_details_repeat_annually_on" = "ročne %@";
+"status_bar_details_repeat_every_years_on" = "každé %1$@ roky %2$@";
+"status_bar_details_repeat_first" = "prvý";
+"status_bar_details_repeat_second" = "druhý";
+"status_bar_details_repeat_third" = "tretí";
+"status_bar_details_repeat_fourth" = "štvrtý";
+"status_bar_details_repeat_last" = "posledný";
+"status_bar_details_repeat_until" = "%1$@, do %2$@";
+"status_bar_details_repeat_times" = "%1$@, %2$@-krát";

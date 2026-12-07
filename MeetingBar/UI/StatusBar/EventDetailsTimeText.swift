@@ -6,7 +6,7 @@
 import Foundation
 
 /// The details panel's date and time: "Mon, Dec 7 · 10:00 – 10:30 AM", with
-/// the duration as a quieter hint below.
+/// the duration and repeat rule as a quieter hint below: "30 minutes, weekly on Monday".
 struct EventDetailsTimeText: Equatable {
     let primary: String
     let hint: String?
@@ -15,6 +15,7 @@ struct EventDetailsTimeText: Equatable {
         start: Date,
         end: Date,
         isAllDay: Bool,
+        recurrence: RecurrenceRule? = nil,
         timeFormat: TimeFormat,
         locale: Locale,
         calendar baseCalendar: Calendar = .current
@@ -35,7 +36,7 @@ struct EventDetailsTimeText: Equatable {
                 ? dateFormatter.string(from: start)
                 : "\(dateFormatter.string(from: start)) – \(dateFormatter.string(from: lastDay))"
             primary = "\(days) · \("status_bar_event_start_time_all_day".loco())"
-            hint = nil
+            hint = Self.hint(duration: nil, recurrence: recurrence, start: start, calendar: calendar, locale: locale)
             return
         }
 
@@ -52,10 +53,33 @@ struct EventDetailsTimeText: Equatable {
             primary = "\(dateFormatter.string(from: start)), \(timeFormatter.string(from: start)) – "
                 + "\(dateFormatter.string(from: end)), \(timeFormatter.string(from: end))"
         }
-        hint = Self.duration(from: start, to: end, calendar: calendar)
+        hint = Self.hint(
+            duration: Self.duration(from: start, to: end, calendar: calendar),
+            recurrence: recurrence,
+            start: start,
+            calendar: calendar,
+            locale: locale
+        )
     }
 
-    /// "30 minutes", "2 hours", or "1h 30m": short enough to share its line.
+    private static func hint(
+        duration: String?,
+        recurrence: RecurrenceRule?,
+        start: Date,
+        calendar: Calendar,
+        locale: Locale
+    ) -> String? {
+        guard let repeats = recurrence?.text(startDate: start, calendar: calendar, locale: locale) else {
+            return duration
+        }
+        guard let duration else {
+            return repeats.prefix(1).uppercased(with: locale) + repeats.dropFirst()
+        }
+        return "status_bar_details_duration_repeat".loco(duration, repeats)
+    }
+
+    /// "30 minutes", "2 hours", or "1h 30m": the full form of two units would
+    /// read "1 hour, 30 minutes", a comma that clashes with the repeat rule after it.
     private static func duration(from start: Date, to end: Date, calendar: Calendar) -> String? {
         let minutes = Int(end.timeIntervalSince(start) / 60)
         guard minutes > 0 else { return nil }

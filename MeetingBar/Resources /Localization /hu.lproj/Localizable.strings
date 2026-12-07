@@ -270,3 +270,24 @@
 "status_bar_details_view_confirmation" = "Visszaigazolás megtekintése";
 "status_bar_details_rsvp" = "Válaszra vár";
 "status_bar_details_rsvp_failed" = "Nem sikerült elküldeni a válaszodat. Próbáld újra.";
+
+// MARK: - Event details repeat rule
+"status_bar_details_duration_repeat" = "%1$@, %2$@";
+"status_bar_details_repeat_daily" = "naponta";
+"status_bar_details_repeat_every_days" = "%@ naponta";
+"status_bar_details_repeat_weekly_on" = "hetente: %@";
+"status_bar_details_repeat_every_weeks_on" = "%1$@ hetente: %2$@";
+"status_bar_details_repeat_every_weekday" = "minden hétköznap";
+"status_bar_details_repeat_monthly_on_day" = "havonta a(z) %@. napon";
+"status_bar_details_repeat_every_months_on_day" = "%1$@ havonta a(z) %2$@. napon";
+"status_bar_details_repeat_monthly_on_nth_weekday" = "havonta: %1$@ %2$@";
+"status_bar_details_repeat_every_months_on_nth_weekday" = "%1$@ havonta: %2$@ %3$@";
+"status_bar_details_repeat_annually_on" = "évente: %@";
+"status_bar_details_repeat_every_years_on" = "%1$@ évente: %2$@";
+"status_bar_details_repeat_first" = "első";
+"status_bar_details_repeat_second" = "második";
+"status_bar_details_repeat_third" = "harmadik";
+"status_bar_details_repeat_fourth" = "negyedik";
+"status_bar_details_repeat_last" = "utolsó";
+"status_bar_details_repeat_until" = "%1$@, eddig: %2$@";
+"status_bar_details_repeat_times" = "%1$@, %2$@ alkalommal";

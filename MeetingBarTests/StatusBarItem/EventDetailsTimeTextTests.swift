@@ -31,10 +31,11 @@ final class EventDetailsTimeTextTests: BaseTestCase {
         _ start: Date,
         _ end: Date,
         allDay: Bool = false,
+        rule: RecurrenceRule? = nil,
         format: TimeFormat = .am_pm
     ) -> EventDetailsTimeText {
         EventDetailsTimeText(
-            start: start, end: end, isAllDay: allDay,
+            start: start, end: end, isAllDay: allDay, recurrence: rule,
             timeFormat: format, locale: locale, calendar: calendar
         )
     }
@@ -61,5 +62,39 @@ final class EventDetailsTimeTextTests: BaseTestCase {
         XCTAssertEqual(text(date(7), date(8), allDay: true).primary, "Mon, Dec 7 · All day")
         XCTAssertNil(text(date(7), date(8), allDay: true).hint)
         XCTAssertEqual(text(date(7), date(10), allDay: true).primary, "Mon, Dec 7 – Wed, Dec 9 · All day")
+    }
+
+    func testRepeatRuleFollowsTheDuration() {
+        let weekly = RecurrenceRule(frequency: .weekly)
+        XCTAssertEqual(text(date(7, 10), date(7, 10, 30), rule: weekly).hint, "30 minutes, weekly on Monday")
+        XCTAssertEqual(text(date(7), date(8), allDay: true, rule: weekly).hint, "Weekly on Monday")
+    }
+
+    func testRepeatWording() {
+        func words(_ rule: RecurrenceRule) -> String {
+            rule.text(startDate: date(7, 10), calendar: calendar, locale: locale)
+        }
+        XCTAssertEqual(words(RecurrenceRule(frequency: .daily)), "daily")
+        XCTAssertEqual(words(RecurrenceRule(frequency: .daily, interval: 2)), "every 2 days")
+        XCTAssertEqual(words(RecurrenceRule(frequency: .weekly, pattern: .weekdays([2, 3, 4, 5, 6]))), "every weekday")
+        XCTAssertEqual(
+            words(RecurrenceRule(frequency: .weekly, interval: 2, pattern: .weekdays([4, 2]))),
+            "every 2 weeks on Monday and Wednesday"
+        )
+        XCTAssertEqual(words(RecurrenceRule(frequency: .monthly)), "monthly on day 7")
+        XCTAssertEqual(
+            words(RecurrenceRule(frequency: .monthly, pattern: .nthWeekday(position: 1, weekday: 2))),
+            "monthly on the first Monday"
+        )
+        XCTAssertEqual(
+            words(RecurrenceRule(frequency: .monthly, pattern: .nthWeekday(position: -1, weekday: 6))),
+            "monthly on the last Friday"
+        )
+        XCTAssertEqual(words(RecurrenceRule(frequency: .yearly)), "annually on December 7")
+        XCTAssertEqual(words(RecurrenceRule(frequency: .daily, end: .count(10))), "daily, 10 times")
+        XCTAssertEqual(
+            words(RecurrenceRule(frequency: .weekly, end: .until(date(28, 12)))),
+            "weekly on Monday, until Dec 28, 2026"
+        )
     }
 }

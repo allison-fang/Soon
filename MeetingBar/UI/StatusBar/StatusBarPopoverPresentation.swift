@@ -33,6 +33,7 @@ struct TimelineEventPresentation: Identifiable, Equatable {
     let linkPreview: String?
     /// The event's other meeting links, best first.
     var alternateLinks: [TimelineAlternateLink] = []
+    var recurrenceRule: RecurrenceRule?
     let descriptionPreview: String?
     /// Attendees without meeting rooms, most committed first.
     let guests: [TimelineGuest]
@@ -348,6 +349,7 @@ struct StatusBarPopoverPresenter {
                     preview: linkPreview(for: MeetingLink(service: $0.service, url: $0.url))
                 )
             },
+            recurrenceRule: event.recurrenceRule ?? event.recurrenceSeries.flatMap { state.recurrenceRules[$0] },
             descriptionPreview: descriptionPreview(for: event),
             guests: guests(of: event),
             isSendingResponse: state.respondingEventIDs.contains(event.id),

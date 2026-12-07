@@ -315,3 +315,24 @@
 "status_bar_details_view_confirmation" = "Вижте потвърждението";
 "status_bar_details_rsvp" = "Очаква отговор";
 "status_bar_details_rsvp_failed" = "Отговорът ви не можа да бъде изпратен. Опитайте отново.";
+
+// MARK: - Event details repeat rule
+"status_bar_details_duration_repeat" = "%1$@, %2$@";
+"status_bar_details_repeat_daily" = "всеки ден";
+"status_bar_details_repeat_every_days" = "на всеки %@ дни";
+"status_bar_details_repeat_weekly_on" = "всяка седмица в: %@";
+"status_bar_details_repeat_every_weeks_on" = "на всеки %1$@ седмици в: %2$@";
+"status_bar_details_repeat_every_weekday" = "всеки делничен ден";
+"status_bar_details_repeat_monthly_on_day" = "всеки месец на %@-о число";
+"status_bar_details_repeat_every_months_on_day" = "на всеки %1$@ месеца на %2$@-о число";
+"status_bar_details_repeat_monthly_on_nth_weekday" = "всеки месец: %1$@ %2$@";
+"status_bar_details_repeat_every_months_on_nth_weekday" = "на всеки %1$@ месеца: %2$@ %3$@";
+"status_bar_details_repeat_annually_on" = "всяка година на %@";
+"status_bar_details_repeat_every_years_on" = "на всеки %1$@ години на %2$@";
+"status_bar_details_repeat_first" = "първи";
+"status_bar_details_repeat_second" = "втори";
+"status_bar_details_repeat_third" = "трети";
+"status_bar_details_repeat_fourth" = "четвърти";
+"status_bar_details_repeat_last" = "последен";
+"status_bar_details_repeat_until" = "%1$@, до %2$@";
+"status_bar_details_repeat_times" = "%1$@, %2$@ пъти";
