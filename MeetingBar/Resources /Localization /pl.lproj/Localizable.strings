@@ -320,6 +320,16 @@
 "status_bar_details_view_confirmation" = "Wyświetl potwierdzenie";
 "status_bar_details_rsvp" = "Wymaga odpowiedzi";
 "status_bar_details_rsvp_failed" = "Nie udało się wysłać odpowiedzi. Spróbuj ponownie.";
+"status_bar_details_rsvp_question" = "Weźmiesz udział?";
+"status_bar_details_rsvp_yes" = "Tak";
+"status_bar_details_rsvp_no" = "Nie";
+"status_bar_details_rsvp_maybe" = "Może";
+"status_bar_details_rsvp_scope_title" = "Odpowiedz „%@” dla";
+"status_bar_details_rsvp_scope_this" = "Tego wydarzenia";
+"status_bar_details_rsvp_scope_all" = "Wszystkich wydarzeń";
+"status_bar_details_rsvp_back" = "Wstecz";
+"status_bar_details_rsvp_send" = "Wyślij odpowiedź";
+"status_bar_details_rsvp_next" = "Dalej";
 
 // MARK: - Event details repeat rule
 "status_bar_details_duration_repeat" = "%1$@, %2$@";

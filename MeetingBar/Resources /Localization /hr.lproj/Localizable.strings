@@ -319,6 +319,16 @@
 "status_bar_details_view_confirmation" = "Prikaži potvrdu";
 "status_bar_details_rsvp" = "Čeka odgovor";
 "status_bar_details_rsvp_failed" = "Odgovor nije poslan. Pokušajte ponovno.";
+"status_bar_details_rsvp_question" = "Dolazite?";
+"status_bar_details_rsvp_yes" = "Da";
+"status_bar_details_rsvp_no" = "Ne";
+"status_bar_details_rsvp_maybe" = "Možda";
+"status_bar_details_rsvp_scope_title" = "Odgovor „%@“ za";
+"status_bar_details_rsvp_scope_this" = "Ovaj događaj";
+"status_bar_details_rsvp_scope_all" = "Sve događaje";
+"status_bar_details_rsvp_back" = "Natrag";
+"status_bar_details_rsvp_send" = "Pošalji odgovor";
+"status_bar_details_rsvp_next" = "Dalje";
 
 // MARK: - Event details repeat rule
 "status_bar_details_duration_repeat" = "%1$@, %2$@";

@@ -317,6 +317,16 @@
 "status_bar_details_view_confirmation" = "Bevestiging bekijken";
 "status_bar_details_rsvp" = "Reactie nodig";
 "status_bar_details_rsvp_failed" = "Je reactie kon niet worden verzonden. Probeer het opnieuw.";
+"status_bar_details_rsvp_question" = "Ga je?";
+"status_bar_details_rsvp_yes" = "Ja";
+"status_bar_details_rsvp_no" = "Nee";
+"status_bar_details_rsvp_maybe" = "Misschien";
+"status_bar_details_rsvp_scope_title" = "‘%@’ antwoorden voor";
+"status_bar_details_rsvp_scope_this" = "Deze afspraak";
+"status_bar_details_rsvp_scope_all" = "Alle afspraken";
+"status_bar_details_rsvp_back" = "Terug";
+"status_bar_details_rsvp_send" = "Antwoord versturen";
+"status_bar_details_rsvp_next" = "Volgende";
 
 // MARK: - Event details repeat rule
 "status_bar_details_duration_repeat" = "%1$@, %2$@";

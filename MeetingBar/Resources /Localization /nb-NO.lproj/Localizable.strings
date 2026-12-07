@@ -318,6 +318,16 @@
 "status_bar_details_view_confirmation" = "Vis bekreftelse";
 "status_bar_details_rsvp" = "Venter på svar";
 "status_bar_details_rsvp_failed" = "Kunne ikke sende svaret ditt. Prøv igjen.";
+"status_bar_details_rsvp_question" = "Deltar du?";
+"status_bar_details_rsvp_yes" = "Ja";
+"status_bar_details_rsvp_no" = "Nei";
+"status_bar_details_rsvp_maybe" = "Kanskje";
+"status_bar_details_rsvp_scope_title" = "Svar «%@» for";
+"status_bar_details_rsvp_scope_this" = "Denne hendelsen";
+"status_bar_details_rsvp_scope_all" = "Alle hendelser";
+"status_bar_details_rsvp_back" = "Tilbake";
+"status_bar_details_rsvp_send" = "Send svar";
+"status_bar_details_rsvp_next" = "Neste";
 
 // MARK: - Event details repeat rule
 "status_bar_details_duration_repeat" = "%1$@, %2$@";

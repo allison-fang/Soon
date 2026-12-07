@@ -315,6 +315,16 @@
 "status_bar_details_view_confirmation" = "הצגת האישור";
 "status_bar_details_rsvp" = "ממתין לאישור הגעה";
 "status_bar_details_rsvp_failed" = "לא ניתן היה לשלוח את התשובה. נסו שוב.";
+"status_bar_details_rsvp_question" = "משתתפים?";
+"status_bar_details_rsvp_yes" = "כן";
+"status_bar_details_rsvp_no" = "לא";
+"status_bar_details_rsvp_maybe" = "אולי";
+"status_bar_details_rsvp_scope_title" = "להשיב „%@“ עבור";
+"status_bar_details_rsvp_scope_this" = "האירוע הזה";
+"status_bar_details_rsvp_scope_all" = "כל האירועים";
+"status_bar_details_rsvp_back" = "חזרה";
+"status_bar_details_rsvp_send" = "שליחת תשובה";
+"status_bar_details_rsvp_next" = "הבא";
 
 // MARK: - Event details repeat rule
 "status_bar_details_duration_repeat" = "%1$@, %2$@";
