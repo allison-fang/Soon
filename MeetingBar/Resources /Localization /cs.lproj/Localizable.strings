@@ -320,6 +320,16 @@
 "status_bar_details_view_confirmation" = "Zobrazit potvrzení";
 "status_bar_details_rsvp" = "Čeká na odpověď";
 "status_bar_details_rsvp_failed" = "Odpověď se nepodařilo odeslat. Zkuste to znovu.";
+"status_bar_details_rsvp_question" = "Zúčastníte se?";
+"status_bar_details_rsvp_yes" = "Ano";
+"status_bar_details_rsvp_no" = "Ne";
+"status_bar_details_rsvp_maybe" = "Možná";
+"status_bar_details_rsvp_scope_title" = "Odpovědět „%@“ pro";
+"status_bar_details_rsvp_scope_this" = "Tuto událost";
+"status_bar_details_rsvp_scope_all" = "Všechny události";
+"status_bar_details_rsvp_back" = "Zpět";
+"status_bar_details_rsvp_send" = "Odeslat odpověď";
+"status_bar_details_rsvp_next" = "Další";
 
 // MARK: - Event details repeat rule
 "status_bar_details_duration_repeat" = "%1$@, %2$@";

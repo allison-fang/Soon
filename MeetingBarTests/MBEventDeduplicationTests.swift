@@ -60,6 +60,28 @@ final class MBEventDeduplicationTests: BaseTestCase {
         XCTAssertEqual(request.url?.path, "/calendar/v3/calendars/guest@example.com/events/shared-meeting")
     }
 
+    func testAnswerForAllEventsGoesToTheSeries() throws {
+        var occurrence = guestCopy()
+        occurrence.recurrenceSeries = RecurrenceSeriesKey(calendarID: occurrence.calendar.id, seriesID: "weekly-sync")
+
+        let thisEvent = try GCEventStore.responseRequest(
+            for: occurrence, attendeeEmail: "guest@example.com", response: .accepted, scope: .thisEvent
+        )
+        let allEvents = try GCEventStore.responseRequest(
+            for: occurrence, attendeeEmail: "guest@example.com", response: .accepted, scope: .allEvents
+        )
+
+        XCTAssertEqual(thisEvent.url?.path, "/calendar/v3/calendars/guest@example.com/events/shared-meeting")
+        XCTAssertEqual(allEvents.url?.path, "/calendar/v3/calendars/guest@example.com/events/weekly-sync")
+        XCTAssertEqual(allEvents.httpBody, thisEvent.httpBody)
+    }
+
+    func testAnswerForAllEventsOfASingleEventIsRefused() {
+        XCTAssertThrowsError(try GCEventStore.responseRequest(
+            for: guestCopy(), attendeeEmail: "guest@example.com", response: .accepted, scope: .allEvents
+        ))
+    }
+
     func testDeduplicationIsStableWhenRepeated() {
         let once = [organizerCopy(), guestCopy()].deduplicatedPerCalendar()
         let twice = once.deduplicatedPerCalendar()

@@ -634,6 +634,71 @@ final class AppModelTests: BaseTestCase {
         XCTAssertEqual(harness.model.state.events.first?.participationStatus, .accepted)
     }
 
+    private func weeklyOccurrences(_ harness: AppModelTestHarness) -> [MBEvent] {
+        (0 ..< 3).map { week in
+            var event = makeFakeEvent(
+                id: "weekly_\(week)",
+                start: harness.fixedNow.addingTimeInterval(3600 + Double(week) * 604_800),
+                end: harness.fixedNow.addingTimeInterval(5400 + Double(week) * 604_800),
+                participationStatus: .pending,
+                attendees: [MBEventAttendee(email: "me@example.com", status: .pending, isCurrentUser: true)],
+                calendarID: "me@example.com"
+            )
+            event.recurrenceSeries = RecurrenceSeriesKey(calendarID: "me@example.com", seriesID: "weekly")
+            event.canRespond = true
+            return event
+        }
+    }
+
+    func testAnswerForAllEventsShowsOnEveryLoadedOccurrence() async {
+        let harness = AppModelTestHarness()
+        var otherCalendar = weeklyOccurrences(harness)[0]
+        otherCalendar = makeFakeEvent(
+            id: "weekly_0:team@example.com",
+            start: otherCalendar.startDate,
+            end: otherCalendar.endDate,
+            participationStatus: .pending,
+            calendarID: "team@example.com"
+        )
+        otherCalendar.recurrenceSeries = RecurrenceSeriesKey(calendarID: "team@example.com", seriesID: "weekly")
+        harness.model.send(.eventsLoaded(weeklyOccurrences(harness) + [otherCalendar]))
+
+        harness.model.send(.respondToEvent(eventID: "weekly_1", response: .accepted, scope: .allEvents))
+
+        let status = { (id: String) in harness.model.state.events.first { $0.id == id }?.participationStatus }
+        XCTAssertEqual(["weekly_0", "weekly_1", "weekly_2"].map(status), [.accepted, .accepted, .accepted])
+        XCTAssertEqual(status("weekly_0:team@example.com"), .pending)
+        XCTAssertEqual(harness.model.state.respondingEventIDs, ["weekly_0", "weekly_1", "weekly_2"])
+        await harness.flushAsyncActions()
+
+        XCTAssertEqual(harness.eventResponses.map(\.id), ["weekly_1"])
+        XCTAssertEqual(harness.eventResponses.map(\.scope), [.allEvents])
+        XCTAssertTrue(harness.model.state.respondingEventIDs.isEmpty)
+    }
+
+    func testAnswerForThisEventLeavesTheOtherOccurrences() async {
+        let harness = AppModelTestHarness()
+        harness.model.send(.eventsLoaded(weeklyOccurrences(harness)))
+
+        harness.model.send(.respondToEvent(eventID: "weekly_1", response: .declined))
+        await harness.flushAsyncActions()
+
+        XCTAssertEqual(harness.model.state.events.map(\.participationStatus), [.pending, .declined, .pending])
+        XCTAssertEqual(harness.eventResponses.map(\.scope), [.thisEvent])
+    }
+
+    func testRefusedAnswerForAllEventsIsTakenBackEverywhere() async {
+        let harness = AppModelTestHarness()
+        harness.eventResponseError = .failed
+        harness.model.send(.eventsLoaded(weeklyOccurrences(harness)))
+
+        harness.model.send(.respondToEvent(eventID: "weekly_0", response: .tentative, scope: .allEvents))
+        await harness.flushAsyncActions()
+
+        XCTAssertEqual(harness.model.state.events.map(\.participationStatus), [.pending, .pending, .pending])
+        XCTAssertEqual(harness.model.state.eventResponseErrors["weekly_0"], .failed)
+    }
+
     func testEventsThatCannotBeAnsweredOrAlreadyHaveTheAnswerSendNothing() async {
         let harness = AppModelTestHarness()
         var readOnly = invitation(harness)

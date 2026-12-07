@@ -310,6 +310,16 @@
 "status_bar_details_view_confirmation" = "Voir la confirmation";
 "status_bar_details_rsvp" = "Réponse attendue";
 "status_bar_details_rsvp_failed" = "Impossible d’envoyer votre réponse. Réessayez.";
+"status_bar_details_rsvp_question" = "Vous participez ?";
+"status_bar_details_rsvp_yes" = "Oui";
+"status_bar_details_rsvp_no" = "Non";
+"status_bar_details_rsvp_maybe" = "Peut-être";
+"status_bar_details_rsvp_scope_title" = "Répondre « %@ » pour";
+"status_bar_details_rsvp_scope_this" = "Cet événement";
+"status_bar_details_rsvp_scope_all" = "Tous les événements";
+"status_bar_details_rsvp_back" = "Retour";
+"status_bar_details_rsvp_send" = "Envoyer la réponse";
+"status_bar_details_rsvp_next" = "Suivant";
 
 // MARK: - Event details repeat rule
 "status_bar_details_duration_repeat" = "%1$@, %2$@";

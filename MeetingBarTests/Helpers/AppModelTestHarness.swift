@@ -30,7 +30,7 @@ final class AppModelTestHarness {
     private(set) var clearDismissedEventsCallCount = 0
     private(set) var toggleMeetingTitleVisibilityCallCount = 0
     private(set) var snoozedEvents: [(id: String, action: NotificationEventTimeAction)] = []
-    private(set) var eventResponses: [(id: String, response: MBEventResponse)] = []
+    private(set) var eventResponses: [(id: String, response: MBEventResponse, scope: MBEventResponseScope)] = []
     var eventResponseError: EventResponseError?
     private(set) var recurrenceFetches: [RecurrenceSeriesKey] = []
     var fetchedRecurrenceRule: RecurrenceRule?
@@ -133,10 +133,10 @@ final class AppModelTestHarness {
         applyLanguage: { _ in true },
         joinNotificationsEnabled: { [weak self] in self?.joinNotificationsEnabled ?? false },
         clearDeliveredNotifications: { [weak self] in self?.deliveredClearCount += 1 },
-        respondToEvent: { [weak self] event, response in
+        respondToEvent: { [weak self] event, response, scope in
             guard let self else { return }
             guard await self.waitForAsyncOperationDelay() else { throw CancellationError() }
-            self.eventResponses.append((event.id, response))
+            self.eventResponses.append((event.id, response, scope))
             if let error = self.eventResponseError { throw error }
         },
         fetchRecurrenceRule: { [weak self] event in
