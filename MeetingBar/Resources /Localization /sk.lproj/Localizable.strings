@@ -323,6 +323,16 @@
 "status_bar_details_view_confirmation" = "Zobraziť potvrdenie";
 "status_bar_details_rsvp" = "Čaká na odpoveď";
 "status_bar_details_rsvp_failed" = "Odpoveď sa nepodarilo odoslať. Skúste to znova.";
+"status_bar_details_rsvp_question" = "Zúčastníte sa?";
+"status_bar_details_rsvp_yes" = "Áno";
+"status_bar_details_rsvp_no" = "Nie";
+"status_bar_details_rsvp_maybe" = "Možno";
+"status_bar_details_rsvp_scope_title" = "Odpovedať „%@“ pre";
+"status_bar_details_rsvp_scope_this" = "Túto udalosť";
+"status_bar_details_rsvp_scope_all" = "Všetky udalosti";
+"status_bar_details_rsvp_back" = "Späť";
+"status_bar_details_rsvp_send" = "Odoslať odpoveď";
+"status_bar_details_rsvp_next" = "Ďalej";
 
 // MARK: - Event details repeat rule
 "status_bar_details_duration_repeat" = "%1$@, %2$@";

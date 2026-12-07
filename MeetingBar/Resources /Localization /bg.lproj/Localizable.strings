@@ -324,6 +324,16 @@
 "status_bar_details_view_confirmation" = "Вижте потвърждението";
 "status_bar_details_rsvp" = "Очаква отговор";
 "status_bar_details_rsvp_failed" = "Отговорът ви не можа да бъде изпратен. Опитайте отново.";
+"status_bar_details_rsvp_question" = "Ще присъствате ли?";
+"status_bar_details_rsvp_yes" = "Да";
+"status_bar_details_rsvp_no" = "Не";
+"status_bar_details_rsvp_maybe" = "Може би";
+"status_bar_details_rsvp_scope_title" = "Отговор „%@“ за";
+"status_bar_details_rsvp_scope_this" = "Това събитие";
+"status_bar_details_rsvp_scope_all" = "Всички събития";
+"status_bar_details_rsvp_back" = "Назад";
+"status_bar_details_rsvp_send" = "Изпрати отговор";
+"status_bar_details_rsvp_next" = "Напред";
 
 // MARK: - Event details repeat rule
 "status_bar_details_duration_repeat" = "%1$@, %2$@";

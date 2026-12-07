@@ -325,6 +325,16 @@
 "status_bar_details_view_confirmation" = "Bestätigung ansehen";
 "status_bar_details_rsvp" = "Antwort ausstehend";
 "status_bar_details_rsvp_failed" = "Deine Antwort konnte nicht gesendet werden. Versuche es noch einmal.";
+"status_bar_details_rsvp_question" = "Teilnehmen?";
+"status_bar_details_rsvp_yes" = "Ja";
+"status_bar_details_rsvp_no" = "Nein";
+"status_bar_details_rsvp_maybe" = "Vielleicht";
+"status_bar_details_rsvp_scope_title" = "„%@“ antworten für";
+"status_bar_details_rsvp_scope_this" = "Diesen Termin";
+"status_bar_details_rsvp_scope_all" = "Alle Termine";
+"status_bar_details_rsvp_back" = "Zurück";
+"status_bar_details_rsvp_send" = "Antwort senden";
+"status_bar_details_rsvp_next" = "Weiter";
 
 // MARK: - Event details repeat rule
 "status_bar_details_duration_repeat" = "%1$@, %2$@";

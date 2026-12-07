@@ -53,7 +53,11 @@ public enum EventResponseError: Error, Equatable, Sendable {
 /// Calendar). EventKit cannot: its participants are read-only.
 public protocol EventResponding: AnyObject {
     /// Throws `EventResponseError`.
-    @MainActor func respond(to event: MBEvent, with response: MBEventResponse) async throws
+    @MainActor func respond(
+        to event: MBEvent,
+        with response: MBEventResponse,
+        scope: MBEventResponseScope
+    ) async throws
 }
 
 /// What removing one account changes in the calendar list.

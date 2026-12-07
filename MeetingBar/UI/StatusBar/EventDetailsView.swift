@@ -22,9 +22,11 @@ struct EventDetailsView: View {
     var visibility = EventDetailsVisibility()
     /// `nil` lays the sections out at their natural height.
     var sectionsHeight: CGFloat?
+    /// The answer being chosen, while the chip's card is open.
+    var responseDraft: EventResponseDraft?
+    var onResponseDraftChange: @MainActor (EventResponseDraft?) -> Void = { _ in }
 
     @Environment(\.colorScheme) private var colorScheme
-    @State private var responseMenuAnchor = ResponseMenuAnchor.Box()
 
     private var mbEvent: MBEvent { event.event }
     private var notes: String? {
@@ -188,6 +190,16 @@ struct EventDetailsView: View {
         VStack(alignment: .leading, spacing: 6) {
             if event.canRespond {
                 responseMenuChip
+                if let responseDraft {
+                    EventResponseCard(
+                        event: event,
+                        draft: responseDraft,
+                        onChange: onResponseDraftChange
+                    ) { response, scope in
+                        actions.respond(mbEvent, response, scope)
+                        onResponseDraftChange(nil)
+                    }
+                }
             } else {
                 responseChip(showsMenuIndicator: false)
             }
@@ -240,35 +252,13 @@ struct EventDetailsView: View {
 
     private var responseMenuChip: some View {
         Button {
-            showResponseMenu()
+            onResponseDraftChange(responseDraft == nil ? EventResponseDraft(eventID: event.id) : nil)
         } label: {
             responseChip(showsMenuIndicator: true)
         }
         .buttonStyle(.plain)
         .disabled(event.isSendingResponse)
-        .background(ResponseMenuAnchor(anchor: responseMenuAnchor))
         .help("status_bar_details_rsvp".loco())
-    }
-
-    private func showResponseMenu() {
-        guard let view = responseMenuAnchor.view else { return }
-        let menu = NSMenu()
-        for response in MBEventResponse.allCases {
-            let item = ClosureMenuItem(title: responseTitle(response)) { [actions, mbEvent] in
-                actions.respond(mbEvent, response)
-            }
-            item.state = mbEvent.participationStatus == response.attendeeStatus ? .on : .off
-            menu.addItem(item)
-        }
-        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: view.isFlipped ? view.bounds.maxY + 4 : -4), in: view)
-    }
-
-    private func responseTitle(_ response: MBEventResponse) -> String {
-        switch response {
-        case .accepted: return "status_bar_details_status_accepted".loco()
-        case .declined: return "status_bar_details_status_declined".loco()
-        case .tentative: return "status_bar_details_status_tentative".loco()
-        }
     }
 
     /// A login that can't answer is an account problem: the timeline's
@@ -532,43 +522,5 @@ struct EventDetailsView: View {
         else { return nil }
         let isBareLink = location.contains("://") && !location.contains(" ")
         return isBareLink ? nil : location
-    }
-}
-
-/// The chip's AppKit view, so the answer menu opens just below it.
-private struct ResponseMenuAnchor: NSViewRepresentable {
-    final class Box {
-        weak var view: NSView?
-    }
-
-    let anchor: Box
-
-    func makeNSView(context _: Context) -> NSView {
-        let view = NSView()
-        anchor.view = view
-        return view
-    }
-
-    func updateNSView(_ view: NSView, context _: Context) {
-        anchor.view = view
-    }
-}
-
-private final class ClosureMenuItem: NSMenuItem {
-    private let handler: () -> Void
-
-    init(title: String, handler: @escaping () -> Void) {
-        self.handler = handler
-        super.init(title: title, action: #selector(run), keyEquivalent: "")
-        target = self
-    }
-
-    @available(*, unavailable)
-    required init(coder _: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    @objc private func run() {
-        handler()
     }
 }

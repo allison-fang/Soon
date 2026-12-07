@@ -44,8 +44,10 @@ struct TimelineEventPresentation: Identifiable, Equatable {
     var isCanceled: Bool { event.status == .canceled }
     /// An event without guests has no RSVP; providers report it as accepted.
     var showsResponse: Bool { isCanceled || !guests.isEmpty }
-    /// The status chip opens a menu of answers.
+    /// The status chip opens a card of answers.
     var canRespond: Bool { event.canRespond && !isCanceled }
+    /// A repeating event can be answered for all its events too.
+    var canRespondToSeries: Bool { canRespond && event.recurrenceSeries != nil }
     var canJoin: Bool { event.meetingLink != nil }
 }
 

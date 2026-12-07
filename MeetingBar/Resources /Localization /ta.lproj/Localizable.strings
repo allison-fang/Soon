@@ -274,6 +274,16 @@
 "status_bar_details_view_confirmation" = "உறுதிப்படுத்தலைக் காண்க";
 "status_bar_details_rsvp" = "பதில் தேவை";
 "status_bar_details_rsvp_failed" = "உங்கள் பதிலை அனுப்ப முடியவில்லை. மீண்டும் முயலவும்.";
+"status_bar_details_rsvp_question" = "கலந்துகொள்வீர்களா?";
+"status_bar_details_rsvp_yes" = "ஆம்";
+"status_bar_details_rsvp_no" = "இல்லை";
+"status_bar_details_rsvp_maybe" = "இருக்கலாம்";
+"status_bar_details_rsvp_scope_title" = "“%@” பதில் எதற்கு";
+"status_bar_details_rsvp_scope_this" = "இந்த நிகழ்வு";
+"status_bar_details_rsvp_scope_all" = "அனைத்து நிகழ்வுகளும்";
+"status_bar_details_rsvp_back" = "பின்செல்";
+"status_bar_details_rsvp_send" = "பதிலை அனுப்பு";
+"status_bar_details_rsvp_next" = "அடுத்து";
 
 // MARK: - Event details repeat rule
 "status_bar_details_duration_repeat" = "%1$@, %2$@";

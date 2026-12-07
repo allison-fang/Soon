@@ -167,7 +167,7 @@ enum AppAction {
     case dismissMeeting(eventID: String)
     case dismissNearestMeeting
     case undismissMeeting(eventID: String)
-    case respondToEvent(eventID: String, response: MBEventResponse)
+    case respondToEvent(eventID: String, response: MBEventResponse, scope: MBEventResponseScope = .thisEvent)
     case loadRecurrenceRule(eventID: String)
     case clearDismissedMeetings
     case snoozeMeeting(eventID: String, action: NotificationEventTimeAction)
@@ -272,7 +272,7 @@ struct AppEnvironment {
     var joinNotificationsEnabled: @MainActor () -> Bool
     var clearDeliveredNotifications: @MainActor () -> Void
     /// Send the user's answer to an invitation. Throws `EventResponseError`.
-    var respondToEvent: @MainActor (MBEvent, MBEventResponse) async throws -> Void = { _, _ in
+    var respondToEvent: @MainActor (MBEvent, MBEventResponse, MBEventResponseScope) async throws -> Void = { _, _, _ in
         throw EventResponseError.failed
     }
     var fetchRecurrenceRule: @MainActor (MBEvent) async throws -> RecurrenceRule? = { _ in nil }
@@ -367,8 +367,8 @@ struct AppEnvironment {
                 AppSettings.current.notifications.rules.contains { $0.presentation == .system }
             },
             clearDeliveredNotifications: { notificationScheduler.clearDeliveredNotifications() },
-            respondToEvent: { event, response in
-                try await calendarSync.respond(to: event, with: response)
+            respondToEvent: { event, response, scope in
+                try await calendarSync.respond(to: event, with: response, scope: scope)
             },
             fetchRecurrenceRule: { event in
                 try await calendarSync.recurrenceRule(for: event)
@@ -579,29 +579,33 @@ final class AppModel: ObservableObject {
 
     /// Shows the answer at once and takes it back if the provider refuses it.
     /// One answer per event at a time, so a rollback can never undo a newer one.
-    private func respond(toEventID id: String, with response: MBEventResponse) {
-        guard !state.respondingEventIDs.contains(id),
-              let original = event(withID: id),
-              original.canRespond,
-              original.participationStatus != response.attendeeStatus
+    /// An answer for all events shows on every occurrence already loaded.
+    private func respond(toEventID id: String, with response: MBEventResponse, scope: MBEventResponseScope) {
+        guard let target = event(withID: id), target.canRespond else { return }
+        let refreshedIDs = Set(state.events.map(\.id))
+        let browsed = state.browsed?.events.filter { !refreshedIDs.contains($0.id) } ?? []
+        let originals = (state.events + browsed).filter { $0.isAnswered(by: target, scope: scope) }
+        let ids = Set(originals.map(\.id))
+        guard state.respondingEventIDs.isDisjoint(with: ids),
+              originals.contains(where: { $0.participationStatus != response.attendeeStatus })
         else { return }
-        let answered = original.responding(response)
-        state.respondingEventIDs.insert(id)
+        let answered = originals.map { $0.responding(response) }
+        state.respondingEventIDs.formUnion(ids)
         state.eventResponseErrors[id] = nil
-        replaceEvent(answered)
+        replaceEvents(answered)
         eventResponseTasks[id] = Task { [weak self] in
             guard let self else { return }
             defer {
-                state.respondingEventIDs.remove(id)
+                state.respondingEventIDs.subtract(ids)
                 eventResponseTasks[id] = nil
             }
             do {
-                try await environment.respondToEvent(original, response)
+                try await environment.respondToEvent(target, response, scope)
             } catch {
                 state.eventResponseErrors[id] = error as? EventResponseError ?? .failed
-                if event(withID: id) == answered {
-                    replaceEvent(original)
-                }
+                replaceEvents(zip(originals, answered).compactMap { original, answered in
+                    event(withID: original.id) == answered ? original : nil
+                })
             }
         }
     }
@@ -625,12 +629,15 @@ final class AppModel: ObservableObject {
         }
     }
 
-    private func replaceEvent(_ event: MBEvent) {
-        if let index = state.browsed?.events.firstIndex(where: { $0.id == event.id }) {
-            state.browsed?.events[index] = event
+    private func replaceEvents(_ events: [MBEvent]) {
+        guard !events.isEmpty else { return }
+        for event in events {
+            if let index = state.browsed?.events.firstIndex(where: { $0.id == event.id }) {
+                state.browsed?.events[index] = event
+            }
+            guard let index = state.events.firstIndex(where: { $0.id == event.id }) else { continue }
+            state.events[index] = event
         }
-        guard let index = state.events.firstIndex(where: { $0.id == event.id }) else { return }
-        state.events[index] = event
         send(.reconcileNotifications)
     }
 
@@ -834,8 +841,8 @@ final class AppModel: ObservableObject {
             environment.clearDismissedEvents()
         case .snoozeMeeting(let eventID, let action):
             scheduleSnooze(eventID: eventID, action: action)
-        case .respondToEvent(let eventID, let response):
-            respond(toEventID: eventID, with: response)
+        case .respondToEvent(let eventID, let response, let scope):
+            respond(toEventID: eventID, with: response, scope: scope)
         case .loadRecurrenceRule(let eventID):
             loadRecurrenceRule(eventID: eventID)
         default:

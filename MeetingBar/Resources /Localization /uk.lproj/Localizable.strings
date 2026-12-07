@@ -330,6 +330,16 @@
 "status_bar_details_view_confirmation" = "Переглянути підтвердження";
 "status_bar_details_rsvp" = "Потрібна відповідь";
 "status_bar_details_rsvp_failed" = "Не вдалося надіслати відповідь. Спробуйте ще раз.";
+"status_bar_details_rsvp_question" = "Будете?";
+"status_bar_details_rsvp_yes" = "Так";
+"status_bar_details_rsvp_no" = "Ні";
+"status_bar_details_rsvp_maybe" = "Можливо";
+"status_bar_details_rsvp_scope_title" = "Відповісти «%@» для";
+"status_bar_details_rsvp_scope_this" = "Цієї події";
+"status_bar_details_rsvp_scope_all" = "Усіх подій";
+"status_bar_details_rsvp_back" = "Назад";
+"status_bar_details_rsvp_send" = "Надіслати відповідь";
+"status_bar_details_rsvp_next" = "Далі";
 
 // MARK: - Event details repeat rule
 "status_bar_details_duration_repeat" = "%1$@, %2$@";

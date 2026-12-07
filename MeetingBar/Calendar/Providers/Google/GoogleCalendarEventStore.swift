@@ -434,7 +434,7 @@ final class GCEventStore: NSObject,
 
     // MARK: - Invitation answers
 
-    func respond(to event: MBEvent, with response: MBEventResponse) async throws {
+    func respond(to event: MBEvent, with response: MBEventResponse, scope: MBEventResponseScope) async throws {
         guard event.canRespond,
               let accountEmail = event.calendar.email,
               let attendeeEmail = event.attendees.first(where: \.isCurrentUser)?.email,
@@ -444,7 +444,12 @@ final class GCEventStore: NSObject,
               GoogleEventResponsePolicy.allowsResponses(grantedScope: account.authState?.scope)
         else { throw EventResponseError.needsReconnect }
 
-        let request = try Self.responseRequest(for: event, attendeeEmail: attendeeEmail, response: response)
+        let request = try Self.responseRequest(
+            for: event,
+            attendeeEmail: attendeeEmail,
+            response: response,
+            scope: scope
+        )
         let session = Self.session
         let client = GoogleCalendarHTTPClient(
             transport: { request in try await session.data(for: request) },
@@ -504,11 +509,17 @@ final class GCEventStore: NSObject,
     nonisolated static func responseRequest(
         for event: MBEvent,
         attendeeEmail: String,
-        response: MBEventResponse
+        response: MBEventResponse,
+        scope: MBEventResponseScope = .thisEvent
     ) throws -> URLRequest {
-        try GoogleEventResponsePolicy.request(
+        guard let eventID = GoogleEventResponsePolicy.targetEventID(
+            occurrenceID: event.meetingIdentifier,
+            seriesID: event.recurrenceSeries?.seriesID,
+            allEvents: scope == .allEvents
+        ) else { throw EventResponseError.failed }
+        return try GoogleEventResponsePolicy.request(
             calendarID: event.calendar.id,
-            eventID: event.meetingIdentifier,
+            eventID: eventID,
             attendeeEmail: attendeeEmail,
             response: GoogleEventResponse(response)
         )

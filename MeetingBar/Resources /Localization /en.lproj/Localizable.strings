@@ -235,6 +235,16 @@
 "status_bar_details_status_canceled" = "Canceled";
 "status_bar_details_rsvp" = "Needs RSVP";
 "status_bar_details_rsvp_failed" = "Couldn’t send your RSVP. Try again.";
+"status_bar_details_rsvp_question" = "Going?";
+"status_bar_details_rsvp_yes" = "Yes";
+"status_bar_details_rsvp_no" = "No";
+"status_bar_details_rsvp_maybe" = "Maybe";
+"status_bar_details_rsvp_scope_title" = "RSVP “%@” for";
+"status_bar_details_rsvp_scope_this" = "This event";
+"status_bar_details_rsvp_scope_all" = "All events";
+"status_bar_details_rsvp_back" = "Back";
+"status_bar_details_rsvp_send" = "Send RSVP";
+"status_bar_details_rsvp_next" = "Next";
 "status_bar_details_guests_summary" = "%d yes, %d no, %d awaiting";
 "status_bar_popover_updated" = "Updated %@";
 "status_bar_popover_updating" = "Updating…";

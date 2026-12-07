@@ -279,6 +279,16 @@
 "status_bar_details_view_confirmation" = "Visszaigazolás megtekintése";
 "status_bar_details_rsvp" = "Válaszra vár";
 "status_bar_details_rsvp_failed" = "Nem sikerült elküldeni a válaszodat. Próbáld újra.";
+"status_bar_details_rsvp_question" = "Részt veszel?";
+"status_bar_details_rsvp_yes" = "Igen";
+"status_bar_details_rsvp_no" = "Nem";
+"status_bar_details_rsvp_maybe" = "Talán";
+"status_bar_details_rsvp_scope_title" = "„%@” válasz erre:";
+"status_bar_details_rsvp_scope_this" = "Ez az esemény";
+"status_bar_details_rsvp_scope_all" = "Az összes esemény";
+"status_bar_details_rsvp_back" = "Vissza";
+"status_bar_details_rsvp_send" = "Válasz küldése";
+"status_bar_details_rsvp_next" = "Tovább";
 
 // MARK: - Event details repeat rule
 "status_bar_details_duration_repeat" = "%1$@, %2$@";

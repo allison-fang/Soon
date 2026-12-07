@@ -364,8 +364,8 @@ final class StatusBarItemController {
             undismiss: { [weak self] event in
                 self?.dependencies.send(.undismissMeeting(eventID: event.id))
             },
-            respond: { [weak self] event, response in
-                self?.dependencies.send(.respondToEvent(eventID: event.id, response: response))
+            respond: { [weak self] event, response, scope in
+                self?.dependencies.send(.respondToEvent(eventID: event.id, response: response, scope: scope))
             },
             openInCalendar: { [weak self] url in
                 self?.popover.close()

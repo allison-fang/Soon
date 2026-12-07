@@ -206,6 +206,12 @@ enum GoogleEventResponsePolicy {
         return scope.split(separator: " ").contains { sufficientScopes.contains(String($0)) }
     }
 
+    /// The event an answer goes to: the occurrence, or the series it repeats
+    /// from. Google has no guest-side "this and following".
+    static func targetEventID(occurrenceID: String, seriesID: String?, allEvents: Bool) -> String? {
+        allEvents ? seriesID : occurrenceID
+    }
+
     /// A PATCH of this one attendee's answer. `attendeesOmitted` tells Google
     /// the list is partial, so every other guest is left as it was.
     static func request(

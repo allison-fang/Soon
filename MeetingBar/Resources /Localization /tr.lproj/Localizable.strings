@@ -325,6 +325,16 @@
 "status_bar_details_view_confirmation" = "Onayı görüntüle";
 "status_bar_details_rsvp" = "Yanıt bekleniyor";
 "status_bar_details_rsvp_failed" = "Yanıtınız gönderilemedi. Tekrar deneyin.";
+"status_bar_details_rsvp_question" = "Katılacak mısınız?";
+"status_bar_details_rsvp_yes" = "Evet";
+"status_bar_details_rsvp_no" = "Hayır";
+"status_bar_details_rsvp_maybe" = "Belki";
+"status_bar_details_rsvp_scope_title" = "“%@” yanıtı şunun için";
+"status_bar_details_rsvp_scope_this" = "Bu etkinlik";
+"status_bar_details_rsvp_scope_all" = "Tüm etkinlikler";
+"status_bar_details_rsvp_back" = "Geri";
+"status_bar_details_rsvp_send" = "Yanıtı gönder";
+"status_bar_details_rsvp_next" = "İleri";
 
 // MARK: - Event details repeat rule
 "status_bar_details_duration_repeat" = "%1$@, %2$@";

@@ -341,6 +341,16 @@
 "status_bar_details_view_confirmation" = "確認メールを表示";
 "status_bar_details_rsvp" = "出欠未回答";
 "status_bar_details_rsvp_failed" = "返信を送信できませんでした。もう一度お試しください。";
+"status_bar_details_rsvp_question" = "参加しますか？";
+"status_bar_details_rsvp_yes" = "はい";
+"status_bar_details_rsvp_no" = "いいえ";
+"status_bar_details_rsvp_maybe" = "未定";
+"status_bar_details_rsvp_scope_title" = "「%@」と返信する対象";
+"status_bar_details_rsvp_scope_this" = "この予定";
+"status_bar_details_rsvp_scope_all" = "すべての予定";
+"status_bar_details_rsvp_back" = "戻る";
+"status_bar_details_rsvp_send" = "返信を送信";
+"status_bar_details_rsvp_next" = "次へ";
 
 // MARK: - Event details repeat rule
 "status_bar_details_duration_repeat" = "%1$@、%2$@";
