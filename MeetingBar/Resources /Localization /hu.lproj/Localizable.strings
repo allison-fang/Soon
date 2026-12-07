@@ -205,7 +205,7 @@
 "status_bar_popover_next_day" = "Következő nap";
 "status_bar_popover_loading" = "Betöltés…";
 "status_bar_popover_day_load_failed" = "Ezt a napot nem sikerült betölteni";
-"preferences_appearance_status_bar_next_event_period_title" = "Következő megbeszélés innen";
+"preferences_appearance_status_bar_next_event_period_title" = "Következő megbeszélés megjelenítése";
 "status_bar_popover_more" = "Továbbiak";
 "status_bar_popover_open_google_calendar" = "Google Naptár megnyitása";
 "status_bar_popover_open_fantastical" = "Fantastical megnyitása";

@@ -267,7 +267,7 @@
 "status_bar_popover_next_day" = "次の日";
 "status_bar_popover_loading" = "読み込み中…";
 "status_bar_popover_day_load_failed" = "この日を読み込めませんでした";
-"preferences_appearance_status_bar_next_event_period_title" = "次の会議の対象";
+"preferences_appearance_status_bar_next_event_period_title" = "次の会議を表示する期間";
 "status_bar_popover_more" = "その他";
 "status_bar_popover_open_google_calendar" = "Google カレンダーを開く";
 "status_bar_popover_open_fantastical" = "Fantastical を開く";

@@ -251,7 +251,7 @@
 "status_bar_popover_next_day" = "Sonraki gün";
 "status_bar_popover_loading" = "Yükleniyor…";
 "status_bar_popover_day_load_failed" = "Bu gün yüklenemedi";
-"preferences_appearance_status_bar_next_event_period_title" = "Sonraki toplantı kaynağı";
+"preferences_appearance_status_bar_next_event_period_title" = "Sonraki toplantıyı göster";
 "status_bar_popover_more" = "Diğer";
 "status_bar_popover_open_google_calendar" = "Google Takvim'i Aç";
 "status_bar_popover_open_fantastical" = "Fantastical'ı Aç";
