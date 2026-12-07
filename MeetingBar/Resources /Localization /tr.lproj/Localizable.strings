@@ -124,7 +124,6 @@
 // MARK: - Preferences Appearance
 
 "preferences_appearance_events_title" = "Zaman çizelgesi";
-"preferences_appearance_events_show_events_for_title" = "Etkinlikleri göster";
 "preferences_appearance_status_bar_title_event_title_value" = "Etkinlik başlığı";
 "preferences_appearance_status_bar_next_event_toggle" = "Yalnızca yakında başlayacak etkinlikleri göster";
 "notifications_event_start_five_minutes_body" = "Toplantı beş dakika içinde başlıyor";
@@ -248,6 +247,11 @@
 "preferences_appearance_events_no_meeting_link_title" = "Toplantı bağlantısı olmayan etkinlikleri göster";
 "status_bar_popover_zoom_in" = "Yakınlaştır";
 "status_bar_popover_updating" = "Güncelleniyor…";
+"status_bar_popover_previous_day" = "Önceki gün";
+"status_bar_popover_next_day" = "Sonraki gün";
+"status_bar_popover_loading" = "Yükleniyor…";
+"status_bar_popover_day_load_failed" = "Bu gün yüklenemedi";
+"preferences_appearance_status_bar_next_event_period_title" = "Sonraki toplantıyı göster";
 "status_bar_popover_more" = "Diğer";
 "status_bar_popover_open_google_calendar" = "Google Takvim'i Aç";
 "status_bar_popover_open_fantastical" = "Fantastical'ı Aç";

@@ -177,6 +177,16 @@ public final class CalendarRepository {
     /// filtering so `CalendarSync` does not need to know about either detail.
     public func fetchCurrentPeriodEvents(fromAllCalendars allCalendars: [MBCalendar]) async throws
         -> [MBEvent] {
+        let (dateFrom, dateTo) = calendarDateRange(for: Defaults[.showEventsForPeriod])
+        return try await fetchSelectedEvents(fromAllCalendars: allCalendars, from: dateFrom, to: dateTo)
+    }
+
+    /// Fetches events of the selected calendars in any range.
+    public func fetchSelectedEvents(
+        fromAllCalendars allCalendars: [MBCalendar],
+        from dateFrom: Date,
+        to dateTo: Date
+    ) async throws -> [MBEvent] {
         let selectedCalendarIDs = AppSettings.selectedCalendarIDs(for: activeProviderName)
         let selectedCalendars = allCalendars.filter {
             selectedCalendarIDs.contains($0.id)
@@ -189,7 +199,6 @@ public final class CalendarRepository {
                 availableIDs: selectedCalendars.map(\.id)
             )
         }
-        let (dateFrom, dateTo) = calendarDateRange(for: Defaults[.showEventsForPeriod])
         return try await activeProvider.fetchEventsForDateRange(
             for: selectedCalendars, from: dateFrom, to: dateTo)
     }

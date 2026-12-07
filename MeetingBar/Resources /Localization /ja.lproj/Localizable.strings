@@ -45,7 +45,6 @@
 
 
 "preferences_appearance_events_title" = "タイムライン";
-"preferences_appearance_events_show_events_for_title" = "表示するイベント:";
 "preferences_appearance_events_show_events_for_today_value" = "今日";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "今日と明日";
 "preferences_appearance_events_all_day_title" = "終日イベントを表示";
@@ -264,6 +263,11 @@
 "preferences_appearance_status_bar_title_generic_value" = "一般的なタイトル（会議）";
 "status_bar_popover_zoom_in" = "拡大";
 "status_bar_popover_updating" = "更新中…";
+"status_bar_popover_previous_day" = "前の日";
+"status_bar_popover_next_day" = "次の日";
+"status_bar_popover_loading" = "読み込み中…";
+"status_bar_popover_day_load_failed" = "この日を読み込めませんでした";
+"preferences_appearance_status_bar_next_event_period_title" = "次の会議を表示する期間";
 "status_bar_popover_more" = "その他";
 "status_bar_popover_open_google_calendar" = "Google カレンダーを開く";
 "status_bar_popover_open_fantastical" = "Fantastical を開く";

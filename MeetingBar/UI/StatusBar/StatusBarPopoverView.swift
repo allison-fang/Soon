@@ -21,6 +21,9 @@ struct StatusBarPopoverActions {
     var openCalendarApp: @MainActor (TimelineCalendarApp) -> Void = { _ in }
     var performNotice: @MainActor (StatusBarNoticeAction) -> Void = { _ in }
     var refresh: @MainActor () -> Void = {}
+    var showPreviousDay: @MainActor () -> Void = {}
+    var showNextDay: @MainActor () -> Void = {}
+    var showToday: @MainActor () -> Void = {}
     var openPreferences: @MainActor () -> Void = {}
     var openUpdateSettings: @MainActor () -> Void = {}
     var quit: @MainActor () -> Void = {}
@@ -65,8 +68,12 @@ final class StatusBarPopoverModel: ObservableObject {
             .scrollDocument(toVisibleTop: offset)
     }
 
+    /// A day without the now line starts at its first meeting, not midnight.
     func scrollToNow() {
-        anchor(id: TimelineGrid.nowAnchorID)?.scrollToViewportPosition(TimelineGrid.nowViewportPosition)
+        let firstEvent = presentation.days.first?.timedEvents
+            .min { $0.event.event.startDate < $1.event.event.startDate }
+        let target = anchor(id: TimelineGrid.nowAnchorID) ?? firstEvent.flatMap { anchor(id: $0.id) }
+        target?.scrollToViewportPosition(TimelineGrid.nowViewportPosition)
     }
 }
 
@@ -102,7 +109,7 @@ struct TimelineMetrics {
     let joinHeight: CGFloat = 16
     let allDayRowHeight: CGFloat = 22
     let allDayRowSpacing: CGFloat = 2
-    let dayTitleHeight: CGFloat = 18
+    let dayTitleHeight: CGFloat = 22
     let dayHeaderSpacing: CGFloat = 6
     let dayHeaderVerticalPadding: CGFloat = 8
     let dayHeaderFadeHeight: CGFloat = 16
@@ -274,12 +281,11 @@ struct StatusBarPopoverView: View {
     private func dayHeader(_ day: TimelineDayPresentation) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: metrics.dayHeaderSpacing) {
-                HStack(alignment: .firstTextBaseline, spacing: 5) {
-                    Text(day.title)
-                        .font(.system(size: 13, weight: .semibold))
+                HStack(spacing: 8) {
                     Text(day.dateText)
-                        .font(.system(size: 12))
-                        .foregroundColor(.secondary)
+                        .font(.system(size: 13, weight: .semibold))
+                    Spacer(minLength: 0)
+                    dayNavigation(day)
                 }
                 .frame(height: metrics.dayTitleHeight)
                 allDayEvents(day)
@@ -325,6 +331,31 @@ struct StatusBarPopoverView: View {
                 .offset(y: start)
         }
         .allowsHitTesting(false)
+    }
+
+    private func dayNavigation(_ day: TimelineDayPresentation) -> some View {
+        HStack(spacing: 8) {
+            Button("status_bar_section_today".loco(), action: model.actions.showToday)
+                .buttonStyle(.bordered)
+                .disabled(day.isToday)
+                .fixedSize()
+            SegmentedButtons(segments: [
+                SegmentedButtons.Segment(
+                    title: "status_bar_popover_previous_day".loco(),
+                    systemImage: "chevron.left",
+                    isEnabled: true,
+                    action: model.actions.showPreviousDay
+                ),
+                SegmentedButtons.Segment(
+                    title: "status_bar_popover_next_day".loco(),
+                    systemImage: "chevron.right",
+                    isEnabled: true,
+                    action: model.actions.showNextDay
+                )
+            ], showsTitles: false)
+            .fixedSize()
+        }
+        .controlSize(.small)
     }
 
     @ViewBuilder
@@ -645,7 +676,8 @@ private struct TimelineNoticeBanner: View {
 
 /// Joined buttons, each with an icon and a title. AppKit sets a segment's icon
 /// about 4pt from its edge but leaves about 10pt after the title, so each icon
-/// carries the difference.
+/// carries the difference. Without titles, the title is the tooltip and the
+/// spoken label.
 struct SegmentedButtons: NSViewRepresentable {
     struct Segment {
         let title: String
@@ -655,6 +687,7 @@ struct SegmentedButtons: NSViewRepresentable {
     }
 
     let segments: [Segment]
+    var showsTitles = true
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -672,8 +705,12 @@ struct SegmentedButtons: NSViewRepresentable {
         context.coordinator.segments = segments
         control.segmentCount = segments.count
         for (index, segment) in segments.enumerated() {
-            control.setLabel(segment.title, forSegment: index)
-            control.setImage(.paddedSymbol(segment.systemImage, leading: 6.5), forSegment: index)
+            let image: NSImage = showsTitles
+                ? .paddedSymbol(segment.systemImage, leading: 6.5)
+                : .paddedSymbol(segment.systemImage)
+            image.accessibilityDescription = segment.title
+            control.setLabel(showsTitles ? segment.title : "", forSegment: index)
+            control.setImage(image, forSegment: index)
             control.setEnabled(segment.isEnabled, forSegment: index)
             control.setToolTip(segment.title, forSegment: index)
         }

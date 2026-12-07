@@ -43,7 +43,6 @@
 // MARK: - Preferences Appearance
 
 "preferences_appearance_events_title" = "Времева линия";
-"preferences_appearance_events_show_events_for_title" = "Показвай събития за";
 "preferences_appearance_events_show_events_for_today_value" = "Днес";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "Днес и утре";
 "preferences_appearance_events_all_day_title" = "Показване на целодневни събития";
@@ -247,6 +246,11 @@
 "preferences_appearance_events_no_meeting_link_title" = "Показване на събития без връзка за среща";
 "status_bar_popover_zoom_in" = "Увеличи";
 "status_bar_popover_updating" = "Обновяване…";
+"status_bar_popover_previous_day" = "Предишен ден";
+"status_bar_popover_next_day" = "Следващ ден";
+"status_bar_popover_loading" = "Зареждане…";
+"status_bar_popover_day_load_failed" = "Този ден не можа да се зареди";
+"preferences_appearance_status_bar_next_event_period_title" = "Показване на следващата среща за";
 "status_bar_popover_more" = "Още";
 "status_bar_popover_open_google_calendar" = "Отвори Google Календар";
 "status_bar_popover_open_fantastical" = "Отвори Fantastical";

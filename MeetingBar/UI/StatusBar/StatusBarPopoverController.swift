@@ -62,6 +62,8 @@ enum StatusBarPopoverKey {
     static let tab: UInt16 = 48
     static let escape: UInt16 = 53
     static let keypadEnter: UInt16 = 76
+    static let leftArrow: UInt16 = 123
+    static let rightArrow: UInt16 = 124
     static let downArrow: UInt16 = 125
     static let upArrow: UInt16 = 126
 }
@@ -118,11 +120,15 @@ final class StatusBarPopoverController {
 
     func update(_ presentation: StatusBarPopoverPresentation) {
         let zoomChanged = presentation.zoom != model.presentation.zoom
+        let oldDay = model.presentation.days.first
+        let newDay = presentation.days.first
+        let dayChanged = oldDay?.dateText != newDay?.dateText
+            || oldDay?.timedEvents.isEmpty != newDay?.timedEvents.isEmpty
         model.presentation = presentation
         guard isOpen else { return }
         refitPanel()
         refreshDetails()
-        if zoomChanged {
+        if zoomChanged || dayChanged {
             DispatchQueue.main.async { [weak self] in self?.model.scrollToNow() }
         }
     }
@@ -483,6 +489,10 @@ final class StatusBarPopoverController {
             moveHighlight(by: 1)
         case StatusBarPopoverKey.upArrow:
             moveHighlight(by: -1)
+        case StatusBarPopoverKey.leftArrow:
+            model.actions.showPreviousDay()
+        case StatusBarPopoverKey.rightArrow:
+            model.actions.showNextDay()
         case StatusBarPopoverKey.escape:
             if let eventID = responseDraft?.eventID {
                 responseDraftChanged(nil, eventID: eventID)
@@ -496,7 +506,10 @@ final class StatusBarPopoverController {
         case StatusBarPopoverKey.tab:
             return false
         default:
-            break
+            if event.modifierFlags.intersection(.deviceIndependentFlagsMask).isEmpty,
+               event.charactersIgnoringModifiers?.lowercased() == "t" {
+                model.actions.showToday()
+            }
         }
         return true
     }

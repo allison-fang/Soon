@@ -34,6 +34,9 @@ final class AppModelTestHarness {
     var eventResponseError: EventResponseError?
     private(set) var recurrenceFetches: [RecurrenceSeriesKey] = []
     var fetchedRecurrenceRule: RecurrenceRule?
+    private(set) var fetchedRanges: [DateInterval] = []
+    var fetchedEvents: [MBEvent] = []
+    var fetchError: Error?
     private(set) var completedOnboardingProviders: [EventStoreProvider] = []
     private(set) var openPreferencesCallCount = 0
     private(set) var resumedOAuthURLs: [URL] = []
@@ -143,6 +146,13 @@ final class AppModelTestHarness {
             guard let self, let series = event.recurrenceSeries else { return nil }
             self.recurrenceFetches.append(series)
             return self.fetchedRecurrenceRule
+        },
+        fetchEvents: { [weak self] range in
+            guard let self else { return [] }
+            self.fetchedRanges.append(range)
+            guard await self.waitForAsyncOperationDelay() else { throw CancellationError() }
+            if let error = self.fetchError { throw error }
+            return self.fetchedEvents
         }
     )
 

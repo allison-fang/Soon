@@ -41,7 +41,6 @@
 // MARK: - Preferences Appearance
 
 "preferences_appearance_events_title" = "Часова шкала";
-"preferences_appearance_events_show_events_for_title" = "Показати події зі";
 "preferences_appearance_events_show_events_for_today_value" = "Сьогодні";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "Сьогодні та завтра";
 "preferences_appearance_events_no_meeting_link_title" = "Показувати події без посилання на зустріч";
@@ -253,6 +252,11 @@
 "status_bar_control_next_meeting" = "Наступна зустріч";
 "status_bar_popover_zoom_in" = "Збільшити";
 "status_bar_popover_updating" = "Оновлення…";
+"status_bar_popover_previous_day" = "Попередній день";
+"status_bar_popover_next_day" = "Наступний день";
+"status_bar_popover_loading" = "Завантаження…";
+"status_bar_popover_day_load_failed" = "Не вдалося завантажити цей день";
+"preferences_appearance_status_bar_next_event_period_title" = "Показувати наступну зустріч на";
 "status_bar_popover_more" = "Більше";
 "status_bar_popover_open_google_calendar" = "Відкрити Google Календар";
 "status_bar_popover_open_fantastical" = "Відкрити Fantastical";
