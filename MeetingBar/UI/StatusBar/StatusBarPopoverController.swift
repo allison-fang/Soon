@@ -404,6 +404,7 @@ final class StatusBarPopoverController {
               let event = model.presentation.events.first(where: { $0.id == eventID }),
               let anchor = model.anchor(id: eventID)?.screenFrame
         else { return }
+        model.actions.loadDetails(event.event)
 
         let metrics = metrics
         let content = EventDetailsView(

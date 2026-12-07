@@ -11,6 +11,8 @@ struct StatusBarPopoverActions {
     var joinCandidate: @MainActor (MeetingLinkCandidate) -> Void = { _ in }
     var copyLink: @MainActor (MBEvent) -> Void = { _ in }
     var copyCandidate: @MainActor (MeetingLinkCandidate) -> Void = { _ in }
+    /// Fetches what the details show but the event doesn't carry, such as a Google series' repeat rule.
+    var loadDetails: @MainActor (MBEvent) -> Void = { _ in }
     var dismiss: @MainActor (MBEvent) -> Void = { _ in }
     var undismiss: @MainActor (MBEvent) -> Void = { _ in }
     var respond: @MainActor (MBEvent, MBEventResponse) -> Void = { _, _ in }

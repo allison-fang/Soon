@@ -262,6 +262,11 @@ public class CalendarSync: ObservableObject {
         refreshSubject.send()
     }
 
+    public func recurrenceRule(for event: MBEvent) async throws -> RecurrenceRule? {
+        guard let store = repository.activeProvider as? RecurrenceFetching else { return nil }
+        return try await store.recurrenceRule(for: event)
+    }
+
     public func refreshSources() async throws {
         await repository.refreshSources()
         refreshSubject.send()

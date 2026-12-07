@@ -314,3 +314,24 @@
 "status_bar_details_view_confirmation" = "Vis bekreftelse";
 "status_bar_details_rsvp" = "Venter på svar";
 "status_bar_details_rsvp_failed" = "Kunne ikke sende svaret ditt. Prøv igjen.";
+
+// MARK: - Event details repeat rule
+"status_bar_details_duration_repeat" = "%1$@, %2$@";
+"status_bar_details_repeat_daily" = "daglig";
+"status_bar_details_repeat_every_days" = "hver %@. dag";
+"status_bar_details_repeat_weekly_on" = "ukentlig på %@";
+"status_bar_details_repeat_every_weeks_on" = "hver %1$@. uke på %2$@";
+"status_bar_details_repeat_every_weekday" = "hver ukedag";
+"status_bar_details_repeat_monthly_on_day" = "månedlig den %@.";
+"status_bar_details_repeat_every_months_on_day" = "hver %1$@. måned den %2$@.";
+"status_bar_details_repeat_monthly_on_nth_weekday" = "månedlig den %1$@ %2$@";
+"status_bar_details_repeat_every_months_on_nth_weekday" = "hver %1$@. måned den %2$@ %3$@";
+"status_bar_details_repeat_annually_on" = "årlig den %@";
+"status_bar_details_repeat_every_years_on" = "hvert %1$@. år den %2$@";
+"status_bar_details_repeat_first" = "første";
+"status_bar_details_repeat_second" = "andre";
+"status_bar_details_repeat_third" = "tredje";
+"status_bar_details_repeat_fourth" = "fjerde";
+"status_bar_details_repeat_last" = "siste";
+"status_bar_details_repeat_until" = "%1$@, til %2$@";
+"status_bar_details_repeat_times" = "%1$@, %2$@ ganger";

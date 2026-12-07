@@ -121,6 +121,11 @@ public struct MBEvent: Identifiable, Hashable, Sendable {
     public var attendees: [MBEventAttendee] = []
     /// The provider can send the user's answer to this invitation from Soon.
     public var canRespond = false
+    /// How the event repeats, when the provider includes it with the event.
+    public var recurrenceRule: RecurrenceRule?
+    /// The Google series this occurrence belongs to. Google sends the series'
+    /// rule only with the series itself, so it's fetched when the details open.
+    public var recurrenceSeries: RecurrenceSeriesKey?
 
     init(id: String,
          meetingIdentifier: String? = nil,

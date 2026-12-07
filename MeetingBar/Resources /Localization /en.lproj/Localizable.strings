@@ -350,3 +350,24 @@
 "notifications_add_button" = "Add Notification";
 "notifications_list_empty" = "No notifications";
 "status_bar_details_open_google_calendar" = "Google Calendar";
+
+// MARK: - Event details repeat rule (lower case: it follows the duration, "30 minutes, weekly on Monday")
+"status_bar_details_duration_repeat" = "%1$@, %2$@";
+"status_bar_details_repeat_daily" = "daily";
+"status_bar_details_repeat_every_days" = "every %@ days";
+"status_bar_details_repeat_weekly_on" = "weekly on %@";
+"status_bar_details_repeat_every_weeks_on" = "every %1$@ weeks on %2$@";
+"status_bar_details_repeat_every_weekday" = "every weekday";
+"status_bar_details_repeat_monthly_on_day" = "monthly on day %@";
+"status_bar_details_repeat_every_months_on_day" = "every %1$@ months on day %2$@";
+"status_bar_details_repeat_monthly_on_nth_weekday" = "monthly on the %1$@ %2$@";
+"status_bar_details_repeat_every_months_on_nth_weekday" = "every %1$@ months on the %2$@ %3$@";
+"status_bar_details_repeat_annually_on" = "annually on %@";
+"status_bar_details_repeat_every_years_on" = "every %1$@ years on %2$@";
+"status_bar_details_repeat_first" = "first";
+"status_bar_details_repeat_second" = "second";
+"status_bar_details_repeat_third" = "third";
+"status_bar_details_repeat_fourth" = "fourth";
+"status_bar_details_repeat_last" = "last";
+"status_bar_details_repeat_until" = "%1$@, until %2$@";
+"status_bar_details_repeat_times" = "%1$@, %2$@ times";

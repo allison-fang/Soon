@@ -57,6 +57,7 @@ struct StatusBarMenuState: Equatable {
     var availableUpdate: AvailableUpdate?
     var respondingEventIDs: Set<String> = []
     var eventResponseErrors: [String: EventResponseError] = [:]
+    var recurrenceRules: [RecurrenceSeriesKey: RecurrenceRule] = [:]
 
     // MARK: - Settings snapshot
 
@@ -161,6 +162,7 @@ extension StatusBarMenuState {
             availableUpdate: appState.availableUpdate,
             respondingEventIDs: appState.respondingEventIDs,
             eventResponseErrors: appState.eventResponseErrors,
+            recurrenceRules: appState.recurrenceRules.compactMapValues { $0 },
             settings: settings,
             hasSelectedCalendars: selectedCount > 0,
             timeFormat: Defaults[.timeFormat]

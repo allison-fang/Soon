@@ -353,6 +353,9 @@ final class StatusBarItemController {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(candidate.url.absoluteString, forType: .string)
             },
+            loadDetails: { [weak self] event in
+                self?.dependencies.send(.loadRecurrenceRule(eventID: event.id))
+            },
             dismiss: { [weak self] event in self?.dismiss(event: event) },
             undismiss: { [weak self] event in
                 self?.dependencies.send(.undismissMeeting(eventID: event.id))

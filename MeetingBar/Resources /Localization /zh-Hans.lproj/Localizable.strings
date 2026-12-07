@@ -268,3 +268,24 @@
 "status_bar_details_view_confirmation" = "查看确认信息";
 "status_bar_details_rsvp" = "待回复";
 "status_bar_details_rsvp_failed" = "无法发送你的回复，请重试。";
+
+// MARK: - Event details repeat rule
+"status_bar_details_duration_repeat" = "%1$@，%2$@";
+"status_bar_details_repeat_daily" = "每天";
+"status_bar_details_repeat_every_days" = "每 %@ 天";
+"status_bar_details_repeat_weekly_on" = "每周的%@";
+"status_bar_details_repeat_every_weeks_on" = "每 %1$@ 周的%2$@";
+"status_bar_details_repeat_every_weekday" = "每个工作日";
+"status_bar_details_repeat_monthly_on_day" = "每月 %@ 日";
+"status_bar_details_repeat_every_months_on_day" = "每 %1$@ 个月的 %2$@ 日";
+"status_bar_details_repeat_monthly_on_nth_weekday" = "每月的%1$@%2$@";
+"status_bar_details_repeat_every_months_on_nth_weekday" = "每 %1$@ 个月的%2$@%3$@";
+"status_bar_details_repeat_annually_on" = "每年的%@";
+"status_bar_details_repeat_every_years_on" = "每 %1$@ 年的%2$@";
+"status_bar_details_repeat_first" = "第一个";
+"status_bar_details_repeat_second" = "第二个";
+"status_bar_details_repeat_third" = "第三个";
+"status_bar_details_repeat_fourth" = "第四个";
+"status_bar_details_repeat_last" = "最后一个";
+"status_bar_details_repeat_until" = "%1$@，截至 %2$@";
+"status_bar_details_repeat_times" = "%1$@，共 %2$@ 次";

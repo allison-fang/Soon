@@ -22,6 +22,15 @@ struct GoogleCalendarHTTPClient {
         }
     }
 
+    /// One resource, such as a single event, under the same status policy as lists.
+    func fetchObject(_ url: URL, calendarID: String? = nil) async throws -> [String: Any] {
+        let data = try await fetchData(url, calendarID: calendarID)
+        guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw URLError(.cannotParseResponse)
+        }
+        return object
+    }
+
     /// Sends one invitation answer. Throws `GoogleEventResponseError`.
     func sendResponse(_ request: URLRequest, retrying: Bool = false) async throws {
         let token = try await accessToken(false)
@@ -43,11 +52,11 @@ struct GoogleCalendarHTTPClient {
         }
     }
 
-    private func fetchJSONPage(
-        _ url: URL,
-        calendarID: String?,
-        retrying: Bool = false
-    ) async throws -> GoogleCalendarPage {
+    private func fetchJSONPage(_ url: URL, calendarID: String?) async throws -> GoogleCalendarPage {
+        try GoogleCalendarPage(data: try await fetchData(url, calendarID: calendarID), url: url)
+    }
+
+    private func fetchData(_ url: URL, calendarID: String?, retrying: Bool = false) async throws -> Data {
         let token = try await accessToken(false)
         var request = URLRequest(url: url)
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
@@ -66,7 +75,7 @@ struct GoogleCalendarHTTPClient {
             case .retryWithForcedTokenRefresh:
                 _ = try await accessToken(true)
                 try Task.checkCancellation()
-                return try await fetchJSONPage(url, calendarID: calendarID, retrying: true)
+                return try await fetchData(url, calendarID: calendarID, retrying: true)
             case .throwAuthRequired:
                 // A Calendar API rejection must not delete the persisted grant.
                 throw AuthError.notSignedIn
@@ -75,6 +84,6 @@ struct GoogleCalendarHTTPClient {
             }
         }
 
-        return try GoogleCalendarPage(data: data, url: url)
+        return data
     }
 }

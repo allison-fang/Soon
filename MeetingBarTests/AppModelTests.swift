@@ -523,6 +523,47 @@ final class AppModelTests: BaseTestCase {
         XCTAssertTrue(harness.completedOnboardingProviders.isEmpty)
     }
 
+    // MARK: Repeat rules
+
+    private func occurrence(_ id: String, series: String = "series") -> MBEvent {
+        var event = makeFakeEvent(id: id, start: Date(), end: Date().addingTimeInterval(1800), calendarID: "cal")
+        event.recurrenceSeries = RecurrenceSeriesKey(calendarID: "cal", seriesID: series)
+        return event
+    }
+
+    func testSeriesRuleIsFetchedOnceForAllItsOccurrences() async {
+        let harness = AppModelTestHarness()
+        let weekly = RecurrenceRule(frequency: .weekly)
+        harness.fetchedRecurrenceRule = weekly
+        harness.model.send(.eventsLoaded([occurrence("a"), occurrence("b")]))
+
+        harness.model.send(.loadRecurrenceRule(eventID: "a"))
+        harness.model.send(.loadRecurrenceRule(eventID: "b"))
+        await harness.flushAsyncActions()
+        harness.model.send(.loadRecurrenceRule(eventID: "b"))
+        await harness.flushAsyncActions()
+
+        XCTAssertEqual(harness.recurrenceFetches, [RecurrenceSeriesKey(calendarID: "cal", seriesID: "series")])
+        XCTAssertEqual(
+            harness.model.state.recurrenceRules[RecurrenceSeriesKey(calendarID: "cal", seriesID: "series")],
+            .some(weekly)
+        )
+    }
+
+    func testEventsWithTheirOwnRuleOrNoSeriesFetchNothing() async {
+        let harness = AppModelTestHarness()
+        var eventKit = makeFakeEvent(id: "ek", start: Date(), end: Date().addingTimeInterval(1800))
+        eventKit.recurrenceRule = RecurrenceRule(frequency: .daily)
+        let single = makeFakeEvent(id: "single", start: Date(), end: Date().addingTimeInterval(1800))
+        harness.model.send(.eventsLoaded([eventKit, single]))
+
+        harness.model.send(.loadRecurrenceRule(eventID: "ek"))
+        harness.model.send(.loadRecurrenceRule(eventID: "single"))
+        await harness.flushAsyncActions()
+
+        XCTAssertTrue(harness.recurrenceFetches.isEmpty)
+    }
+
     // MARK: Invitation answers
 
     private func invitation(_ harness: AppModelTestHarness, status: MBEventAttendeeStatus = .pending) -> MBEvent {

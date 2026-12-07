@@ -313,3 +313,24 @@
 "status_bar_details_view_confirmation" = "Bevestiging bekijken";
 "status_bar_details_rsvp" = "Reactie nodig";
 "status_bar_details_rsvp_failed" = "Je reactie kon niet worden verzonden. Probeer het opnieuw.";
+
+// MARK: - Event details repeat rule
+"status_bar_details_duration_repeat" = "%1$@, %2$@";
+"status_bar_details_repeat_daily" = "dagelijks";
+"status_bar_details_repeat_every_days" = "elke %@ dagen";
+"status_bar_details_repeat_weekly_on" = "wekelijks op %@";
+"status_bar_details_repeat_every_weeks_on" = "elke %1$@ weken op %2$@";
+"status_bar_details_repeat_every_weekday" = "elke werkdag";
+"status_bar_details_repeat_monthly_on_day" = "maandelijks op dag %@";
+"status_bar_details_repeat_every_months_on_day" = "elke %1$@ maanden op dag %2$@";
+"status_bar_details_repeat_monthly_on_nth_weekday" = "maandelijks op de %1$@ %2$@";
+"status_bar_details_repeat_every_months_on_nth_weekday" = "elke %1$@ maanden op de %2$@ %3$@";
+"status_bar_details_repeat_annually_on" = "jaarlijks op %@";
+"status_bar_details_repeat_every_years_on" = "elke %1$@ jaar op %2$@";
+"status_bar_details_repeat_first" = "eerste";
+"status_bar_details_repeat_second" = "tweede";
+"status_bar_details_repeat_third" = "derde";
+"status_bar_details_repeat_fourth" = "vierde";
+"status_bar_details_repeat_last" = "laatste";
+"status_bar_details_repeat_until" = "%1$@, tot %2$@";
+"status_bar_details_repeat_times" = "%1$@, %2$@ keer";
