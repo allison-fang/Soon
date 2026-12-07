@@ -439,7 +439,7 @@ struct StatusBarPopoverView: View {
 
     private func isNearNow(_ label: TimelineHourLabel, in day: TimelineDayPresentation) -> Bool {
         guard let now = day.now else { return false }
-        return abs(label.offset - now.offset) < 13
+        return abs(label.offset - now.offset) < 15
     }
 
     private func hourLine(_ label: TimelineHourLabel, isNearNow: Bool) -> some View {
@@ -459,25 +459,25 @@ struct StatusBarPopoverView: View {
     }
 
     private func nowIndicator(_ now: TimelineNowIndicator) -> some View {
-        HStack(spacing: 2) {
+        HStack(spacing: 0) {
             Text(now.text)
                 .font(.system(size: 10, weight: .semibold).monospacedDigit())
-                .foregroundColor(.red)
+                .foregroundColor(.white)
                 .lineLimit(1)
+                .fixedSize()
+                .padding(.horizontal, 5)
+                .frame(height: 14)
+                .background(Capsule().fill(Color.red))
                 .frame(width: TimelineGrid.gutter - 8, alignment: .trailing)
-            Circle()
-                .fill(Color.red)
-                .frame(width: 8, height: 8)
             Rectangle()
                 .fill(Color.red)
                 .frame(height: 1.5)
-                .padding(.leading, -3)
         }
-        .frame(height: 12)
+        .frame(height: 14)
         .background(
             TimelineAnchor(register: { model.registerAnchor($0, id: TimelineGrid.nowAnchorID) })
         )
-        .padding(.top, CGFloat(now.offset) - 6)
+        .padding(.top, CGFloat(now.offset) - 7)
         .padding(.trailing, metrics.trailingInset)
         .allowsHitTesting(false)
     }
