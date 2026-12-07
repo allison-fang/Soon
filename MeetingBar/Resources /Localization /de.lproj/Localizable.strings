@@ -58,6 +58,7 @@
 // MARK: - Preferences Appearance
 
 "preferences_appearance_events_title" = "Zeitleiste";
+"preferences_appearance_week_start_title" = "Woche beginnt am";
 "preferences_general_shortcut_open_menu" = "Menü öffnen:";
 "preferences_general_option_preferred_language_system_value" = "System";
 "preferences_general_option_preferred_language_title" = "Sprache:";
@@ -249,6 +250,10 @@
 "status_bar_popover_updating" = "Wird aktualisiert…";
 "status_bar_popover_previous_day" = "Vorheriger Tag";
 "status_bar_popover_next_day" = "Nächster Tag";
+"status_bar_popover_day_view" = "Tag";
+"status_bar_popover_week_view" = "Woche";
+"status_bar_popover_previous_week" = "Vorherige Woche";
+"status_bar_popover_next_week" = "Nächste Woche";
 "status_bar_popover_loading" = "Wird geladen…";
 "status_bar_popover_day_load_failed" = "Dieser Tag konnte nicht geladen werden";
 "preferences_appearance_status_bar_next_event_period_title" = "Nächstes Meeting anzeigen für";

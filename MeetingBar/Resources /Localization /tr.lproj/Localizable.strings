@@ -124,6 +124,7 @@
 // MARK: - Preferences Appearance
 
 "preferences_appearance_events_title" = "Zaman çizelgesi";
+"preferences_appearance_week_start_title" = "Hafta başlangıcı";
 "preferences_appearance_status_bar_title_event_title_value" = "Etkinlik başlığı";
 "preferences_appearance_status_bar_next_event_toggle" = "Yalnızca yakında başlayacak etkinlikleri göster";
 "notifications_event_start_five_minutes_body" = "Toplantı beş dakika içinde başlıyor";
@@ -249,6 +250,10 @@
 "status_bar_popover_updating" = "Güncelleniyor…";
 "status_bar_popover_previous_day" = "Önceki gün";
 "status_bar_popover_next_day" = "Sonraki gün";
+"status_bar_popover_day_view" = "Gün";
+"status_bar_popover_week_view" = "Hafta";
+"status_bar_popover_previous_week" = "Önceki hafta";
+"status_bar_popover_next_week" = "Sonraki hafta";
 "status_bar_popover_loading" = "Yükleniyor…";
 "status_bar_popover_day_load_failed" = "Bu gün yüklenemedi";
 "preferences_appearance_status_bar_next_event_period_title" = "Sonraki toplantıyı göster";

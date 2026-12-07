@@ -103,7 +103,7 @@ final class StatusBarItemController {
             keys: .statusbarEventTitleLength, .eventTimeFormat,
             .eventTitleIconFormat, .showEventMaxTimeUntilEventThreshold,
             .showEventMaxTimeUntilEventEnabled,
-            .timeFormat, .timelineZoom,
+            .timeFormat, .timelineZoom, .weekStart,
             .pastEventsAppereance, .declinedEventsAppereance,
             .eventTitleFormat,
             .showCardGuests, .showCardDescription,
@@ -156,7 +156,7 @@ final class StatusBarItemController {
         guard let button = statusItem.button else { return }
 
         popover.isFantasticalInstalled = checkIsFantasticalInstalled()
-        dependencies.send(.timelineRangeShown(timelineDay.interval(now: Date(), calendar: .current)))
+        dependencies.send(.timelineRangeShown(timelineRange))
         let state = menuState()
         popover.timeFormat = state.timeFormat
         popover.update(StatusBarPopoverPresenter.presentation(for: state, now: Date()))
@@ -385,11 +385,16 @@ final class StatusBarItemController {
             },
             performNotice: { [weak self] action in self?.perform(action) },
             refresh: { [weak self] in self?.dependencies.send(.refreshCalendars) },
-            showPreviousDay: { [weak self] in self?.stepTimelineDay(by: -1) },
-            showNextDay: { [weak self] in self?.stepTimelineDay(by: 1) },
+            showPrevious: { [weak self] in self?.stepTimeline(by: -1) },
+            showNext: { [weak self] in self?.stepTimeline(by: 1) },
             showToday: { [weak self] in
                 self?.showTimelineDay(.today)
                 DispatchQueue.main.async { self?.popover.model.scrollToNow() }
+            },
+            showMode: { [weak self] mode in
+                Defaults[.timelineMode] = mode
+                guard let self else { return }
+                showTimelineDay(timelineDay)
             },
             openPreferences: { [weak self] in
                 self?.popover.close()
@@ -406,15 +411,25 @@ final class StatusBarItemController {
         )
     }
 
-    func stepTimelineDay(by days: Int) {
+    /// Steps a day, or a week in week view.
+    func stepTimeline(by steps: Int) {
+        let days = steps * Defaults[.timelineMode].stepDays
         showTimelineDay(timelineDay.stepped(by: days, now: Date(), calendar: .current))
     }
 
     func showTimelineDay(_ day: TimelineDay) {
         timelineDay = day
         guard popover.isOpen else { return }
-        dependencies.send(.timelineRangeShown(day.interval(now: Date(), calendar: .current)))
+        dependencies.send(.timelineRangeShown(timelineRange))
         updateMenu()
+    }
+
+    private var timelineRange: DateInterval {
+        timelineDay.range(
+            in: Defaults[.timelineMode],
+            now: Date(),
+            calendar: Calendar.current.startingWeeks(on: Defaults[.weekStart])
+        )
     }
 
     /*

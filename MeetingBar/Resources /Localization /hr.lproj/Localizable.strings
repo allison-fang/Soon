@@ -40,6 +40,7 @@
 // MARK: - Preferences Appearance
 
 "preferences_appearance_events_title" = "Vremenska crta";
+"preferences_appearance_week_start_title" = "Tjedan počinje";
 "preferences_appearance_events_show_events_for_today_value" = "Danas";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "Danas ili sutra";
 "preferences_appearance_events_all_day_title" = "Prikaži cjelodnevne događaje";
@@ -248,6 +249,10 @@
 "status_bar_popover_updating" = "Ažuriranje…";
 "status_bar_popover_previous_day" = "Prethodni dan";
 "status_bar_popover_next_day" = "Sljedeći dan";
+"status_bar_popover_day_view" = "Dan";
+"status_bar_popover_week_view" = "Tjedan";
+"status_bar_popover_previous_week" = "Prethodni tjedan";
+"status_bar_popover_next_week" = "Sljedeći tjedan";
 "status_bar_popover_loading" = "Učitavanje…";
 "status_bar_popover_day_load_failed" = "Ovaj dan nije moguće učitati";
 "preferences_appearance_status_bar_next_event_period_title" = "Prikaži sljedeći sastanak za";

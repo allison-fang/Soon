@@ -35,6 +35,63 @@ enum TimelineDay: Equatable, Sendable {
     }
 }
 
+enum TimelineMode: String, CaseIterable, Sendable {
+    case day
+    case week
+
+    var stepDays: Int {
+        switch self {
+        case .day: 1
+        case .week: 7
+        }
+    }
+}
+
+enum WeekStart: String, CaseIterable, Sendable {
+    case sunday
+    case monday
+
+    /// `Calendar.firstWeekday` numbering: 1 is Sunday.
+    var firstWeekday: Int {
+        switch self {
+        case .sunday: 1
+        case .monday: 2
+        }
+    }
+}
+
+extension Calendar {
+    func startingWeeks(on start: WeekStart) -> Calendar {
+        var calendar = self
+        calendar.firstWeekday = start.firstWeekday
+        return calendar
+    }
+}
+
+extension TimelineDay {
+    /// The day itself, or its week from the calendar's first weekday.
+    func range(in mode: TimelineMode, now: Date, calendar: Calendar) -> DateInterval {
+        let day = interval(now: now, calendar: calendar)
+        switch mode {
+        case .day: return day
+        case .week: return calendar.dateInterval(of: .weekOfYear, for: day.start) ?? day
+        }
+    }
+}
+
+extension DateInterval {
+    func dayStarts(calendar: Calendar) -> [Date] {
+        var starts: [Date] = []
+        var day = calendar.startOfDay(for: start)
+        while day < end {
+            starts.append(day)
+            guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
+            day = next
+        }
+        return starts
+    }
+}
+
 extension EventSelectionPeriod {
     /// The days every refresh fetches, which drive notifications and the next meeting.
     func refreshWindow(now: Date, calendar: Calendar) -> DateInterval {

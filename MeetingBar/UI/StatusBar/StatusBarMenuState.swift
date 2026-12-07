@@ -50,6 +50,8 @@ struct StatusBarMenuState: Equatable {
 
     /// Start of the day the timeline shows.
     var day: Date = Calendar.current.startOfDay(for: Date())
+    /// The day, or its week in week view.
+    var range: DateInterval = TimelineDay.today.interval(now: Date(), calendar: .current)
     var dayEvents: [MBEvent] = []
     var dayStatus: TimelineDayStatus = .loaded
     var nextEvent: MBEvent?
@@ -139,7 +141,12 @@ extension StatusBarMenuState {
         let activeProvider = appState.activeProvider
         let providerHealth = appState.providerHealth
         let selectedCalendarIDs = appState.selectedCalendarIDs
-        let (dayEvents, dayStatus) = eventsShown(on: day, appState: appState, settings: settings, now: now)
+        let range = day.range(
+            in: settings.menu.timelineMode,
+            now: now,
+            calendar: Calendar.current.startingWeeks(on: settings.menu.weekStart)
+        )
+        let (dayEvents, dayStatus) = eventsShown(in: range, appState: appState, settings: settings, now: now)
 
         let selectedCount = selectedCalendarIDs.count
         let nextEvent = events.nextEvent(settings: EventSelectionSettings(settings.events), now: now)
@@ -151,6 +158,7 @@ extension StatusBarMenuState {
 
         return StatusBarMenuState(
             day: day.start(now: now, calendar: .current),
+            range: range,
             dayEvents: dayEvents,
             dayStatus: dayStatus,
             nextEvent: nextEvent,
@@ -175,16 +183,15 @@ extension StatusBarMenuState {
         )
     }
 
-    /// A day in the refresh window shows the refreshed events; any other day
-    /// waits for its own fetch.
+    /// A range in the refresh window shows the refreshed events; any other
+    /// range waits for its own fetch.
     private static func eventsShown(
-        on day: TimelineDay,
+        in interval: DateInterval,
         appState: AppState,
         settings: AppSettings,
         now: Date
     ) -> ([MBEvent], TimelineDayStatus) {
         let calendar = Calendar.current
-        let interval = day.interval(now: now, calendar: calendar)
         let window = EventSelectionSettings(settings.events).period.refreshWindow(now: now, calendar: calendar)
         let source: [MBEvent]
         let status: TimelineDayStatus
@@ -201,7 +208,7 @@ extension StatusBarMenuState {
         } else {
             return ([], .loading)
         }
-        return (source.filter { calendar.isDate($0.startDate, inSameDayAs: interval.start) }, status)
+        return (source.filter { interval.start <= $0.startDate && $0.startDate < interval.end }, status)
     }
 
     /// An account whose login can read events but not answer them. Its

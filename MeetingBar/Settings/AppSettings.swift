@@ -63,6 +63,8 @@ struct EventDetailsVisibility: Equatable {
 
 struct MenuSettings: Equatable {
     var timelineZoom: TimelineZoom?
+    var timelineMode: TimelineMode = .day
+    var weekStart: WeekStart = .sunday
     var cardVisibility = TimelineCardVisibility()
     var detailsVisibility = EventDetailsVisibility()
 
@@ -243,6 +245,8 @@ extension AppSettings {
             ),
             menu: MenuSettings(
                 timelineZoom: Defaults[.timelineZoom],
+                timelineMode: Defaults[.timelineMode],
+                weekStart: Defaults[.weekStart],
                 cardVisibility: TimelineCardVisibility(
                     guests: Defaults[.showCardGuests],
                     description: Defaults[.showCardDescription]

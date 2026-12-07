@@ -41,6 +41,7 @@
 // MARK: - Preferences Appearance
 
 "preferences_appearance_events_title" = "Oś czasu";
+"preferences_appearance_week_start_title" = "Tydzień zaczyna się w";
 "preferences_appearance_events_show_events_for_today_value" = "Dzisiaj";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "Dziś i jutro";
 "preferences_appearance_events_all_day_title" = "Pokaż wydarzenia całodniowe";
@@ -249,6 +250,10 @@
 "status_bar_popover_updating" = "Aktualizowanie…";
 "status_bar_popover_previous_day" = "Poprzedni dzień";
 "status_bar_popover_next_day" = "Następny dzień";
+"status_bar_popover_day_view" = "Dzień";
+"status_bar_popover_week_view" = "Tydzień";
+"status_bar_popover_previous_week" = "Poprzedni tydzień";
+"status_bar_popover_next_week" = "Następny tydzień";
 "status_bar_popover_loading" = "Wczytywanie…";
 "status_bar_popover_day_load_failed" = "Nie udało się wczytać tego dnia";
 "preferences_appearance_status_bar_next_event_period_title" = "Pokaż następne spotkanie dla";

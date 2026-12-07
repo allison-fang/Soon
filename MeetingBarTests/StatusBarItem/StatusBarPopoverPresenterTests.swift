@@ -292,6 +292,69 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
         XCTAssertEqual(day.dateText, formatter.string(from: now))
     }
 
+    // MARK: Week
+
+    private var weekSettings: AppSettings {
+        var settings = AppSettings.current
+        settings.menu.timelineMode = .week
+        return settings
+    }
+
+    private func weekRange(_ day: TimelineDay = .today, startingOn start: WeekStart? = nil) -> DateInterval {
+        let calendar = Calendar.current.startingWeeks(on: start ?? weekSettings.menu.weekStart)
+        return day.range(in: .week, now: now, calendar: calendar)
+    }
+
+    func testWeekStartsOnTheChosenDay() throws {
+        for start in WeekStart.allCases {
+            var settings = weekSettings
+            settings.menu.weekStart = start
+            let first = try XCTUnwrap(presentation([], settings: settings).days.first)
+
+            XCTAssertEqual(Calendar.current.component(.weekday, from: first.id), start.firstWeekday)
+            XCTAssertEqual(first.id, weekRange(startingOn: start).start)
+        }
+    }
+
+    func testWeekShowsEveryDayOnOneGrid() throws {
+        var browsed = BrowsedEvents(range: weekRange())
+        browsed.events = [meeting(id: "TODAY"), meeting(id: "TMRW", startingIn: 86_400)]
+        browsed.status = .loaded
+        let result = presentation([], settings: weekSettings, browsed: browsed)
+
+        XCTAssertEqual(result.mode, .week)
+        XCTAssertEqual(result.days.map(\.id), weekRange().dayStarts(calendar: .current))
+        XCTAssertEqual(Set(result.days.map(\.gridHeight)).count, 1)
+        XCTAssertTrue(result.days.allSatisfy { $0.emptyMessage == nil })
+        XCTAssertEqual(result.days.filter(\.isToday).count, 1)
+        let today = try XCTUnwrap(result.days.first(where: \.isToday))
+        XCTAssertEqual(today.timedEvents.map(\.id), ["TODAY"])
+        XCTAssertNotNil(today.now)
+        XCTAssertTrue(result.days.filter { !$0.isToday }.allSatisfy { $0.now == nil })
+    }
+
+    func testWeekTitleNamesItsMonthAndDisablesTodayOnlyThisWeek() {
+        let thisWeek = presentation([], settings: weekSettings)
+        let formatter = DateIntervalFormatter()
+        formatter.locale = I18N.instance.locale
+        formatter.dateTemplate = "MMMMy"
+        let range = weekRange()
+        let lastDay = range.end.addingTimeInterval(-3600)
+
+        XCTAssertEqual(thisWeek.title, formatter.string(from: range.start, to: lastDay))
+        XCTAssertTrue(thisWeek.includesToday)
+
+        let nextWeek = presentation([], settings: weekSettings, day: .today.stepped(by: 7, now: now, calendar: .current))
+        XCTAssertFalse(nextWeek.includesToday)
+    }
+
+    func testWeekWaitsForItsFetch() {
+        let result = presentation([meeting()], settings: weekSettings)
+
+        XCTAssertTrue(result.days.allSatisfy(\.timedEvents.isEmpty))
+        XCTAssertEqual(result.days.count, 7)
+    }
+
     // MARK: Browsing
 
     func testDayOutsideTheRefreshWindowShowsItsFetchedEvents() throws {

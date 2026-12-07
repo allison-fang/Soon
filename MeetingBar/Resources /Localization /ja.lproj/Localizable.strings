@@ -45,6 +45,7 @@
 
 
 "preferences_appearance_events_title" = "タイムライン";
+"preferences_appearance_week_start_title" = "週の始まり";
 "preferences_appearance_events_show_events_for_today_value" = "今日";
 "preferences_appearance_events_show_events_for_today_tomorrow_value" = "今日と明日";
 "preferences_appearance_events_all_day_title" = "終日イベントを表示";
@@ -265,6 +266,10 @@
 "status_bar_popover_updating" = "更新中…";
 "status_bar_popover_previous_day" = "前の日";
 "status_bar_popover_next_day" = "次の日";
+"status_bar_popover_day_view" = "日";
+"status_bar_popover_week_view" = "週";
+"status_bar_popover_previous_week" = "前の週";
+"status_bar_popover_next_week" = "次の週";
 "status_bar_popover_loading" = "読み込み中…";
 "status_bar_popover_day_load_failed" = "この日を読み込めませんでした";
 "preferences_appearance_status_bar_next_event_period_title" = "次の会議を表示する期間";

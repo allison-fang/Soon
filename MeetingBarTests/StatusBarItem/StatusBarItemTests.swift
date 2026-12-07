@@ -623,6 +623,47 @@ final class StatusBarItemControllerPresentationTests: BaseTestCase {
         XCTAssertEqual(controller.timelineDay, .today)
     }
 
+    func test_weekViewStepsAWeekAndIsRemembered() throws {
+        configureStatusBarDefaults()
+        let controller = StatusBarItemController()
+        defer {
+            controller.popover.close()
+            NSStatusBar.system.removeStatusItem(controller.statusItem)
+            Defaults.reset(.timelineMode)
+        }
+        var shownRanges: [DateInterval?] = []
+        controller.configure(dependencies: StatusBarDependencies(
+            appState: {
+                var state = AppState()
+                state.selectedCalendarIDs = [Self.calendarID]
+                return state
+            },
+            send: { action in
+                if case .timelineRangeShown(let range) = action { shownRanges.append(range) }
+            }
+        ))
+        let calendar = Calendar.current.startingWeeks(on: Defaults[.weekStart])
+
+        controller.openMenu()
+        XCTAssertTrue(try openPanel().onKeyDown?(try key("w", keyCode: 13)) == true)
+        XCTAssertEqual(Defaults[.timelineMode], .week)
+        XCTAssertEqual(controller.popover.model.presentation.mode, .week)
+        XCTAssertEqual(shownRanges.last, TimelineDay.today.range(in: .week, now: Date(), calendar: calendar))
+
+        XCTAssertTrue(try openPanel().onKeyDown?(try key("", keyCode: 124)) == true)
+        let nextWeek = TimelineDay.today.stepped(by: 7, now: Date(), calendar: calendar)
+        XCTAssertEqual(controller.timelineDay, nextWeek)
+        XCTAssertEqual(shownRanges.last, nextWeek.range(in: .week, now: Date(), calendar: calendar))
+
+        controller.openMenu()
+        controller.openMenu()
+        XCTAssertEqual(controller.popover.model.presentation.mode, .week)
+
+        XCTAssertTrue(try openPanel().onKeyDown?(try key("d", keyCode: 2)) == true)
+        XCTAssertEqual(Defaults[.timelineMode], .day)
+        XCTAssertEqual(shownRanges.last, nextWeek.interval(now: Date(), calendar: calendar))
+    }
+
     private func key(_ character: String, keyCode: UInt16) throws -> NSEvent {
         try XCTUnwrap(NSEvent.keyEvent(
             with: .keyDown,
