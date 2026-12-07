@@ -253,6 +253,10 @@
 "status_bar_popover_updating" = "Aktualizace…";
 "status_bar_popover_previous_day" = "Předchozí den";
 "status_bar_popover_next_day" = "Následující den";
+"status_bar_popover_day_view" = "Den";
+"status_bar_popover_week_view" = "Týden";
+"status_bar_popover_previous_week" = "Předchozí týden";
+"status_bar_popover_next_week" = "Následující týden";
 "status_bar_popover_loading" = "Načítání…";
 "status_bar_popover_day_load_failed" = "Tento den se nepodařilo načíst";
 "preferences_appearance_status_bar_next_event_period_title" = "Další schůzka z";

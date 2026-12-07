@@ -250,6 +250,10 @@
 "status_bar_popover_updating" = "Actualizando…";
 "status_bar_popover_previous_day" = "Día anterior";
 "status_bar_popover_next_day" = "Día siguiente";
+"status_bar_popover_day_view" = "Día";
+"status_bar_popover_week_view" = "Semana";
+"status_bar_popover_previous_week" = "Semana anterior";
+"status_bar_popover_next_week" = "Semana siguiente";
 "status_bar_popover_loading" = "Cargando…";
 "status_bar_popover_day_load_failed" = "No se pudo cargar este día";
 "preferences_appearance_status_bar_next_event_period_title" = "Próxima reunión de";

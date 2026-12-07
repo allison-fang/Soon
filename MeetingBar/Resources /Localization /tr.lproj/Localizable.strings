@@ -249,6 +249,10 @@
 "status_bar_popover_updating" = "Güncelleniyor…";
 "status_bar_popover_previous_day" = "Önceki gün";
 "status_bar_popover_next_day" = "Sonraki gün";
+"status_bar_popover_day_view" = "Gün";
+"status_bar_popover_week_view" = "Hafta";
+"status_bar_popover_previous_week" = "Önceki hafta";
+"status_bar_popover_next_week" = "Sonraki hafta";
 "status_bar_popover_loading" = "Yükleniyor…";
 "status_bar_popover_day_load_failed" = "Bu gün yüklenemedi";
 "preferences_appearance_status_bar_next_event_period_title" = "Sonraki toplantı kaynağı";

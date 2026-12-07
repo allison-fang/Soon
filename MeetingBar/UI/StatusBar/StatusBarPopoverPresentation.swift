@@ -78,6 +78,9 @@ struct TimelineNowIndicator: Equatable {
 struct TimelineDayPresentation: Identifiable, Equatable {
     let id: Date
     let dateText: String
+    /// Week view's column header: a short weekday over the day of the month.
+    let weekdayText: String
+    let dayNumberText: String
     let isToday: Bool
     let allDayEvents: [TimelineEventPresentation]
     let timedEvents: [TimelinePlacedEvent]
@@ -111,6 +114,11 @@ enum TimelineCalendarApp: Equatable {
 
 struct StatusBarPopoverPresentation: Equatable {
     var zoom: TimelineZoom = .close
+    var mode: TimelineMode = .day
+    /// The day's date, or the week's month and year.
+    var title = ""
+    /// Whether the range shown includes today, which disables Today.
+    var includesToday = true
     var notice: StatusBarNotice?
     var days: [TimelineDayPresentation] = []
     var lastUpdatedText: String?
@@ -148,6 +156,9 @@ struct StatusBarPopoverPresenter {
         let providerNotice = notice()
         var presentation = StatusBarPopoverPresentation(
             zoom: state.menu.resolvedTimelineZoom,
+            mode: state.menu.timelineMode,
+            title: title,
+            includesToday: state.range.start <= now && now < state.range.end,
             notice: providerNotice ?? staleDayNotice,
             lastUpdatedText: lastUpdatedText,
             updateAvailableText: state.availableUpdate.map { _ in
@@ -161,8 +172,32 @@ struct StatusBarPopoverPresenter {
             return presentation
         }
 
-        presentation.days.append(day(start: state.day, events: state.dayEvents))
+        switch state.menu.timelineMode {
+        case .day:
+            presentation.days.append(day(start: state.day, events: state.dayEvents))
+        case .week:
+            presentation.days = state.range.dayStarts(calendar: calendar).map { start in
+                day(
+                    start: start,
+                    events: state.dayEvents.filter { calendar.isDate($0.startDate, inSameDayAs: start) },
+                    inWeek: true
+                )
+            }
+        }
         return presentation
+    }
+
+    private var title: String {
+        switch state.menu.timelineMode {
+        case .day:
+            return dayFormatter.string(from: state.day)
+        case .week:
+            let formatter = DateIntervalFormatter()
+            formatter.locale = I18N.instance.locale
+            formatter.dateTemplate = "MMMMy"
+            let lastDay = calendar.date(byAdding: .day, value: -1, to: state.range.end) ?? state.range.start
+            return formatter.string(from: state.range.start, to: max(lastDay, state.range.start))
+        }
     }
 
     private var calendarApp: TimelineCalendarApp {
@@ -248,7 +283,8 @@ struct StatusBarPopoverPresenter {
 
     // MARK: - Days
 
-    private func day(start: Date, events: [MBEvent]) -> TimelineDayPresentation {
+    /// A week shows every day's grid, so its columns line up.
+    private func day(start: Date, events: [MBEvent], inWeek: Bool = false) -> TimelineDayPresentation {
         let isToday = calendar.isDate(start, inSameDayAs: now)
         let end = calendar.date(byAdding: .day, value: 1, to: start) ?? start
         let interval = DateInterval(start: start, end: end)
@@ -262,7 +298,7 @@ struct StatusBarPopoverPresenter {
 
         // A day with nothing to show keeps its one-line message. Today shows
         // its grid even for only all-day events, so now still has a place.
-        let showsGrid = !timed.isEmpty || (isToday && !visible.isEmpty)
+        let showsGrid = inWeek || !timed.isEmpty || (isToday && !visible.isEmpty)
         let window = showsGrid ? TimelineWindow(day: interval, scale: scale) : nil
         let placed = window.map { window in
             TimelineLayout.placements(for: layoutEvents, in: window).compactMap { placement in
@@ -275,6 +311,8 @@ struct StatusBarPopoverPresenter {
         return TimelineDayPresentation(
             id: start,
             dateText: dayFormatter.string(from: start),
+            weekdayText: weekdayFormatter.string(from: start).uppercased(with: I18N.instance.locale),
+            dayNumberText: dayNumberFormatter.string(from: start),
             isToday: isToday,
             allDayEvents: visible.filter(\.isAllDay).map(event),
             timedEvents: placed,
@@ -282,7 +320,7 @@ struct StatusBarPopoverPresenter {
             gridHeight: window?.height ?? 0,
             hourLabels: window.map(hourLabels) ?? [],
             now: window.flatMap(nowIndicator),
-            emptyMessage: visible.isEmpty ? emptyMessage(start: start, isToday: isToday) : nil
+            emptyMessage: visible.isEmpty && !inWeek ? emptyMessage(start: start, isToday: isToday) : nil
         )
     }
 
@@ -486,6 +524,20 @@ struct StatusBarPopoverPresenter {
         let formatter = DateFormatter()
         formatter.locale = I18N.instance.locale
         formatter.dateFormat = state.timeFormat == .am_pm ? "h a" : "HH:mm"
+        return formatter
+    }
+
+    private var weekdayFormatter: DateFormatter {
+        let formatter = DateFormatter()
+        formatter.locale = I18N.instance.locale
+        formatter.setLocalizedDateFormatFromTemplate("EEE")
+        return formatter
+    }
+
+    private var dayNumberFormatter: DateFormatter {
+        let formatter = DateFormatter()
+        formatter.locale = I18N.instance.locale
+        formatter.setLocalizedDateFormatFromTemplate("d")
         return formatter
     }
 

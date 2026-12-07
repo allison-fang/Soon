@@ -21,9 +21,10 @@ struct StatusBarPopoverActions {
     var openCalendarApp: @MainActor (TimelineCalendarApp) -> Void = { _ in }
     var performNotice: @MainActor (StatusBarNoticeAction) -> Void = { _ in }
     var refresh: @MainActor () -> Void = {}
-    var showPreviousDay: @MainActor () -> Void = {}
-    var showNextDay: @MainActor () -> Void = {}
+    var showPrevious: @MainActor () -> Void = {}
+    var showNext: @MainActor () -> Void = {}
     var showToday: @MainActor () -> Void = {}
+    var showMode: @MainActor (TimelineMode) -> Void = { _ in }
     var openPreferences: @MainActor () -> Void = {}
     var openUpdateSettings: @MainActor () -> Void = {}
     var quit: @MainActor () -> Void = {}
@@ -70,10 +71,12 @@ final class StatusBarPopoverModel: ObservableObject {
 
     /// A day without the now line starts at its first meeting, not midnight.
     func scrollToNow() {
-        let firstEvent = presentation.days.first?.timedEvents
-            .min { $0.event.event.startDate < $1.event.event.startDate }
+        let firstEvent = presentation.days.flatMap(\.timedEvents)
+            .min { $0.placement.top < $1.placement.top }
         let target = anchor(id: TimelineGrid.nowAnchorID) ?? firstEvent.flatMap { anchor(id: $0.id) }
-        target?.scrollToViewportPosition(TimelineGrid.nowViewportPosition)
+        // The week's pinned header is too tall to scroll under.
+        let header = presentation.mode == .week ? TimelineMetrics().weekHeaderHeight(presentation.days) : 0
+        target?.scrollToViewportPosition(TimelineGrid.nowViewportPosition, below: header)
     }
 }
 
@@ -125,6 +128,13 @@ struct TimelineMetrics {
     let detailsRowSpacing: CGFloat = 6
     let detailsAvatarSize: CGFloat = 22
     let hourLabelHeight: CGFloat = 12
+    let weekColumnWidth: CGFloat = 96
+    let weekdayHeaderHeight: CGFloat = 40
+
+    func width(_ presentation: StatusBarPopoverPresentation) -> CGFloat {
+        guard presentation.mode == .week, !presentation.days.isEmpty else { return width }
+        return TimelineGrid.gutter + weekColumnWidth * CGFloat(presentation.days.count) + trailingInset
+    }
 
     /// Hour labels are centered on their line, so the first and last stick
     /// out by half a label; this leaves the day header's padding beyond that.
@@ -153,16 +163,44 @@ struct TimelineMetrics {
         return day.gridHeight > 0 ? CGFloat(day.gridHeight) + gridVerticalInset * 2 : 0
     }
 
+    /// The week's columns share one header, as tall as its busiest day.
+    func weekHeaderHeight(_ days: [TimelineDayPresentation]) -> CGFloat {
+        let rows = min(days.map(\.allDayEvents.count).max() ?? 0, TimelineGrid.maxAllDayRows)
+        let allDay = rows == 0 ? 0 : dayHeaderSpacing + CGFloat(rows) * allDayRowHeight - allDayRowSpacing
+        return dayHeaderVerticalPadding * 2 + dayTitleHeight + dayHeaderSpacing + weekdayHeaderHeight + allDay + 1
+    }
+
+    func headerHeight(above eventID: String, in presentation: StatusBarPopoverPresentation) -> CGFloat {
+        if presentation.mode == .week { return weekHeaderHeight(presentation.days) }
+        guard let day = presentation.days.first(where: { day in
+            day.timedEvents.contains { $0.id == eventID }
+        }) else { return 0 }
+        return dayHeaderHeight(day)
+    }
+
     /// Includes the divider after each day but the last.
-    func timelineHeight(_ days: [TimelineDayPresentation]) -> CGFloat {
-        days.reduce(CGFloat(0)) { $0 + dayHeaderHeight($1) + dayBodyHeight($1) + 1 } - (days.isEmpty ? 0 : 1)
+    func timelineHeight(_ presentation: StatusBarPopoverPresentation) -> CGFloat {
+        let days = presentation.days
+        if presentation.mode == .week, let first = days.first {
+            return weekHeaderHeight(days) + dayBodyHeight(first)
+        }
+        return days.reduce(CGFloat(0)) { $0 + dayHeaderHeight($1) + dayBodyHeight($1) + 1 } - (days.isEmpty ? 0 : 1)
     }
 
     /// Where to scroll so an event shows just below its pinned day header.
     /// The timeline is lazy, so later days have no views to ask until then.
-    func scrollOffset(toShow eventID: String, in days: [TimelineDayPresentation]) -> CGFloat? {
+    func scrollOffset(toShow eventID: String, in presentation: StatusBarPopoverPresentation) -> CGFloat? {
+        if presentation.mode == .week {
+            for day in presentation.days {
+                if day.allDayEvents.contains(where: { $0.id == eventID }) { return 0 }
+                if let placed = day.timedEvents.first(where: { $0.id == eventID }) {
+                    return gridVerticalInset + CGFloat(placed.placement.top)
+                }
+            }
+            return nil
+        }
         var dayTop: CGFloat = 0
-        for day in days {
+        for day in presentation.days {
             if day.allDayEvents.contains(where: { $0.id == eventID }) {
                 return dayTop
             }
@@ -210,7 +248,7 @@ struct StatusBarPopoverView: View {
                 timeline
             }
         }
-        .frame(width: metrics.width)
+        .frame(width: metrics.width(presentation))
         #if DEBUG
             .overlay(
                 RoundedRectangle(cornerRadius: StatusBarPopoverController.cornerRadius)
@@ -222,6 +260,9 @@ struct StatusBarPopoverView: View {
 
     private var topBar: some View {
         HStack(spacing: 8) {
+            if !presentation.days.isEmpty {
+                modePicker
+            }
             if presentation.timelineHeight > 0 {
                 SegmentedButtons(segments: [
                     zoomSegment(
@@ -234,7 +275,7 @@ struct StatusBarPopoverView: View {
                         systemImage: "plus.magnifyingglass",
                         title: "status_bar_popover_zoom_in".loco()
                     )
-                ])
+                ], showsTitles: false)
                 .fixedSize()
             }
             Spacer(minLength: 0)
@@ -244,6 +285,21 @@ struct StatusBarPopoverView: View {
         .padding(.horizontal, metrics.edgeInset)
         .padding(.top, metrics.topBarTopPadding)
         .padding(.bottom, metrics.topBarBottomPadding)
+    }
+
+    private var modePicker: some View {
+        SegmentedButtons(
+            segments: [
+                SegmentedButtons.Segment(title: "status_bar_popover_day_view".loco()) {
+                    model.actions.showMode(.day)
+                },
+                SegmentedButtons.Segment(title: "status_bar_popover_week_view".loco()) {
+                    model.actions.showMode(.week)
+                }
+            ],
+            selectedIndex: TimelineMode.allCases.firstIndex(of: presentation.mode)
+        )
+        .fixedSize()
     }
 
     private func zoomSegment(to zoom: TimelineZoom?, systemImage: String, title: String) -> SegmentedButtons.Segment {
@@ -281,13 +337,7 @@ struct StatusBarPopoverView: View {
     private func dayHeader(_ day: TimelineDayPresentation) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: metrics.dayHeaderSpacing) {
-                HStack(spacing: 8) {
-                    Text(day.dateText)
-                        .font(.system(size: 13, weight: .semibold))
-                    Spacer(minLength: 0)
-                    dayNavigation(day)
-                }
-                .frame(height: metrics.dayTitleHeight)
+                rangeTitle
                 allDayEvents(day)
             }
             .padding(.horizontal, metrics.edgeInset)
@@ -333,24 +383,33 @@ struct StatusBarPopoverView: View {
         .allowsHitTesting(false)
     }
 
-    private func dayNavigation(_ day: TimelineDayPresentation) -> some View {
+    private var rangeTitle: some View {
         HStack(spacing: 8) {
+            Text(presentation.title)
+                .font(.system(size: 13, weight: .semibold))
+            Spacer(minLength: 0)
+            rangeNavigation
+        }
+        .frame(height: metrics.dayTitleHeight)
+    }
+
+    private var rangeNavigation: some View {
+        let isWeek = presentation.mode == .week
+        return HStack(spacing: 8) {
             Button("status_bar_section_today".loco(), action: model.actions.showToday)
                 .buttonStyle(.bordered)
-                .disabled(day.isToday)
+                .disabled(presentation.includesToday)
                 .fixedSize()
             SegmentedButtons(segments: [
                 SegmentedButtons.Segment(
-                    title: "status_bar_popover_previous_day".loco(),
+                    title: isWeek ? "status_bar_popover_previous_week".loco() : "status_bar_popover_previous_day".loco(),
                     systemImage: "chevron.left",
-                    isEnabled: true,
-                    action: model.actions.showPreviousDay
+                    action: model.actions.showPrevious
                 ),
                 SegmentedButtons.Segment(
-                    title: "status_bar_popover_next_day".loco(),
+                    title: isWeek ? "status_bar_popover_next_week".loco() : "status_bar_popover_next_day".loco(),
                     systemImage: "chevron.right",
-                    isEnabled: true,
-                    action: model.actions.showNextDay
+                    action: model.actions.showNext
                 )
             ], showsTitles: false)
             .fixedSize()
@@ -387,11 +446,15 @@ struct StatusBarPopoverView: View {
     private var timeline: some View {
         ScrollView(showsIndicators: false) {
             LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
-                ForEach(presentation.days) { day in
-                    Section(header: dayHeader(day)) {
-                        dayBody(day)
-                        if day.id != presentation.days.last?.id {
-                            Divider()
+                if presentation.mode == .week {
+                    Section(header: weekHeader) { weekGrid }
+                } else {
+                    ForEach(presentation.days) { day in
+                        Section(header: dayHeader(day)) {
+                            dayBody(day)
+                            if day.id != presentation.days.last?.id {
+                                Divider()
+                            }
                         }
                     }
                 }
@@ -401,7 +464,7 @@ struct StatusBarPopoverView: View {
         .safeAreaInset(edge: .top, spacing: 0) { topChrome }
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomChrome }
         .frame(
-            height: min(metrics.timelineHeight(presentation.days), model.maxTimelineHeight)
+            height: min(metrics.timelineHeight(presentation), model.maxTimelineHeight)
                 + topChromeHeight + metrics.bottomChromeHeight
         )
     }
@@ -492,7 +555,8 @@ struct StatusBarPopoverView: View {
         .padding(.trailing, metrics.trailingInset)
     }
 
-    private func nowIndicator(_ now: TimelineNowIndicator) -> some View {
+    /// In a week, the line is solid across today's column only.
+    private func nowIndicator(_ now: TimelineNowIndicator, column: Int? = nil) -> some View {
         HStack(spacing: 0) {
             Text(now.text)
                 .font(.system(size: 10, weight: .semibold).monospacedDigit())
@@ -503,9 +567,21 @@ struct StatusBarPopoverView: View {
                 .frame(height: 14)
                 .background(Capsule().fill(Color.red))
                 .frame(width: TimelineGrid.gutter - 8, alignment: .trailing)
-            Rectangle()
-                .fill(Color.red)
-                .frame(height: 1.5)
+            if let column {
+                ZStack(alignment: .leading) {
+                    Rectangle()
+                        .fill(Color.red.opacity(0.35))
+                        .frame(height: 1)
+                    Rectangle()
+                        .fill(Color.red)
+                        .frame(width: metrics.weekColumnWidth, height: 1.5)
+                        .padding(.leading, 8 + metrics.weekColumnWidth * CGFloat(column))
+                }
+            } else {
+                Rectangle()
+                    .fill(Color.red)
+                    .frame(height: 1.5)
+            }
         }
         .frame(height: 14)
         .background(
@@ -516,11 +592,122 @@ struct StatusBarPopoverView: View {
         .allowsHitTesting(false)
     }
 
-    private func cardFrame(_ placement: TimelinePlacement) -> CGRect {
-        let available = metrics.width - TimelineGrid.gutter - metrics.trailingInset
+    // MARK: - Week
+
+    private var weekHeader: some View {
+        let rows = min(presentation.days.map(\.allDayEvents.count).max() ?? 0, TimelineGrid.maxAllDayRows)
+        return VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: metrics.dayHeaderSpacing) {
+                rangeTitle
+                    .padding(.horizontal, metrics.edgeInset)
+                weekColumns { weekdayHeader($0) }
+                    .frame(height: metrics.weekdayHeaderHeight)
+                if rows > 0 {
+                    weekColumns { weekAllDayEvents($0) }
+                        .frame(height: CGFloat(rows) * metrics.allDayRowHeight - metrics.allDayRowSpacing)
+                }
+            }
+            .padding(.vertical, metrics.dayHeaderVerticalPadding)
+            Divider()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .mask(dayHeaderMask)
+        .background(dayHeaderBackground)
+        .accessibilityElement(children: .contain)
+    }
+
+    private func weekColumns(
+        @ViewBuilder _ content: @escaping (TimelineDayPresentation) -> some View
+    ) -> some View {
+        HStack(spacing: 0) {
+            ForEach(presentation.days) { day in
+                content(day).frame(width: metrics.weekColumnWidth)
+            }
+        }
+        .padding(.leading, TimelineGrid.gutter)
+    }
+
+    private func weekdayHeader(_ day: TimelineDayPresentation) -> some View {
+        VStack(spacing: 2) {
+            Text(day.weekdayText)
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundColor(day.isToday ? .accentColor : .secondary)
+            Text(day.dayNumberText)
+                .font(.system(size: 14, weight: .medium).monospacedDigit())
+                .foregroundColor(day.isToday ? .white : .primary)
+                .frame(width: 24, height: 24)
+                .background(Circle().fill(day.isToday ? Color.accentColor : .clear))
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(day.dateText)
+    }
+
+    @ViewBuilder
+    private func weekAllDayEvents(_ day: TimelineDayPresentation) -> some View {
+        let size = CGSize(
+            width: metrics.weekColumnWidth - metrics.cardGap * 2,
+            height: metrics.allDayRowHeight - metrics.allDayRowSpacing
+        )
+        let rows = VStack(spacing: metrics.allDayRowSpacing) {
+            ForEach(day.allDayEvents) { card($0, size: size) }
+        }
+        if day.allDayEvents.count > TimelineGrid.maxAllDayRows {
+            ScrollView(showsIndicators: false) { rows }
+        } else {
+            rows.frame(maxHeight: .infinity, alignment: .top)
+        }
+    }
+
+    private var weekGrid: some View {
+        let days = presentation.days
+        let height = CGFloat(days.first?.gridHeight ?? 0)
+        let todayIndex = days.firstIndex(where: \.isToday)
+        let now = todayIndex.flatMap { days[$0].now }
+        return ZStack(alignment: .topLeading) {
+            weekColumns { day in
+                ZStack(alignment: .leading) {
+                    Color.clear
+                    if let color = day.outOfOfficeColor {
+                        Color(timelinePalette(color: color, colorScheme: colorScheme).outOfOfficeShade)
+                    }
+                    Rectangle()
+                        .fill(Color.primary.opacity(0.07))
+                        .frame(width: 1)
+                }
+            }
+            .frame(height: height)
+            ForEach(days.first?.hourLabels ?? []) { label in
+                hourLine(label, isNearNow: now.map { abs(label.offset - $0.offset) < 15 } ?? false)
+            }
+            ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
+                ForEach(day.timedEvents) { placed in
+                    let frame = cardFrame(
+                        placed.placement,
+                        left: TimelineGrid.gutter + metrics.weekColumnWidth * CGFloat(index),
+                        width: metrics.weekColumnWidth
+                    )
+                    card(placed.event, size: frame.size)
+                        .padding(.leading, frame.minX)
+                        .padding(.top, frame.minY)
+                }
+            }
+            if let todayIndex, let now {
+                nowIndicator(now, column: todayIndex)
+            }
+        }
+        .frame(width: metrics.width(presentation), height: height, alignment: .topLeading)
+        .padding(.vertical, metrics.gridVerticalInset)
+    }
+
+    private func cardFrame(
+        _ placement: TimelinePlacement,
+        left: CGFloat = TimelineGrid.gutter,
+        width: CGFloat? = nil
+    ) -> CGRect {
+        let available = width ?? metrics.width - TimelineGrid.gutter - metrics.trailingInset
         let columnWidth = available / CGFloat(max(placement.columnCount, 1))
         return CGRect(
-            x: TimelineGrid.gutter + columnWidth * CGFloat(placement.column),
+            x: left + columnWidth * CGFloat(placement.column),
             y: CGFloat(placement.top) + metrics.cardGap,
             width: columnWidth - metrics.cardGap * 2,
             height: CGFloat(placement.height) - metrics.cardGap * 2
@@ -681,13 +868,15 @@ private struct TimelineNoticeBanner: View {
 struct SegmentedButtons: NSViewRepresentable {
     struct Segment {
         let title: String
-        let systemImage: String
-        let isEnabled: Bool
+        var systemImage: String?
+        var isEnabled = true
         let action: () -> Void
     }
 
     let segments: [Segment]
     var showsTitles = true
+    /// Makes the control a picker with this segment chosen.
+    var selectedIndex: Int?
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -703,16 +892,21 @@ struct SegmentedButtons: NSViewRepresentable {
 
     func updateNSView(_ control: NSSegmentedControl, context: Context) {
         context.coordinator.segments = segments
+        control.trackingMode = selectedIndex == nil ? .momentary : .selectOne
         control.segmentCount = segments.count
         for (index, segment) in segments.enumerated() {
-            let image: NSImage = showsTitles
-                ? .paddedSymbol(segment.systemImage, leading: 6.5)
-                : .paddedSymbol(segment.systemImage)
-            image.accessibilityDescription = segment.title
+            let image = segment.systemImage.map { name in
+                let image: NSImage = showsTitles ? .paddedSymbol(name, leading: 6.5) : .paddedSymbol(name)
+                image.accessibilityDescription = segment.title
+                return image
+            }
             control.setLabel(showsTitles ? segment.title : "", forSegment: index)
             control.setImage(image, forSegment: index)
             control.setEnabled(segment.isEnabled, forSegment: index)
             control.setToolTip(segment.title, forSegment: index)
+        }
+        if let selectedIndex {
+            control.selectedSegment = selectedIndex
         }
     }
 

@@ -244,6 +244,10 @@
 "status_bar_popover_updating" = "מעדכן…";
 "status_bar_popover_previous_day" = "היום הקודם";
 "status_bar_popover_next_day" = "היום הבא";
+"status_bar_popover_day_view" = "יום";
+"status_bar_popover_week_view" = "שבוע";
+"status_bar_popover_previous_week" = "השבוע הקודם";
+"status_bar_popover_next_week" = "השבוע הבא";
 "status_bar_popover_loading" = "טוען…";
 "status_bar_popover_day_load_failed" = "לא ניתן לטעון את היום הזה";
 "preferences_appearance_status_bar_next_event_period_title" = "הפגישה הבאה מתוך";

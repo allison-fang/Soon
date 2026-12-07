@@ -119,10 +119,9 @@ final class StatusBarPopoverController {
 
     func update(_ presentation: StatusBarPopoverPresentation) {
         let zoomChanged = presentation.zoom != model.presentation.zoom
-        let oldDay = model.presentation.days.first
-        let newDay = presentation.days.first
-        let dayChanged = oldDay?.dateText != newDay?.dateText
-            || oldDay?.timedEvents.isEmpty != newDay?.timedEvents.isEmpty
+        let old = model.presentation
+        let dayChanged = old.mode != presentation.mode || old.title != presentation.title
+            || old.days.allSatisfy(\.timedEvents.isEmpty) != presentation.days.allSatisfy(\.timedEvents.isEmpty)
         model.presentation = presentation
         guard isOpen else { return }
         refitPanel()
@@ -470,9 +469,9 @@ final class StatusBarPopoverController {
         case StatusBarPopoverKey.upArrow:
             moveHighlight(by: -1)
         case StatusBarPopoverKey.leftArrow:
-            model.actions.showPreviousDay()
+            model.actions.showPrevious()
         case StatusBarPopoverKey.rightArrow:
-            model.actions.showNextDay()
+            model.actions.showNext()
         case StatusBarPopoverKey.escape:
             close()
         case StatusBarPopoverKey.returnKey, StatusBarPopoverKey.keypadEnter:
@@ -482,9 +481,12 @@ final class StatusBarPopoverController {
         case StatusBarPopoverKey.tab:
             return false
         default:
-            if event.modifierFlags.intersection(.deviceIndependentFlagsMask).isEmpty,
-               event.charactersIgnoringModifiers?.lowercased() == "t" {
-                model.actions.showToday()
+            guard event.modifierFlags.intersection(.deviceIndependentFlagsMask).isEmpty else { return true }
+            switch event.charactersIgnoringModifiers?.lowercased() {
+            case "t": model.actions.showToday()
+            case "d": model.actions.showMode(.day)
+            case "w": model.actions.showMode(.week)
+            default: break
             }
         }
         return true
@@ -527,10 +529,7 @@ final class StatusBarPopoverController {
     }
 
     private func pinnedHeaderHeight(above eventID: String) -> CGFloat {
-        guard let day = model.presentation.days.first(where: { day in
-            day.timedEvents.contains { $0.id == eventID }
-        }) else { return 0 }
-        return metrics.dayHeaderHeight(day)
+        metrics.headerHeight(above: eventID, in: model.presentation)
     }
 
     private func moveHighlight(by step: Int) {
@@ -551,7 +550,7 @@ final class StatusBarPopoverController {
         let topInset = pinnedHeaderHeight(above: id)
         if let anchor = model.anchor(id: id) {
             anchor.scrollIntoView(topInset: topInset)
-        } else if let offset = metrics.scrollOffset(toShow: id, in: model.presentation.days) {
+        } else if let offset = metrics.scrollOffset(toShow: id, in: model.presentation) {
             // Scrolling near the card builds it; its exact frame is known only then.
             model.scroll(toOffset: offset)
             DispatchQueue.main.async { [weak self] in

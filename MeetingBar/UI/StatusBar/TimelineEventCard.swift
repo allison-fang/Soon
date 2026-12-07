@@ -515,14 +515,16 @@ final class TimelineAnchorView: NSView {
     }
 
     /// Scrolls so this view sits `ratio` of the way down the visible area.
-    func scrollToViewportPosition(_ ratio: CGFloat) {
+    /// `ratio` is measured in the part of the viewport below `topInset`.
+    func scrollToViewportPosition(_ ratio: CGFloat, below topInset: CGFloat = 0) {
         guard let scrollView = enclosingScrollView,
               let document = scrollView.documentView
         else { return }
 
         let frame = convert(bounds, to: document)
         let top = document.isFlipped ? frame.minY : document.bounds.maxY - frame.maxY
-        scrollView.scrollDocument(toVisibleTop: top - scrollView.visibleHeight * ratio)
+        let visible = max(scrollView.visibleHeight - topInset, 0)
+        scrollView.scrollDocument(toVisibleTop: top - topInset - visible * ratio)
     }
 
     /// One area is enough: `.inVisibleRect` follows the view as it moves. A new

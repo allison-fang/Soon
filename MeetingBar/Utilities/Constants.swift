@@ -101,6 +101,7 @@ enum ShowEventsForPeriod: String, Defaults.Serializable, Codable, CaseIterable {
 }
 
 extension TimelineZoom: Defaults.Serializable {}
+extension TimelineMode: Defaults.Serializable {}
 
 enum OngoingEventVisibility: String, Defaults.Serializable, Codable, CaseIterable {
     case hideImmediateAfter

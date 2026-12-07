@@ -203,6 +203,10 @@
 "status_bar_popover_updating" = "Frissítés…";
 "status_bar_popover_previous_day" = "Előző nap";
 "status_bar_popover_next_day" = "Következő nap";
+"status_bar_popover_day_view" = "Nap";
+"status_bar_popover_week_view" = "Hét";
+"status_bar_popover_previous_week" = "Előző hét";
+"status_bar_popover_next_week" = "Következő hét";
 "status_bar_popover_loading" = "Betöltés…";
 "status_bar_popover_day_load_failed" = "Ezt a napot nem sikerült betölteni";
 "preferences_appearance_status_bar_next_event_period_title" = "Következő megbeszélés innen";
