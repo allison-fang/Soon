@@ -145,6 +145,9 @@
 "status_bar_no_title" = "Без заглавие";
 "status_bar_event_status_now" = "сега (остават %@)";
 "status_bar_event_status_in" = "след %@";
+"status_bar_time_left_days" = "%d д";
+"status_bar_time_left_hours" = "%d ч";
+"status_bar_time_left_minutes" = "%d мин";
 "status_bar_error_link_missed_title" = "Не може да се отвори %@";
 "status_bar_error_link_missed_message" = "Връзката не е намерена или услугата за срещи все още не се поддържа";
 "status_bar_error_app_link_title" = "Връзката не може да се отвори в %@";

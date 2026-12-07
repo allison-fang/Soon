@@ -130,6 +130,9 @@
 "status_bar_no_title" = "Bez naslova";
 "status_bar_event_status_now" = "sada (%@ preostalo)";
 "status_bar_event_status_in" = "za %@";
+"status_bar_time_left_days" = "%d d.";
+"status_bar_time_left_hours" = "%d h";
+"status_bar_time_left_minutes" = "%d m";
 "status_bar_error_link_missed_title" = "Joj! Nije moguće pridružiti se sastanku %@";
 "status_bar_error_link_missed_message" = "Poveznica nije pronađena ili usluga za sastanke još nije podržana";
 "status_bar_error_app_link_title" = "Ups! Nije moguće otvoriti poveznicu u programu %@";

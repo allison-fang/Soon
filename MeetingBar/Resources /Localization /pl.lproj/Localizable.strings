@@ -128,6 +128,9 @@
 "status_bar_no_title" = "Brak tytułu";
 "status_bar_event_status_now" = "teraz (pozostało %@)";
 "status_bar_event_status_in" = "za %@";
+"status_bar_time_left_days" = "%d d";
+"status_bar_time_left_hours" = "%dh";
+"status_bar_time_left_minutes" = "%dmin";
 "status_bar_error_link_missed_title" = "Auć! Nie można dołączyć do %@";
 "status_bar_error_link_missed_message" = "Link nie został znaleziony lub Twoja usługa spotkań nie jest jeszcze obsługiwana";
 "status_bar_error_app_link_title" = "Ups! Nie można otworzyć tego linku w aplikacji %@";

@@ -142,6 +142,9 @@
 "status_bar_no_title" = "Sin título";
 "status_bar_event_status_now" = "ahora (%@ restante/s)";
 "status_bar_event_status_in" = "en %@";
+"status_bar_time_left_days" = "%d d";
+"status_bar_time_left_hours" = "%d h";
+"status_bar_time_left_minutes" = "%d min";
 "status_bar_error_link_missed_title" = "¡Ouch! No se puede unir a %@";
 "status_bar_error_link_missed_message" = "Enlace no encontrado, o tu servicio de reuniones no está soportado todavía";
 "status_bar_error_app_link_title" = "¡Vaya! No se puede abrir el enlace en %@";

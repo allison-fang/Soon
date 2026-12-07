@@ -139,6 +139,9 @@
 "status_bar_no_title" = "Nessun titolo";
 "status_bar_event_status_now" = "ora (%@ rimanenti)";
 "status_bar_event_status_in" = "in %@";
+"status_bar_time_left_days" = "%d g";
+"status_bar_time_left_hours" = "%d h";
+"status_bar_time_left_minutes" = "%d min";
 "status_bar_error_link_missed_title" = "Ouch! Non puoi entrare in %@";
 "status_bar_error_link_missed_message" = "Link non trovato, o servizio non ancora supportato";
 "status_bar_error_app_link_title" = "Ops! Impossibile aprire il link in %@";
