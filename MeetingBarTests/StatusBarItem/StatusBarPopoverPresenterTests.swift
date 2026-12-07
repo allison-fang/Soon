@@ -441,6 +441,17 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
         XCTAssertEqual(event.linkPreview, "teams.microsoft.com")
     }
 
+    func testOtherLinksArePresentedWithTheirOwnPreviews() throws {
+        let event = try presented(meeting(
+            location: "https://meet.google.com/abc-defg-hij",
+            notes: "Backup: https://zoom.us/j/5551112222?pwd=secret"
+        ))
+
+        XCTAssertEqual(event.linkPreview, "meet.google.com/abc-defg-hij")
+        XCTAssertEqual(event.alternateLinks.map(\.preview), ["zoom.us/j/5551112222"])
+        XCTAssertEqual(event.alternateLinks.first?.candidate.service, .zoom)
+    }
+
     func testEventWithoutLinkCannotJoin() throws {
         let event = try presented(meeting())
 

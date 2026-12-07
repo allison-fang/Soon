@@ -348,6 +348,11 @@ final class StatusBarItemController {
                 self?.popover.close()
                 self?.copyMeetingLink(of: event)
             },
+            copyCandidate: { [weak self] candidate in
+                self?.popover.close()
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(candidate.url.absoluteString, forType: .string)
+            },
             dismiss: { [weak self] event in self?.dismiss(event: event) },
             undismiss: { [weak self] event in
                 self?.dependencies.send(.undismissMeeting(eventID: event.id))

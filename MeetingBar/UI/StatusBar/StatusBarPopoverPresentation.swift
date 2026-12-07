@@ -31,6 +31,8 @@ struct TimelineEventPresentation: Identifiable, Equatable {
     let isDismissed: Bool
     /// The readable part of the meeting URL, for the details panel.
     let linkPreview: String?
+    /// The event's other meeting links, best first.
+    var alternateLinks: [TimelineAlternateLink] = []
     let descriptionPreview: String?
     /// Attendees without meeting rooms, most committed first.
     let guests: [TimelineGuest]
@@ -44,6 +46,13 @@ struct TimelineEventPresentation: Identifiable, Equatable {
     /// The status chip opens a menu of answers.
     var canRespond: Bool { event.canRespond && !isCanceled }
     var canJoin: Bool { event.meetingLink != nil }
+}
+
+struct TimelineAlternateLink: Identifiable, Equatable {
+    let candidate: MeetingLinkCandidate
+    let preview: String
+
+    var id: URL { candidate.url }
 }
 
 struct TimelinePlacedEvent: Identifiable, Equatable {
@@ -333,6 +342,12 @@ struct StatusBarPopoverPresenter {
             isNext: isNext,
             isDismissed: state.events.dismissedEvents.contains { $0.id == event.id },
             linkPreview: event.meetingLink.map { linkPreview(for: $0) },
+            alternateLinks: event.alternateMeetingLinkCandidates.map {
+                TimelineAlternateLink(
+                    candidate: $0,
+                    preview: linkPreview(for: MeetingLink(service: $0.service, url: $0.url))
+                )
+            },
             descriptionPreview: descriptionPreview(for: event),
             guests: guests(of: event),
             isSendingResponse: state.respondingEventIDs.contains(event.id),

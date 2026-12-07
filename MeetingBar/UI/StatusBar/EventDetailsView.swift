@@ -7,8 +7,8 @@ import AppKit
 import SwiftUI
 
 /// Details that are useful only sometimes, shown beside the timeline on hover.
-/// The title and the actions stay put; only guests and notes scroll, so a long
-/// attendee list can never push Join or the actions out of reach.
+/// The title, links, location and actions stay put; only guests and notes
+/// scroll, so a long attendee list can never push Join or the actions out of reach.
 struct EventDetailsView: View {
     private static let gutter: CGFloat = 16
     private static let gutterSpacing: CGFloat = 10
@@ -57,16 +57,28 @@ struct EventDetailsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: metrics.detailsSpacing) {
-                header
-                if mbEvent.meetingLink != nil {
-                    joinSection
-                }
-            }
-            .padding(metrics.detailsPadding)
+            header
+                .padding(metrics.detailsPadding)
 
-            if hasSections {
+            if hasPinnedRows || hasSections {
                 Divider()
+            }
+            if hasPinnedRows {
+                VStack(alignment: .leading, spacing: metrics.detailsSpacing) {
+                    if mbEvent.meetingLink != nil {
+                        linksSection
+                    }
+                    if let location = visibleLocation {
+                        row(systemImage: "mappin.and.ellipse") {
+                            linkedText(location)
+                        }
+                    }
+                }
+                .padding([.horizontal, .top], metrics.detailsPadding)
+                // The sections' own padding spaces them from these rows.
+                .padding(.bottom, hasSections ? 0 : metrics.detailsPadding)
+            }
+            if hasSections {
                 if let sectionsHeight {
                     ScrollView { sections }
                         .frame(height: sectionsHeight)
@@ -104,18 +116,17 @@ struct EventDetailsView: View {
             .frame(width: metrics.detailsWidth)
     }
 
+    /// Links and location stay put above the scrolling sections.
+    private var hasPinnedRows: Bool {
+        mbEvent.meetingLink != nil || visibleLocation != nil
+    }
+
     private var hasSections: Bool {
-        visibleLocation != nil || !visibleGuests.isEmpty || notes != nil
-            || mbEvent.kind == .fromGmail
+        !visibleGuests.isEmpty || notes != nil || mbEvent.kind == .fromGmail
     }
 
     private var sections: some View {
         VStack(alignment: .leading, spacing: metrics.detailsSpacing) {
-            if let location = visibleLocation {
-                row(systemImage: "mappin.and.ellipse") {
-                    linkedText(location)
-                }
-            }
             if !visibleGuests.isEmpty {
                 guests
             }
@@ -265,52 +276,75 @@ struct EventDetailsView: View {
         PreferencesNoticeBanner(text: "status_bar_details_rsvp_failed".loco(), tone: .error) {}
     }
 
-    private var joinSection: some View {
+    /// Any link may be the one the meeting uses, so each gets Join.
+    private var linksSection: some View {
         VStack(alignment: .leading, spacing: 6) {
+            linkRow(
+                service: mbEvent.meetingLink?.service,
+                preview: event.linkPreview ?? "",
+                copy: { actions.copyLink(mbEvent) },
+                join: { actions.join(mbEvent) }
+            )
+            ForEach(event.alternateLinks) { link in
+                linkRow(
+                    service: link.candidate.service,
+                    preview: link.preview,
+                    copy: { actions.copyCandidate(link.candidate) },
+                    join: { actions.joinCandidate(link.candidate) }
+                )
+            }
+        }
+    }
+
+    private func linkRow(
+        service: MeetingServices?,
+        preview: String,
+        copy: @escaping () -> Void,
+        join: @escaping () -> Void
+    ) -> some View {
+        HStack(spacing: Self.gutterSpacing) {
+            linkIcon(service)
+                .frame(width: Self.gutter)
             HStack(spacing: 7) {
-                Image(nsImage: getIconForMeetingService(mbEvent.meetingLink?.service))
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 14, height: 14)
-                    .frame(width: Self.gutter)
-                Text(event.linkPreview ?? "")
+                Text(preview)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Spacer(minLength: 0)
-                Button {
-                    actions.copyLink(mbEvent)
-                } label: {
+                Button(action: copy) {
                     Image(systemName: "doc.on.doc")
                         .font(.system(size: 11, weight: .medium))
                 }
                 .buttonStyle(TimelineButtonStyle(isIconOnly: true))
                 .help("status_bar_submenu_copy_meeting_link".loco())
                 .accessibilityLabel("status_bar_submenu_copy_meeting_link".loco())
-                if event.canJoin {
-                    TimelineJoinButton(
-                        isPrimary: true,
-                        size: .details,
-                        colors: neutralColors,
-                        metrics: metrics
-                    ) {
-                        actions.join(mbEvent)
-                    }
-                }
+                TimelineJoinButton(
+                    isPrimary: true,
+                    size: .details,
+                    colors: neutralColors,
+                    metrics: metrics,
+                    action: join
+                )
             }
-            .padding(.leading, 8)
+            .padding(.leading, 9)
             .padding(.trailing, 4)
             .frame(height: 32)
             .background(RoundedRectangle(cornerRadius: 8).fill(Color(neutralColors.background)))
+        }
+    }
 
-            if event.canJoin {
-                ForEach(mbEvent.alternateMeetingLinkCandidates, id: \.self) { candidate in
-                    Button(alternateLinkTitle(candidate)) {
-                        actions.joinCandidate(candidate)
-                    }
-                    .buttonStyle(.link)
-                    .padding(.leading, Self.gutter + Self.gutterSpacing)
-                }
-            }
+    /// A service with its own icon shows it; any other link a generic one.
+    @ViewBuilder
+    private func linkIcon(_ service: MeetingServices?) -> some View {
+        if let service, service != .url,
+           let provider = MeetingProvider.provider(for: service),
+           provider.iconName != "no_online_session" {
+            Image(nsImage: getIconForMeetingService(service))
+                .resizable()
+                .scaledToFit()
+                .frame(width: 14, height: 14)
+        } else {
+            Image(systemName: "video")
+                .foregroundColor(.secondary)
         }
     }
 
@@ -497,12 +531,6 @@ struct EventDetailsView: View {
         else { return nil }
         let isBareLink = location.contains("://") && !location.contains(" ")
         return isBareLink ? nil : location
-    }
-
-    private func alternateLinkTitle(_ candidate: MeetingLinkCandidate) -> String {
-        let service = candidate.service?.localizedValue ?? "constants_meeting_service_other".loco()
-        guard let host = candidate.url.host else { return service }
-        return "\(service) - \(host)"
     }
 }
 
