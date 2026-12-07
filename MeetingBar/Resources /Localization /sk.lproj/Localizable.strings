@@ -254,7 +254,7 @@
 "status_bar_popover_next_week" = "Nasledujúci týždeň";
 "status_bar_popover_loading" = "Načítava sa…";
 "status_bar_popover_day_load_failed" = "Tento deň sa nepodarilo načítať";
-"preferences_appearance_status_bar_next_event_period_title" = "Ďalšia schôdza z";
+"preferences_appearance_status_bar_next_event_period_title" = "Zobraziť ďalšiu schôdzu pre";
 "status_bar_popover_more" = "Ďalšie";
 "status_bar_popover_open_google_calendar" = "Otvoriť Kalendár Google";
 "status_bar_popover_open_fantastical" = "Otvoriť Fantastical";

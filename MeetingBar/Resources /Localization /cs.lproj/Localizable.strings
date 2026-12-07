@@ -260,7 +260,7 @@
 "status_bar_popover_next_week" = "Následující týden";
 "status_bar_popover_loading" = "Načítání…";
 "status_bar_popover_day_load_failed" = "Tento den se nepodařilo načíst";
-"preferences_appearance_status_bar_next_event_period_title" = "Další schůzka z";
+"preferences_appearance_status_bar_next_event_period_title" = "Zobrazit další schůzku pro";
 "status_bar_popover_more" = "Další";
 "status_bar_popover_open_google_calendar" = "Otevřít Kalendář Google";
 "status_bar_popover_open_fantastical" = "Otevřít Fantastical";
