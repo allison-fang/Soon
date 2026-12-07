@@ -45,6 +45,16 @@ struct EventDetailsView: View {
         timelinePalette(color: mbEvent.calendar.color, colorScheme: colorScheme).solid
     }
 
+    private var timeText: EventDetailsTimeText {
+        EventDetailsTimeText(
+            start: mbEvent.startDate,
+            end: mbEvent.endDate,
+            isAllDay: mbEvent.isAllDay,
+            timeFormat: timeFormat,
+            locale: I18N.instance.locale
+        )
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: metrics.detailsSpacing) {
@@ -126,39 +136,40 @@ struct EventDetailsView: View {
     /// decline already shows as strikethrough.
     private var header: some View {
         VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 7) {
-                Text(event.title)
-                    .font(.system(size: 15, weight: .semibold))
-                    .fixedSize(horizontal: false, vertical: true)
-                if event.showsResponse {
-                    responseSection
+            HStack(alignment: .top, spacing: Self.gutterSpacing) {
+                calendarTile
+                VStack(alignment: .leading, spacing: 7) {
+                    Text(event.title)
+                        .font(.system(size: 15, weight: .semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                    if event.showsResponse {
+                        responseSection
+                    }
                 }
             }
-            if visibility.dateAndTime || visibility.calendar {
-                VStack(alignment: .leading, spacing: 6) {
-                    if visibility.dateAndTime {
-                        row(systemImage: "clock") {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(dateText)
-                                if !mbEvent.isAllDay {
-                                    Text(timeText).foregroundColor(.secondary)
-                                }
-                            }
-                        }
-                    }
-                    if visibility.calendar {
-                        HStack(spacing: Self.gutterSpacing) {
-                            RoundedRectangle(cornerRadius: 3)
-                                .fill(Color(calendarSwatch))
-                                .frame(width: 11, height: 11)
-                                .frame(width: Self.gutter)
-                            Text(mbEvent.calendar.title)
-                                .lineLimit(1)
+            if visibility.dateAndTime {
+                row(systemImage: "clock") {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(timeText.primary)
+                        if let hint = timeText.hint {
+                            Text(hint).foregroundColor(.secondary)
                         }
                     }
                 }
             }
         }
+    }
+
+    /// Centred on the title's first line.
+    private var calendarTile: some View {
+        RoundedRectangle(cornerRadius: 3)
+            .fill(Color(calendarSwatch))
+            .frame(width: 13, height: 13)
+            .frame(width: Self.gutter, height: 19)
+            .contentShape(Rectangle())
+            .help(mbEvent.calendar.title)
+            .accessibilityElement()
+            .accessibilityLabel(mbEvent.calendar.title)
     }
 
     private var responseSection: some View {
@@ -486,28 +497,6 @@ struct EventDetailsView: View {
         else { return nil }
         let isBareLink = location.contains("://") && !location.contains(" ")
         return isBareLink ? nil : location
-    }
-
-    private var dateText: String {
-        let formatter = DateFormatter()
-        formatter.locale = I18N.instance.locale
-        formatter.setLocalizedDateFormatFromTemplate("EEEEMMMMd")
-        let date = formatter.string(from: mbEvent.startDate)
-        return mbEvent.isAllDay
-            ? "\(date) · \("status_bar_event_start_time_all_day".loco())"
-            : date
-    }
-
-    private var timeText: String {
-        let formatter = DateFormatter()
-        formatter.locale = I18N.instance.locale
-        formatter.dateFormat = timeFormat == .am_pm ? "h:mm a" : "HH:mm"
-        let minutes = Int(mbEvent.endDate.timeIntervalSince(mbEvent.startDate) / 60)
-        return "status_bar_submenu_duration_all_day".loco(
-            formatter.string(from: mbEvent.startDate),
-            formatter.string(from: mbEvent.endDate),
-            String(minutes)
-        )
     }
 
     private func alternateLinkTitle(_ candidate: MeetingLinkCandidate) -> String {

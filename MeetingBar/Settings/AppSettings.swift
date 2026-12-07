@@ -56,7 +56,6 @@ struct TimelineCardVisibility: Equatable {
 
 struct EventDetailsVisibility: Equatable {
     var dateAndTime = true
-    var calendar = true
     var location = true
     var guests = true
     var description = true
@@ -250,7 +249,6 @@ extension AppSettings {
                 ),
                 detailsVisibility: EventDetailsVisibility(
                     dateAndTime: Defaults[.showDetailsDateAndTime],
-                    calendar: Defaults[.showDetailsCalendar],
                     location: Defaults[.showDetailsLocation],
                     guests: Defaults[.showDetailsGuests],
                     description: Defaults[.showDetailsDescription]

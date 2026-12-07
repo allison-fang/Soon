@@ -104,7 +104,7 @@ final class StatusBarItemController {
             .pastEventsAppereance, .declinedEventsAppereance,
             .eventTitleFormat,
             .showCardGuests, .showCardDescription,
-            .showDetailsDateAndTime, .showDetailsCalendar, .showDetailsLocation,
+            .showDetailsDateAndTime, .showDetailsLocation,
             .showDetailsGuests, .showDetailsDescription,
             options: []
         )
