@@ -10,6 +10,7 @@ struct StatusBarPopoverActions {
     var join: @MainActor (MBEvent) -> Void = { _ in }
     var joinCandidate: @MainActor (MeetingLinkCandidate) -> Void = { _ in }
     var copyLink: @MainActor (MBEvent) -> Void = { _ in }
+    var copyCandidate: @MainActor (MeetingLinkCandidate) -> Void = { _ in }
     var dismiss: @MainActor (MBEvent) -> Void = { _ in }
     var undismiss: @MainActor (MBEvent) -> Void = { _ in }
     var respond: @MainActor (MBEvent, MBEventResponse) -> Void = { _, _ in }
