@@ -192,7 +192,7 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
         XCTAssertEqual(presented.cardVisibility, TimelineCardVisibility(guests: false, description: true))
         XCTAssertEqual(
             presented.detailsVisibility,
-            EventDetailsVisibility(dateAndTime: false, calendar: true, location: true, guests: true, description: false)
+            EventDetailsVisibility(dateAndTime: false, location: true, guests: true, description: false)
         )
     }
 

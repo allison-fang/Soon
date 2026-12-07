@@ -92,7 +92,6 @@ struct EventsSection: View {
 
 struct EventDetailsSection: View {
     @Default(.showDetailsDateAndTime) var showDetailsDateAndTime
-    @Default(.showDetailsCalendar) var showDetailsCalendar
     @Default(.showDetailsLocation) var showDetailsLocation
     @Default(.showDetailsGuests) var showDetailsGuests
     @Default(.showDetailsDescription) var showDetailsDescription
@@ -103,7 +102,6 @@ struct EventDetailsSection: View {
                 preferenceLabel("preferences_appearance_details_date_time_title"),
                 isOn: $showDetailsDateAndTime
             )
-            Toggle(preferenceLabel("preferences_appearance_details_calendar_title"), isOn: $showDetailsCalendar)
             Toggle(preferenceLabel("preferences_appearance_details_location_title"), isOn: $showDetailsLocation)
             Toggle(preferenceLabel("preferences_appearance_show_guests_title"), isOn: $showDetailsGuests)
             Toggle(preferenceLabel("preferences_appearance_show_description_title"), isOn: $showDetailsDescription)
