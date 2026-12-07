@@ -152,6 +152,9 @@
 "status_bar_no_title" = "Žiadny názov";
 "status_bar_event_status_now" = "teraz (zostáva %@)";
 "status_bar_event_status_in" = "za %@";
+"status_bar_time_left_days" = "%d d.";
+"status_bar_time_left_hours" = "%d h";
+"status_bar_time_left_minutes" = "%d min";
 "status_bar_error_link_missed_message" = "Odkaz sa nenašiel alebo poskytovateľ vášho stretnutia ešte nie je podporovaný";
 "constants_meeting_service_phone" = "Telefónne číslo";
 

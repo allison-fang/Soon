@@ -21,7 +21,10 @@ final class StatusBarTitlePolicyTests: XCTestCase {
                 genericMeetingTitle: "Meeting",
                 noTitle: "No title",
                 activeEventTimeFormat: "now (%@ left)",
-                upcomingEventTimeFormat: "in %@"
+                upcomingEventTimeFormat: "in %@",
+                daysFormat: "%dd",
+                hoursFormat: "%dh",
+                minutesFormat: "%dm"
             )
         )
     }
@@ -100,6 +103,46 @@ final class StatusBarTitlePolicyTests: XCTestCase {
         XCTAssertTrue(result.isActiveEvent)
         XCTAssertTrue(result.time.hasPrefix("now ("))
         XCTAssertTrue(result.time.hasSuffix(" left)"))
+    }
+
+    func testUpcomingTimeTextUsesShortUnits() {
+        let cases: [(TimeInterval, String)] = [
+            (30, "in 1m"),
+            (270, "in 5m"),
+            (3570, "in 1h"),
+            (3870, "in 1h 5m"),
+            (86370, "in 1d"),
+            (86970, "in 1d 10m"),
+            (94170, "in 1d 2h 10m")
+        ]
+        for (offset, expected) in cases {
+            XCTAssertEqual(text(startOffset: offset, endOffset: offset + 1800).time, expected, "offset \(offset)")
+        }
+    }
+
+    func testActiveTimeTextUsesShortUnits() {
+        XCTAssertEqual(text(startOffset: -300, endOffset: 1470).time, "now (25m left)")
+        XCTAssertEqual(text(startOffset: -300, endOffset: 30).time, "now (1m left)")
+    }
+
+    func testTimeLeftUsesLocalizedUnitFormats() {
+        let labels = StatusBarTitleLabels(
+            genericMeetingTitle: "",
+            noTitle: "",
+            activeEventTimeFormat: "%@",
+            upcomingEventTimeFormat: "%@",
+            daysFormat: "%dj",
+            hoursFormat: "%dh",
+            minutesFormat: "%dmin"
+        )
+        let result = StatusBarTitlePolicy.formattedTimeLeft(
+            from: now,
+            to: now.addingTimeInterval(94200),
+            calendar: calendar(),
+            labels: labels
+        )
+
+        XCTAssertEqual(result, "1j 2h 10min")
     }
 
     func testShortenTitleWithZeroLimitReturnsEllipsis() {

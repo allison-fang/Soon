@@ -168,6 +168,9 @@
 "status_bar_error_app_link_title" = "Hoppla! Der Link kann nicht in der %@-App geöffnet werden";
 "status_bar_error_app_link_message" = "Sicherstellen, dass die %@-App installiert ist oder in den Einstellungen festlegen, dass diese Links im Webbrowser geöffnet werden.";
 "status_bar_event_status_in" = "in %@";
+"status_bar_time_left_days" = "%dd";
+"status_bar_time_left_hours" = "%dh";
+"status_bar_time_left_minutes" = "%dmin";
 "constants_meeting_service_zoom_native" = "Zoom native";
 "status_bar_error_link_missed_message" = "Meeting-Link nicht gefunden, oder Ihr Service wird noch nicht unterstützt";
 "status_bar_error_link_missed_title" = "Ach! Kann %@ nicht beitreten";

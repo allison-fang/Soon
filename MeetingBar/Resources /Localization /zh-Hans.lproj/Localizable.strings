@@ -151,6 +151,9 @@
 "status_bar_event_dismissed_mark" = "通知已关闭";
 "status_bar_event_start_time_all_day" = "全天";
 "status_bar_event_status_in" = "%@ 后";
+"status_bar_time_left_days" = "%d天";
+"status_bar_time_left_hours" = "%d小时";
+"status_bar_time_left_minutes" = "%d分钟";
 "status_bar_event_status_now" = "进行中（剩余 %@）";
 "status_bar_hide_meeting_names" = "隐藏会议标题";
 "status_bar_join_with_other_link" = "使用其他链接加入";

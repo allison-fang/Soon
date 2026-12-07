@@ -177,6 +177,9 @@
 "access_screen_access_denied_system_preferences_button" = "Systeeminstellingen";
 "status_bar_no_title" = "Geen titel";
 "status_bar_event_status_in" = "in %@";
+"status_bar_time_left_days" = "%d d";
+"status_bar_time_left_hours" = "%d u";
+"status_bar_time_left_minutes" = "%d m";
 "preferences_appearance_status_bar_ongoing_title" = "Lopende activiteit tonen";
 "preferences_appearance_status_bar_ongoing_time_ten_after_value" = "10 min lang";
 "preferences_appearance_status_bar_ongoing_time_ten_before_next_value" = "Tot 10 min voor volgende activiteit";

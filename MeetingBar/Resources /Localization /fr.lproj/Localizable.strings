@@ -47,6 +47,9 @@
 "status_bar_error_link_missed_message" = "Lien introuvable, ou votre service de réunion n'est pas encore pris en charge";
 "status_bar_error_link_missed_title" = "Aïe! Impossible de rejoindre la %@";
 "status_bar_event_status_in" = "dans %@";
+"status_bar_time_left_days" = "%dj";
+"status_bar_time_left_hours" = "%dh";
+"status_bar_time_left_minutes" = "%dmin";
 "status_bar_event_status_now" = "maintenant (il reste %@)";
 "status_bar_no_title" = "Sans titre";
 "status_bar_quit" = "Quitter Soon";

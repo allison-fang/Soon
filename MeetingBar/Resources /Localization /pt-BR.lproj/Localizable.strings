@@ -143,6 +143,9 @@
 "status_bar_no_title" = "Sem título";
 "status_bar_event_status_now" = "agora (%@ restante)";
 "status_bar_event_status_in" = "em %@";
+"status_bar_time_left_days" = "%d d";
+"status_bar_time_left_hours" = "%dh";
+"status_bar_time_left_minutes" = "%dmin";
 "status_bar_error_link_missed_title" = "Oops! Não é possível entrar em %@";
 "status_bar_error_link_missed_message" = "Link não encontrado ou seu serviço de reunião ainda não é suportado";
 "status_bar_error_app_link_title" = "Oops! Não é possível abrir o link em %@";
