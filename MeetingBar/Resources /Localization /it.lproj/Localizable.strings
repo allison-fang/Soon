@@ -353,3 +353,6 @@
 "status_bar_details_repeat_last" = "ultimo";
 "status_bar_details_repeat_until" = "%1$@, fino al %2$@";
 "status_bar_details_repeat_times" = "%1$@, %2$@ volte";
+"status_bar_popover_all_day_more" = "altri %d";
+"status_bar_popover_all_day_expand" = "Mostra tutti gli eventi di tutto il giorno";
+"status_bar_popover_all_day_collapse" = "Mostra meno eventi di tutto il giorno";

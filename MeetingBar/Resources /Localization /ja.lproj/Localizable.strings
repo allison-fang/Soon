@@ -370,3 +370,6 @@
 "status_bar_details_repeat_last" = "最終";
 "status_bar_details_repeat_until" = "%1$@、%2$@まで";
 "status_bar_details_repeat_times" = "%1$@、%2$@回";
+"status_bar_popover_all_day_more" = "他%d件";
+"status_bar_popover_all_day_expand" = "終日イベントをすべて表示";
+"status_bar_popover_all_day_collapse" = "終日イベントを少なく表示";

@@ -393,4 +393,31 @@ final class TimelineLayoutTests: XCTestCase {
 
         XCTAssertEqual(frame.minY, screen.minY + StatusBarPopoverPlacement.screenMargin)
     }
+
+    // MARK: All-day rows
+
+    func testCollapsedAllDayShowsUpToTwoEventsThenCountsTheRest() {
+        XCTAssertEqual(TimelineAllDayRows(eventCount: 0, isExpanded: false).rows, 0)
+        let one = TimelineAllDayRows(eventCount: 1, isExpanded: false)
+        XCTAssertEqual([one.cardCount, one.moreCount, one.rows], [1, 0, 1])
+        let two = TimelineAllDayRows(eventCount: 2, isExpanded: false)
+        XCTAssertEqual([two.cardCount, two.moreCount, two.rows], [2, 0, 2])
+        let three = TimelineAllDayRows(eventCount: 3, isExpanded: false)
+        XCTAssertEqual([three.cardCount, three.moreCount, three.rows], [1, 2, 2])
+        XCTAssertFalse(three.scrolls)
+    }
+
+    func testExpandedAllDayShowsEveryEventAndScrollsPastFiveRows() {
+        let five = TimelineAllDayRows(eventCount: 5, isExpanded: true)
+        XCTAssertEqual([five.cardCount, five.moreCount, five.rows], [5, 0, 5])
+        XCTAssertFalse(five.scrolls)
+        let eight = TimelineAllDayRows(eventCount: 8, isExpanded: true)
+        XCTAssertEqual([eight.cardCount, eight.moreCount, eight.rows], [8, 0, 5])
+        XCTAssertTrue(eight.scrolls)
+    }
+
+    func testOnlyDaysThatWouldHideEventsCanCollapse() {
+        XCTAssertFalse(TimelineAllDayRows.canCollapse(eventCount: 2))
+        XCTAssertTrue(TimelineAllDayRows.canCollapse(eventCount: 3))
+    }
 }

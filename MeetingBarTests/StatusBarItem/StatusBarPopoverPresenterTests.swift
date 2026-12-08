@@ -112,6 +112,28 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
         XCTAssertEqual(day.timedEvents.map(\.id), ["TIMED"])
     }
 
+    func testCollapsedAllDayEventsHideFromArrowKeysAndShortenTheHeader() throws {
+        let allDay = (1...4).map {
+            meeting(id: "ALL\($0)", startingIn: -3600 * 12, duration: 86_400, isAllDay: true)
+        }
+        var settings = AppSettings.current
+        settings.menu.allDayExpanded = true
+        let expanded = presentation(allDay + [meeting(id: "TIMED")], settings: settings)
+        settings.menu.allDayExpanded = false
+        let collapsed = presentation(allDay + [meeting(id: "TIMED")], settings: settings)
+        let metrics = TimelineMetrics()
+
+        XCTAssertFalse(collapsed.allDayExpanded)
+        XCTAssertTrue(collapsed.canCollapseAllDay)
+        XCTAssertEqual(collapsed.visibleEvents.map(\.id), ["ALL1", "TIMED"])
+        XCTAssertEqual(expanded.visibleEvents.map(\.id), ["ALL1", "ALL2", "ALL3", "ALL4", "TIMED"])
+        let day = try XCTUnwrap(collapsed.days.first)
+        XCTAssertEqual(
+            metrics.dayHeaderHeight(day, in: expanded) - metrics.dayHeaderHeight(day, in: collapsed),
+            metrics.allDayRowHeight * 2
+        )
+    }
+
     func testAllDayOutOfOfficeShadesItsDay() throws {
         let away = meeting(id: "OOO", startingIn: -3600 * 12, duration: 86_400, isAllDay: true, kind: .outOfOffice)
         let day = try XCTUnwrap(presentation([away, meeting(id: "TIMED")]).days.first)

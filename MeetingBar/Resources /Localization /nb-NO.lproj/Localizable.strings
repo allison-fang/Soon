@@ -352,3 +352,6 @@
 "status_bar_details_repeat_last" = "siste";
 "status_bar_details_repeat_until" = "%1$@, til %2$@";
 "status_bar_details_repeat_times" = "%1$@, %2$@ ganger";
+"status_bar_popover_all_day_more" = "%d til";
+"status_bar_popover_all_day_expand" = "Vis alle heldagshendelser";
+"status_bar_popover_all_day_collapse" = "Vis færre heldagshendelser";

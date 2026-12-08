@@ -47,6 +47,7 @@ final class StatusBarPopoverModel: ObservableObject {
     var onEventHover: @MainActor (String, Bool) -> Void = { _, _ in }
     var onEventClick: @MainActor (String) -> Void = { _ in }
     var onZoom: @MainActor (TimelineZoom) -> Void = { _ in }
+    var onAllDayExpanded: @MainActor (Bool) -> Void = { _ in }
 
     private let anchors = NSMapTable<NSString, TimelineAnchorView>.strongToWeakObjects()
 
@@ -73,15 +74,17 @@ final class StatusBarPopoverModel: ObservableObject {
         let firstEvent = presentation.days.flatMap(\.timedEvents)
             .min { $0.placement.top < $1.placement.top }
         let target = anchor(id: TimelineGrid.nowAnchorID) ?? firstEvent.flatMap { anchor(id: $0.id) }
-        // The week's pinned header is too tall to scroll under.
-        let header = presentation.mode == .week ? TimelineMetrics().weekHeaderHeight(presentation.days) : 0
+        // A pinned header with all-day events is too tall to scroll under.
+        let metrics = TimelineMetrics()
+        let header = presentation.mode == .week
+            ? metrics.weekHeaderHeight(presentation)
+            : presentation.days.first.map { metrics.dayHeaderHeight($0, in: presentation) } ?? 0
         target?.scrollToViewportPosition(TimelineGrid.nowViewportPosition, below: header)
     }
 }
 
 enum TimelineGrid {
     static let gutter: CGFloat = 52
-    static let maxAllDayRows = 3
     static let nowViewportPosition: CGFloat = 0.25
     static let nowAnchorID = "timeline.now"
     static let scrollSpace = "timeline.scroll"
@@ -152,10 +155,17 @@ struct TimelineMetrics {
         cardRowHeight * CGFloat(rows) + cardRowSpacing * CGFloat(rows - 1) + cardVerticalPadding * 2
     }
 
+    func allDayHeight(rows: Int) -> CGFloat {
+        CGFloat(rows) * allDayRowHeight - allDayRowSpacing
+    }
+
+    private func allDayHeaderHeight(rows: Int) -> CGFloat {
+        rows == 0 ? 0 : dayHeaderSpacing + allDayHeight(rows: rows)
+    }
+
     /// Sticky, so scrolling to a card has to clear it.
-    func dayHeaderHeight(_ day: TimelineDayPresentation) -> CGFloat {
-        let rows = min(day.allDayEvents.count, TimelineGrid.maxAllDayRows)
-        let allDay = rows == 0 ? 0 : dayHeaderSpacing + CGFloat(rows) * allDayRowHeight - allDayRowSpacing
+    func dayHeaderHeight(_ day: TimelineDayPresentation, in presentation: StatusBarPopoverPresentation) -> CGFloat {
+        let allDay = allDayHeaderHeight(rows: presentation.allDayRows(day).rows)
         return dayHeaderVerticalPadding * 2 + dayTitleHeight + allDay + 1
     }
 
@@ -165,27 +175,30 @@ struct TimelineMetrics {
     }
 
     /// The week's columns share one header, as tall as its busiest day.
-    func weekHeaderHeight(_ days: [TimelineDayPresentation]) -> CGFloat {
-        let rows = min(days.map(\.allDayEvents.count).max() ?? 0, TimelineGrid.maxAllDayRows)
-        let allDay = rows == 0 ? 0 : dayHeaderSpacing + CGFloat(rows) * allDayRowHeight - allDayRowSpacing
+    func weekHeaderHeight(_ presentation: StatusBarPopoverPresentation) -> CGFloat {
+        let allDay = allDayHeaderHeight(rows: weekAllDayRows(presentation))
         return dayHeaderVerticalPadding * 2 + dayTitleHeight + dayHeaderSpacing + weekdayHeaderHeight + allDay + 1
     }
 
+    func weekAllDayRows(_ presentation: StatusBarPopoverPresentation) -> Int {
+        presentation.days.map { presentation.allDayRows($0).rows }.max() ?? 0
+    }
+
     func headerHeight(above eventID: String, in presentation: StatusBarPopoverPresentation) -> CGFloat {
-        if presentation.mode == .week { return weekHeaderHeight(presentation.days) }
+        if presentation.mode == .week { return weekHeaderHeight(presentation) }
         guard let day = presentation.days.first(where: { day in
             day.timedEvents.contains { $0.id == eventID }
         }) else { return 0 }
-        return dayHeaderHeight(day)
+        return dayHeaderHeight(day, in: presentation)
     }
 
     /// Includes the divider after each day but the last.
     func timelineHeight(_ presentation: StatusBarPopoverPresentation) -> CGFloat {
         let days = presentation.days
         if presentation.mode == .week, let first = days.first {
-            return weekHeaderHeight(days) + dayBodyHeight(first)
+            return weekHeaderHeight(presentation) + dayBodyHeight(first)
         }
-        return days.reduce(CGFloat(0)) { $0 + dayHeaderHeight($1) + dayBodyHeight($1) + 1 } - (days.isEmpty ? 0 : 1)
+        return days.reduce(CGFloat(0)) { $0 + dayHeaderHeight($1, in: presentation) + dayBodyHeight($1) + 1 } - (days.isEmpty ? 0 : 1)
     }
 
     /// Where to scroll so an event shows just below its pinned day header.
@@ -208,7 +221,7 @@ struct TimelineMetrics {
             if let placed = day.timedEvents.first(where: { $0.id == eventID }) {
                 return dayTop + gridVerticalInset + CGFloat(placed.placement.top)
             }
-            dayTop += dayHeaderHeight(day) + dayBodyHeight(day) + 1
+            dayTop += dayHeaderHeight(day, in: presentation) + dayBodyHeight(day) + 1
         }
         return nil
     }
@@ -344,9 +357,9 @@ struct StatusBarPopoverView: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: metrics.dayHeaderSpacing) {
                 rangeTitle
+                    .padding(.horizontal, metrics.edgeInset)
                 allDayEvents(day)
             }
-            .padding(.horizontal, metrics.edgeInset)
             .padding(.vertical, metrics.dayHeaderVerticalPadding)
             Divider()
         }
@@ -423,27 +436,68 @@ struct StatusBarPopoverView: View {
         .controlSize(.small)
     }
 
+    /// Lines up with the timed cards below, leaving the gutter for the toggle.
     @ViewBuilder
     private func allDayEvents(_ day: TimelineDayPresentation) -> some View {
-        if !day.allDayEvents.isEmpty {
-            let rows = VStack(spacing: metrics.allDayRowSpacing) {
-                ForEach(day.allDayEvents) { event in
-                    card(
-                        event,
-                        size: CGSize(
-                            width: metrics.width - metrics.edgeInset * 2,
-                            height: metrics.allDayRowHeight - metrics.allDayRowSpacing
-                        )
-                    )
-                }
-            }
-            if day.allDayEvents.count > TimelineGrid.maxAllDayRows {
-                ScrollView(showsIndicators: false) { rows }
-                    .frame(height: metrics.allDayRowHeight * CGFloat(TimelineGrid.maxAllDayRows))
-            } else {
-                rows
+        let rows = presentation.allDayRows(day)
+        if rows.rows > 0 {
+            HStack(alignment: .top, spacing: 0) {
+                allDayGutter(showsToggle: TimelineAllDayRows.canCollapse(eventCount: day.allDayEvents.count))
+                allDayColumn(day, rows: rows, width: metrics.width - TimelineGrid.gutter - metrics.trailingInset)
             }
         }
+    }
+
+    private func allDayGutter(showsToggle: Bool) -> some View {
+        HStack(spacing: 0) {
+            if showsToggle { allDayToggle }
+        }
+        .frame(width: TimelineGrid.gutter - 8, alignment: .trailing)
+        .frame(width: TimelineGrid.gutter, alignment: .leading)
+    }
+
+    private var allDayToggle: some View {
+        let isExpanded = presentation.allDayExpanded
+        let title = isExpanded
+            ? "status_bar_popover_all_day_collapse".loco()
+            : "status_bar_popover_all_day_expand".loco()
+        return Button {
+            model.onAllDayExpanded(!isExpanded)
+        } label: {
+            Label(title, systemImage: isExpanded ? "chevron.up" : "chevron.down")
+        }
+        .labelStyle(.iconOnly)
+        .buttonStyle(TimelineButtonStyle(isIconOnly: true))
+        .help(title)
+    }
+
+    @ViewBuilder
+    private func allDayColumn(_ day: TimelineDayPresentation, rows: TimelineAllDayRows, width: CGFloat) -> some View {
+        let size = CGSize(
+            width: width - metrics.cardGap * 2,
+            height: metrics.allDayRowHeight - metrics.allDayRowSpacing
+        )
+        let content = VStack(spacing: metrics.allDayRowSpacing) {
+            ForEach(Array(day.allDayEvents.prefix(rows.cardCount))) { card($0, size: size) }
+            if rows.hasHiddenEvents {
+                Button {
+                    model.onAllDayExpanded(true)
+                } label: {
+                    Text("status_bar_popover_all_day_more".loco(rows.moreCount))
+                        .padding(.horizontal, metrics.cardHorizontalPadding)
+                        .frame(width: size.width, height: size.height, alignment: .leading)
+                }
+                .buttonStyle(AllDayMoreButtonStyle(metrics: metrics))
+            }
+        }
+        Group {
+            if rows.scrolls {
+                ScrollView(showsIndicators: false) { content }
+            } else {
+                content
+            }
+        }
+        .frame(width: width, height: metrics.allDayHeight(rows: rows.rows), alignment: .top)
     }
 
     /// Each day's header stays pinned while that day scrolls by, until the
@@ -613,7 +667,7 @@ struct StatusBarPopoverView: View {
     // MARK: - Week
 
     private var weekHeader: some View {
-        let rows = min(presentation.days.map(\.allDayEvents.count).max() ?? 0, TimelineGrid.maxAllDayRows)
+        let rows = metrics.weekAllDayRows(presentation)
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: metrics.dayHeaderSpacing) {
                 rangeTitle
@@ -621,8 +675,14 @@ struct StatusBarPopoverView: View {
                 weekColumns { weekdayHeader($0) }
                     .frame(height: metrics.weekdayHeaderHeight)
                 if rows > 0 {
-                    weekColumns { weekAllDayEvents($0) }
-                        .frame(height: CGFloat(rows) * metrics.allDayRowHeight - metrics.allDayRowSpacing)
+                    ZStack(alignment: .topLeading) {
+                        weekColumns { day in
+                            allDayColumn(day, rows: presentation.allDayRows(day), width: metrics.weekColumnWidth)
+                                .frame(maxHeight: .infinity, alignment: .top)
+                        }
+                        allDayGutter(showsToggle: presentation.canCollapseAllDay)
+                    }
+                    .frame(height: metrics.allDayHeight(rows: rows))
                 }
             }
             .padding(.vertical, metrics.dayHeaderVerticalPadding)
@@ -658,22 +718,6 @@ struct StatusBarPopoverView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(day.dateText)
-    }
-
-    @ViewBuilder
-    private func weekAllDayEvents(_ day: TimelineDayPresentation) -> some View {
-        let size = CGSize(
-            width: metrics.weekColumnWidth - metrics.cardGap * 2,
-            height: metrics.allDayRowHeight - metrics.allDayRowSpacing
-        )
-        let rows = VStack(spacing: metrics.allDayRowSpacing) {
-            ForEach(day.allDayEvents) { card($0, size: size) }
-        }
-        if day.allDayEvents.count > TimelineGrid.maxAllDayRows {
-            ScrollView(showsIndicators: false) { rows }
-        } else {
-            rows.frame(maxHeight: .infinity, alignment: .top)
-        }
     }
 
     private var weekGrid: some View {
@@ -796,6 +840,23 @@ struct StatusBarPopoverView: View {
         case .googleCalendar: "status_bar_popover_open_google_calendar".loco()
         case .calendar: "status_bar_popover_open_calendar".loco()
         }
+    }
+}
+
+/// Sized like the all-day card it stands in for, and as quiet as the timeline's buttons.
+private struct AllDayMoreButtonStyle: ButtonStyle {
+    let metrics: TimelineMetrics
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: metrics.cardDetailSize, weight: .medium))
+            .foregroundColor(.secondary)
+            .lineLimit(1)
+            .background(
+                RoundedRectangle(cornerRadius: metrics.cardCornerRadius)
+                    .fill(Color.primary.opacity(configuration.isPressed ? 0.14 : 0.06))
+            )
+            .contentShape(RoundedRectangle(cornerRadius: metrics.cardCornerRadius))
     }
 }
 

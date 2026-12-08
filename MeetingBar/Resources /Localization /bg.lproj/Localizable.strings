@@ -353,3 +353,6 @@
 "status_bar_details_repeat_last" = "последен";
 "status_bar_details_repeat_until" = "%1$@, до %2$@";
 "status_bar_details_repeat_times" = "%1$@, %2$@ пъти";
+"status_bar_popover_all_day_more" = "още %d";
+"status_bar_popover_all_day_expand" = "Показване на всички целодневни събития";
+"status_bar_popover_all_day_collapse" = "Показване на по-малко целодневни събития";

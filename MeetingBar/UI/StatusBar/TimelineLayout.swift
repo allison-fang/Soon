@@ -122,6 +122,40 @@ struct TimelineCardContent: Equatable {
     }
 }
 
+/// A day's all-day area. Collapsed, a day with more events than fit shows its
+/// first ones and a row counting the rest; expanded, a long list scrolls.
+struct TimelineAllDayRows: Equatable {
+    static let collapsedRows = 2
+    static let expandedRows = 5
+
+    /// Shown as cards, in order; the rest are counted.
+    let cardCount: Int
+    /// The number on the "N more" row, or 0 for no such row.
+    let moreCount: Int
+    let rows: Int
+    let scrolls: Bool
+
+    var hasHiddenEvents: Bool { moreCount > 0 }
+
+    init(eventCount: Int, isExpanded: Bool) {
+        if !isExpanded, eventCount > Self.collapsedRows {
+            cardCount = Self.collapsedRows - 1
+            moreCount = eventCount - cardCount
+            rows = Self.collapsedRows
+        } else {
+            cardCount = eventCount
+            moreCount = 0
+            rows = isExpanded ? min(eventCount, Self.expandedRows) : eventCount
+        }
+        scrolls = cardCount > rows
+    }
+
+    /// Only a day that would hide events gets the expand toggle.
+    static func canCollapse(eventCount: Int) -> Bool {
+        eventCount > collapsedRows
+    }
+}
+
 enum TimelineLayout {
     static func hourTicks(in window: TimelineWindow, calendar: Calendar) -> [Date] {
         var ticks: [Date] = []

@@ -116,7 +116,7 @@ final class StatusBarItemController {
             keys: .statusbarEventTitleLength, .eventTimeFormat,
             .eventTitleIconFormat, .showEventMaxTimeUntilEventThreshold,
             .showEventMaxTimeUntilEventEnabled,
-            .timeFormat, .timelineZoom, .weekStart,
+            .timeFormat, .timelineZoom, .timelineAllDayExpanded, .weekStart,
             .pastEventsAppereance, .declinedEventsAppereance,
             .eventTitleFormat,
             .showCardGuests, .showCardDescription,

@@ -116,6 +116,7 @@ enum TimelineCalendarApp: Equatable {
 struct StatusBarPopoverPresentation: Equatable {
     var zoom: TimelineZoom = .close
     var mode: TimelineMode = .day
+    var allDayExpanded = true
     /// The day's date, or the week's month and year.
     var title = ""
     /// Whether the range shown includes today, which disables Today.
@@ -128,9 +129,23 @@ struct StatusBarPopoverPresentation: Equatable {
     var cardVisibility = TimelineCardVisibility()
     var detailsVisibility = EventDetailsVisibility()
 
-    /// Display order, used for arrow-key navigation.
     var events: [TimelineEventPresentation] {
         days.flatMap { day in day.allDayEvents + day.timedEvents.map(\.event) }
+    }
+
+    /// Display order, used for arrow-key navigation: skips collapsed all-day events.
+    var visibleEvents: [TimelineEventPresentation] {
+        days.flatMap { day in
+            day.allDayEvents.prefix(allDayRows(day).cardCount) + day.timedEvents.map(\.event)
+        }
+    }
+
+    func allDayRows(_ day: TimelineDayPresentation) -> TimelineAllDayRows {
+        TimelineAllDayRows(eventCount: day.allDayEvents.count, isExpanded: allDayExpanded)
+    }
+
+    var canCollapseAllDay: Bool {
+        days.contains { TimelineAllDayRows.canCollapse(eventCount: $0.allDayEvents.count) }
     }
 
     var timelineHeight: Double {
@@ -158,6 +173,7 @@ struct StatusBarPopoverPresenter {
         var presentation = StatusBarPopoverPresentation(
             zoom: state.menu.resolvedTimelineZoom,
             mode: state.menu.timelineMode,
+            allDayExpanded: state.menu.allDayExpanded,
             title: title,
             includesToday: state.range.start <= now && now < state.range.end,
             notice: providerNotice ?? staleDayNotice,

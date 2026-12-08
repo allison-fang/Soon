@@ -303,3 +303,6 @@
 "status_bar_details_repeat_last" = "கடைசி";
 "status_bar_details_repeat_until" = "%1$@, %2$@ வரை";
 "status_bar_details_repeat_times" = "%1$@, %2$@ முறை";
+"status_bar_popover_all_day_more" = "மேலும் %d";
+"status_bar_popover_all_day_expand" = "அனைத்து நாள் முழுவதுமான நிகழ்வுகளையும் காட்டு";
+"status_bar_popover_all_day_collapse" = "குறைவான நாள் முழுவதுமான நிகழ்வுகளைக் காட்டு";
