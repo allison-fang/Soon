@@ -51,10 +51,11 @@ enum TimelineZoom: String, CaseIterable, Sendable {
 }
 
 /// Vertical scale of the grid. Short meetings keep `minimumEventHeight`, tall
-/// enough for one line of title, like Google Calendar. Overlap is judged on
-/// that visual height, not on real duration.
+/// enough for one compact line of title: 15 minutes at `medium` zoom, so a
+/// 15-minute meeting shows its real length from there up. Overlap is judged
+/// on that visual height, not on real duration.
 struct TimelineScale: Equatable {
-    static let standard = TimelineScale(hourHeight: TimelineZoom.close.hourHeight, minimumEventHeight: 20)
+    static let standard = TimelineScale(hourHeight: TimelineZoom.close.hourHeight, minimumEventHeight: 14)
 
     let hourHeight: Double
     let minimumEventHeight: Double
@@ -92,10 +93,12 @@ extension TimelineWindow {
 /// priority order, guests then notes, each dropping when there is no room,
 /// so whatever shows stays left-aligned without gaps. The title and Join
 /// always stay, with the title truncating beside Join. Only a card too short
-/// for a second row centers its title; taller ones keep it at the top.
+/// for a second row centers its title; taller ones keep it at the top. A card
+/// shorter than one row is compact: smaller title and Join, no padding.
 struct TimelineCardContent: Equatable {
     static let avatarsMinimumWidth = 90.0
 
+    let isCompact: Bool
     let centersTitle: Bool
     let showsAvatars: Bool
     let showsDescription: Bool
@@ -105,11 +108,13 @@ struct TimelineCardContent: Equatable {
     init(
         width: Double,
         height: Double,
+        oneRowHeight: Double,
         twoRowHeight: Double,
         threeRowHeight: Double,
         hasGuests: Bool,
         hasDescription: Bool
     ) {
+        isCompact = height < oneRowHeight
         centersTitle = height < twoRowHeight
         let spareRows = height >= threeRowHeight ? 2 : height >= twoRowHeight ? 1 : 0
         showsAvatars = hasGuests && spareRows > 0 && width >= Self.avatarsMinimumWidth

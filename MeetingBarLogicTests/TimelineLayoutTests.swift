@@ -118,6 +118,20 @@ final class TimelineLayoutTests: XCTestCase {
         XCTAssertEqual(placements[0].height, TimelineScale.standard.minimumEventHeight)
     }
 
+    func testQuarterHourShowsItsRealLengthFromMediumZoom() {
+        for zoom in [TimelineZoom.medium, .close, .closest] {
+            let window = TimelineWindow(day: day, scale: TimelineScale.standard.zoomed(to: zoom))
+
+            let placements = TimelineLayout.placements(
+                for: [event("a", at(9), at(9, 15)), event("b", at(9, 15), at(9, 30))],
+                in: window
+            )
+
+            XCTAssertEqual(placements.map(\.height), [zoom.hourHeight / 4, zoom.hourHeight / 4], "\(zoom)")
+            XCTAssertEqual(placements.map(\.columnCount), [1, 1], "\(zoom)")
+        }
+    }
+
     // MARK: Card content
 
     private func card(
@@ -129,6 +143,7 @@ final class TimelineLayoutTests: XCTestCase {
         TimelineCardContent(
             width: width,
             height: height,
+            oneRowHeight: 16,
             twoRowHeight: 39,
             threeRowHeight: 56,
             hasGuests: hasGuests,
@@ -176,6 +191,15 @@ final class TimelineLayoutTests: XCTestCase {
 
     func testCardsWithoutGuestsOrNotesShowOnlyTheTitle() {
         XCTAssertEqual(card(hasGuests: false, hasDescription: false).rows, 1)
+    }
+
+    func testOnlyCardsShorterThanOneRowAreCompact() {
+        let compact = card(height: 12)
+
+        XCTAssertTrue(compact.isCompact)
+        XCTAssertTrue(compact.centersTitle)
+        XCTAssertEqual(compact.rows, 1)
+        XCTAssertFalse(card(height: 16).isCompact)
     }
 
     func testOnlyCardsTooShortForTwoRowsCenterTheTitle() {
@@ -277,7 +301,7 @@ final class TimelineLayoutTests: XCTestCase {
         let window = TimelineWindow(start: at(9), end: at(11))
 
         let placements = TimelineLayout.placements(
-            for: [event("short", at(9), at(9, 5)), event("next", at(9, 10), at(10))],
+            for: [event("short", at(9), at(9, 5)), event("next", at(9, 8), at(10))],
             in: window
         )
 

@@ -106,9 +106,11 @@ struct TimelineMetrics {
     let cardRowHeight: CGFloat = 16
     let cardRowSpacing: CGFloat = 1
     let cardTitleSize: CGFloat = 12
+    let cardCompactTitleSize: CGFloat = 10
     let cardDetailSize: CGFloat = 10.5
     let avatarSize: CGFloat = 16
     let joinHeight: CGFloat = 16
+    let compactJoinHeight: CGFloat = 11
     let allDayRowHeight: CGFloat = 22
     let allDayRowSpacing: CGFloat = 2
     let dayTitleHeight: CGFloat = 22

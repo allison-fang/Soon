@@ -156,6 +156,7 @@ struct TimelineAvatarStack: View {
 struct TimelineJoinButton: View {
     enum Size {
         case card
+        case compactCard
         case details
         case fullscreen
     }
@@ -179,6 +180,7 @@ struct TimelineJoinButton: View {
     private var height: CGFloat {
         switch size {
         case .card: metrics.joinHeight
+        case .compactCard: metrics.compactJoinHeight
         case .details: 24
         case .fullscreen: 36
         }
@@ -187,6 +189,7 @@ struct TimelineJoinButton: View {
     private var iconSize: CGFloat {
         switch size {
         case .card: 9
+        case .compactCard: 7
         case .details: 10
         case .fullscreen: 13
         }
@@ -195,6 +198,7 @@ struct TimelineJoinButton: View {
     private var horizontalPadding: CGFloat {
         switch size {
         case .card: 5
+        case .compactCard: 4
         case .details: 12
         case .fullscreen: 20
         }
@@ -207,7 +211,7 @@ struct TimelineJoinButton: View {
             HStack(spacing: size == .fullscreen ? 6 : 4) {
                 Image(systemName: "video.fill")
                     .font(.system(size: iconSize, weight: .semibold))
-                if size != .card {
+                if size == .details || size == .fullscreen {
                     Text(title)
                         .font(.system(size: titleSize, weight: .semibold))
                         .lineLimit(1)
@@ -280,6 +284,7 @@ struct TimelineEventCard: View {
         TimelineCardContent(
             width: size.width,
             height: size.height,
+            oneRowHeight: metrics.cardRowHeight,
             twoRowHeight: metrics.twoRowCardHeight,
             threeRowHeight: metrics.threeRowCardHeight,
             hasGuests: visibility.guests && !otherGuests.isEmpty,
@@ -315,10 +320,10 @@ struct TimelineEventCard: View {
     @ViewBuilder
     private func content(_ fit: TimelineCardContent) -> some View {
         if fit.rows == 1 {
-            titleRow
+            titleRow(fit)
         } else {
             VStack(alignment: .leading, spacing: metrics.cardRowSpacing) {
-                titleRow
+                titleRow(fit)
                 if fit.showsAvatars {
                     TimelineAvatarStack(guests: otherGuests, colors: colors, size: metrics.avatarSize)
                         .frame(height: metrics.cardRowHeight)
@@ -331,30 +336,31 @@ struct TimelineEventCard: View {
         }
     }
 
-    private var titleRow: some View {
+    private func titleRow(_ fit: TimelineCardContent) -> some View {
         HStack(spacing: 6) {
-            titleText
+            titleText(size: fit.isCompact ? metrics.cardCompactTitleSize : metrics.cardTitleSize)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             if event.canJoin {
                 TimelineJoinButton(
                     isPrimary: isPrimaryJoin,
+                    size: fit.isCompact ? .compactCard : .card,
                     colors: colors,
                     metrics: metrics,
                     action: onJoin
                 )
             }
         }
-        .frame(height: metrics.cardRowHeight)
+        .frame(height: fit.isCompact ? size.height : metrics.cardRowHeight)
     }
 
-    private var titleText: Text {
+    private func titleText(size: CGFloat) -> Text {
         let title = event.response == .declined ? Text(event.title).strikethrough() : Text(event.title)
         let symbol = event.isDismissed ? "bell.slash" : event.event.kind.timelineSymbol
         let text = symbol.map { Text(Image(systemName: $0)) + Text(" ") + title } ?? title
         return text
-            .font(.system(size: metrics.cardTitleSize, weight: .semibold))
+            .font(.system(size: size, weight: .semibold))
             .foregroundColor(Color(colors.title))
     }
 
