@@ -258,7 +258,6 @@
 "status_bar_popover_loading" = "Laster inn…";
 "status_bar_popover_day_load_failed" = "Kunne ikke laste inn denne dagen";
 "preferences_appearance_status_bar_next_event_period_title" = "Vis neste møte for";
-"status_bar_popover_more" = "Mer";
 "status_bar_popover_open_google_calendar" = "Åpne Google Kalender";
 "status_bar_popover_open_calendar" = "Åpne Kalender";
 "status_bar_popover_zoom_out" = "Zoom ut";
@@ -287,8 +286,6 @@
 "preferences_general_update_error_not_writable" = "Soon kan ikke erstatte seg selv i denne mappen. Kjør installasjonskommandoen i Terminal i stedet.";
 "preferences_general_update_error_location" = "Soon kan ikke oppdatere seg selv fra der den kjører. Kjør installasjonskommandoen i Terminal i stedet.";
 "preferences_general_update_error_install" = "Kunne ikke installere oppdateringen. Prøv igjen eller kjør installasjonskommandoen i Terminal.";
-"status_bar_details_open_google_calendar" = "Google Kalender";
-"status_bar_details_open_calendar" = "Kalender";
 "preferences_appearance_status_bar_title_max_length" = "Maksimal lengde";
 "preferences_appearance_status_bar_next_event_window" = "Starter innen";
 "notifications_alert_style_title" = "Varseltype";

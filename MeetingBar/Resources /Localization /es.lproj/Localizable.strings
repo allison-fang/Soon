@@ -261,7 +261,6 @@
 "status_bar_popover_loading" = "Cargando…";
 "status_bar_popover_day_load_failed" = "No se pudo cargar este día";
 "preferences_appearance_status_bar_next_event_period_title" = "Mostrar la próxima reunión de";
-"status_bar_popover_more" = "Más";
 "status_bar_popover_open_google_calendar" = "Abrir Google Calendar";
 "status_bar_popover_open_calendar" = "Abrir Calendario";
 "status_bar_popover_zoom_out" = "Alejar";
@@ -290,8 +289,6 @@
 "preferences_general_update_error_not_writable" = "Soon no puede reemplazarse en esta carpeta. Ejecuta el comando de instalación en Terminal.";
 "preferences_general_update_error_location" = "Soon no puede actualizarse desde donde se está ejecutando. Ejecuta el comando de instalación en Terminal.";
 "preferences_general_update_error_install" = "No se pudo instalar la actualización. Inténtalo de nuevo o ejecuta el comando de instalación en Terminal.";
-"status_bar_details_open_google_calendar" = "Google Calendar";
-"status_bar_details_open_calendar" = "Calendario";
 "preferences_appearance_status_bar_title_max_length" = "Longitud máxima";
 "preferences_appearance_status_bar_next_event_window" = "Que comiencen en";
 "notifications_alert_style_title" = "Tipo de aviso";

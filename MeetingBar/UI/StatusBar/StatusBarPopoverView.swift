@@ -127,7 +127,7 @@ struct TimelineMetrics {
     let detailsRowSpacing: CGFloat = 6
     let detailsAvatarSize: CGFloat = 22
     let hourLabelHeight: CGFloat = 12
-    let weekColumnWidth: CGFloat = 96
+    let weekColumnWidth: CGFloat = 108
     let weekdayHeaderHeight: CGFloat = 40
 
     func width(_ presentation: StatusBarPopoverPresentation) -> CGFloat {
@@ -319,6 +319,7 @@ struct StatusBarPopoverView: View {
         } label: {
             Label("status_bar_preferences".loco(), systemImage: "gearshape")
         }
+        .labelStyle(.iconOnly)
         .buttonStyle(.bordered)
         .overlay(alignment: .topTrailing) {
             Circle()
@@ -746,11 +747,7 @@ struct StatusBarPopoverView: View {
 
     private var footer: some View {
         HStack(spacing: 8) {
-            Button(action: model.actions.refresh) {
-                Label("general_refresh".loco(), systemImage: "arrow.clockwise")
-            }
-            .buttonStyle(.bordered)
-            .fixedSize()
+            iconButton("general_refresh".loco(), systemImage: "arrow.clockwise", action: model.actions.refresh)
             if let updated = presentation.lastUpdatedText {
                 Text(updated)
                     .font(.system(size: 11))
@@ -758,30 +755,34 @@ struct StatusBarPopoverView: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
-            Menu {
-                Button {
-                    model.actions.openCalendarApp(presentation.calendarApp)
-                } label: {
-                    Label(openCalendarAppTitle, systemImage: "arrow.up.right.square")
-                }
-                Divider()
-                Button(action: model.actions.quit) {
-                    Label("status_bar_quit".loco(), systemImage: "power")
-                }
+            Button {
+                model.actions.openCalendarApp(presentation.calendarApp)
             } label: {
-                // A menu button sets its icon right against the title, unlike other buttons.
                 Label {
-                    Text("status_bar_popover_more".loco())
+                    Text(openCalendarAppTitle)
                 } icon: {
-                    Image(nsImage: .paddedSymbol("ellipsis.circle", trailing: 6))
+                    CalendarAppIcon(app: presentation.calendarApp, size: 14)
                 }
             }
-            .menuStyle(.borderedButton)
+            .labelStyle(.iconOnly)
+            .buttonStyle(.bordered)
             .fixedSize()
+            .help(openCalendarAppTitle)
+            iconButton("status_bar_quit".loco(), systemImage: "power", action: model.actions.quit)
         }
         .controlSize(.small)
         .padding(.horizontal, metrics.edgeInset)
         .frame(height: metrics.footerHeight + 4)
+    }
+
+    private func iconButton(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+        }
+        .labelStyle(.iconOnly)
+        .buttonStyle(.bordered)
+        .fixedSize()
+        .help(title)
     }
 
     private var openCalendarAppTitle: String {
@@ -931,13 +932,13 @@ struct SegmentedButtons: NSViewRepresentable {
 }
 
 extension NSImage {
-    /// A template SF Symbol at small-control size with transparent room on either side.
-    static func paddedSymbol(_ name: String, leading: CGFloat = 0, trailing: CGFloat = 0) -> NSImage {
+    /// A template SF Symbol at small-control size with transparent room before it.
+    static func paddedSymbol(_ name: String, leading: CGFloat = 0) -> NSImage {
         let config = NSImage.SymbolConfiguration(pointSize: NSFont.systemFontSize(for: .small), weight: .regular)
         guard let symbol = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
             .withSymbolConfiguration(config)
         else { return NSImage() }
-        let size = NSSize(width: symbol.size.width + leading + trailing, height: symbol.size.height)
+        let size = NSSize(width: symbol.size.width + leading, height: symbol.size.height)
         let image = NSImage(size: size, flipped: false) { _ in
             symbol.draw(in: NSRect(origin: NSPoint(x: leading, y: 0), size: symbol.size))
             return true

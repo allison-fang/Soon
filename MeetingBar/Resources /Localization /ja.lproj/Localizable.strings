@@ -276,7 +276,6 @@
 "status_bar_popover_loading" = "読み込み中…";
 "status_bar_popover_day_load_failed" = "この日を読み込めませんでした";
 "preferences_appearance_status_bar_next_event_period_title" = "次の会議を表示する期間";
-"status_bar_popover_more" = "その他";
 "status_bar_popover_open_google_calendar" = "Google カレンダーを開く";
 "status_bar_popover_open_calendar" = "カレンダーを開く";
 "status_bar_popover_zoom_out" = "縮小";
@@ -305,8 +304,6 @@
 "preferences_general_update_error_not_writable" = "Soon はこのフォルダ内で自身を置き換えられません。代わりにターミナルでインストールコマンドを実行してください。";
 "preferences_general_update_error_location" = "Soon は現在の実行場所からアップデートできません。代わりにターミナルでインストールコマンドを実行してください。";
 "preferences_general_update_error_install" = "アップデートをインストールできませんでした。再試行するか、ターミナルでインストールコマンドを実行してください。";
-"status_bar_details_open_google_calendar" = "Google カレンダー";
-"status_bar_details_open_calendar" = "カレンダー";
 "preferences_appearance_status_bar_title_max_length" = "最大文字数";
 "preferences_appearance_status_bar_next_event_window" = "開始までの時間";
 "notifications_alert_style_title" = "通知の種類";

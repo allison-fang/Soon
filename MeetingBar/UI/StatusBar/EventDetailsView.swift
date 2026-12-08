@@ -336,46 +336,46 @@ struct EventDetailsView: View {
     private var eventActions: some View {
         HStack(spacing: 8) {
             if let url = mbEvent.calendarOpenURL {
-                Button {
+                let app = TimelineCalendarApp(eventURL: url)
+                openInButton(openInCalendarTitle(app), app: app) {
                     actions.openInCalendar(url)
-                } label: {
-                    Label(openInCalendarTitle(url), systemImage: "arrow.up.right.square")
                 }
-                .help(openInCalendarHelp(url))
             }
             Spacer(minLength: 0)
             if event.isDismissed {
-                Button {
+                iconButton("status_bar_submenu_undismiss_meeting".loco(), systemImage: "bell") {
                     actions.undismiss(mbEvent)
-                } label: {
-                    Label("status_bar_submenu_undismiss_meeting".loco(), systemImage: "bell")
                 }
             } else {
-                Button {
+                iconButton("status_bar_submenu_dismiss_meeting".loco(), systemImage: "bell.slash") {
                     actions.dismiss(mbEvent)
-                } label: {
-                    Label("status_bar_submenu_dismiss_meeting".loco(), systemImage: "bell.slash")
                 }
             }
         }
-        .buttonStyle(TimelineButtonStyle())
+        .buttonStyle(TimelineButtonStyle(isIconOnly: true))
     }
 
-    /// Google events carry their web link, which opens in the default browser.
-    private func openInCalendarTitle(_ url: URL) -> String {
-        isGoogleCalendar(url)
-            ? "status_bar_details_open_google_calendar".loco()
-            : "status_bar_details_open_calendar".loco()
+    private func openInButton(_ title: String, app: TimelineCalendarApp, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            CalendarAppIcon(app: app, size: 16)
+        }
+        .help(title)
+        .accessibilityLabel(title)
     }
 
-    private func openInCalendarHelp(_ url: URL) -> String {
-        isGoogleCalendar(url)
+    private func iconButton(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 11, weight: .medium))
+        }
+        .help(title)
+        .accessibilityLabel(title)
+    }
+
+    private func openInCalendarTitle(_ app: TimelineCalendarApp) -> String {
+        app == .googleCalendar
             ? "status_bar_submenu_open_in_google_calendar".loco()
             : "status_bar_submenu_open_in_calendar".loco()
-    }
-
-    private func isGoogleCalendar(_ url: URL) -> Bool {
-        url.host?.contains("google.com") == true
     }
 
     private func row<Content: View>(

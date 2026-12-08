@@ -222,8 +222,6 @@
 "status_bar_submenu_open_in_calendar" = "Open in Calendar App";
 "status_bar_submenu_open_in_google_calendar" = "Open in Google Calendar";
 "status_bar_details_organizer" = "Organizer";
-"status_bar_details_open_google_calendar" = "Google Calendar";
-"status_bar_details_open_calendar" = "Calendar";
 "status_bar_details_created_from_email" = "This event was automatically created from an email.";
 "status_bar_details_view_confirmation" = "View confirmation";
 "status_bar_details_status_accepted" = "Going";
@@ -256,7 +254,6 @@
 "status_bar_popover_day_load_failed" = "Couldn't load this day";
 "preferences_appearance_status_bar_next_event_period_title" = "Show next meeting for";
 "status_bar_popover_zoom_in" = "Zoom In";
-"status_bar_popover_more" = "More";
 "status_bar_popover_open_google_calendar" = "Open Google Calendar";
 "status_bar_popover_open_calendar" = "Open Calendar";
 "status_bar_popover_update_available" = "Update available";
@@ -369,7 +366,6 @@
 "notifications_open_system_settings_button" = "Open Notification Settings";
 "notifications_add_button" = "Add Notification";
 "notifications_list_empty" = "No notifications";
-"status_bar_details_open_google_calendar" = "Google Calendar";
 
 // MARK: - Event details repeat rule (lower case: it follows the duration, "30 minutes, weekly on Monday")
 "status_bar_details_duration_repeat" = "%1$@, %2$@";

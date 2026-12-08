@@ -258,7 +258,6 @@
 "status_bar_popover_loading" = "Načítava sa…";
 "status_bar_popover_day_load_failed" = "Tento deň sa nepodarilo načítať";
 "preferences_appearance_status_bar_next_event_period_title" = "Zobraziť ďalšiu schôdzu pre";
-"status_bar_popover_more" = "Ďalšie";
 "status_bar_popover_open_google_calendar" = "Otvoriť Kalendár Google";
 "status_bar_popover_open_calendar" = "Otvoriť Kalendár";
 "status_bar_popover_zoom_out" = "Zmenšiť";
@@ -287,8 +286,6 @@
 "preferences_general_update_error_not_writable" = "Soon sa v tomto priečinku nemôže nahradiť. Spustite namiesto toho inštalačný príkaz v Termináli.";
 "preferences_general_update_error_location" = "Soon sa nemôže aktualizovať z miesta, odkiaľ beží. Spustite namiesto toho inštalačný príkaz v Termináli.";
 "preferences_general_update_error_install" = "Aktualizáciu sa nepodarilo nainštalovať. Skúste to znova alebo spustite inštalačný príkaz v Termináli.";
-"status_bar_details_open_google_calendar" = "Kalendár Google";
-"status_bar_details_open_calendar" = "Kalendár";
 "preferences_appearance_status_bar_title_max_length" = "Maximálna dĺžka";
 "preferences_appearance_status_bar_next_event_window" = "Začínajúce do";
 "notifications_alert_style_title" = "Typ upozornenia";
