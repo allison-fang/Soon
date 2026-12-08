@@ -45,7 +45,10 @@ final class StatusBarPresentationTests: XCTestCase {
                     genericMeetingTitle: "Meeting",
                     noTitle: "No title",
                     activeEventTimeFormat: "now (%@ left)",
-                    upcomingEventTimeFormat: "in %@"
+                    upcomingEventTimeFormat: "in %@",
+                    daysFormat: "%dd",
+                    hoursFormat: "%dh",
+                    minutesFormat: "%dm"
                 )
             ),
             timeDisplay: timeDisplay,

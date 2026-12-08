@@ -50,6 +50,9 @@
 "status_bar_error_link_missed_message" = "Odkaz nebyl nalezen nebo služba schůzky zatím není podporována";
 "status_bar_error_link_missed_title" = "Nelze se připojit ke schůzce „%@“";
 "status_bar_event_status_in" = "za %@";
+"status_bar_time_left_days" = "%d d.";
+"status_bar_time_left_hours" = "%d h";
+"status_bar_time_left_minutes" = "%d m";
 "status_bar_event_status_now" = "nyní (zbývá %@)";
 "status_bar_no_title" = "Bez názvu";
 "status_bar_quit" = "Ukončit Soon";

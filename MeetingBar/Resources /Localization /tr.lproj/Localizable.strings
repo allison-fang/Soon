@@ -154,6 +154,9 @@
 "status_bar_submenu_undismiss_meeting" = "Bildirimleri aç";
 "status_bar_show_meeting_names" = "Toplantı başlığını göster";
 "status_bar_event_status_in" = "%@";
+"status_bar_time_left_days" = "%dg";
+"status_bar_time_left_hours" = "%dsa";
+"status_bar_time_left_minutes" = "%dd";
 "status_bar_submenu_open_in_calendar" = "Takvim uygulamasında aç";
 "access_screen_access_screen_access_denied_go_to_title" = "Git";
 "status_bar_event_status_now" = "şu an (%@ kaldı)";

@@ -114,7 +114,10 @@ extension StatusBarTitleLabels {
             genericMeetingTitle: "general_meeting".loco(),
             noTitle: "status_bar_no_title".loco(),
             activeEventTimeFormat: "status_bar_event_status_now".loco(),
-            upcomingEventTimeFormat: "status_bar_event_status_in".loco()
+            upcomingEventTimeFormat: "status_bar_event_status_in".loco(),
+            daysFormat: "status_bar_time_left_days".loco(),
+            hoursFormat: "status_bar_time_left_hours".loco(),
+            minutesFormat: "status_bar_time_left_minutes".loco()
         )
     }
 }

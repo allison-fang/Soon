@@ -271,6 +271,9 @@
 "status_bar_no_title" = "No title";
 "status_bar_event_status_now" = "now (%@ left)";
 "status_bar_event_status_in" = "in %@";
+"status_bar_time_left_days" = "%dd";
+"status_bar_time_left_hours" = "%dh";
+"status_bar_time_left_minutes" = "%dm";
 "status_bar_error_link_missed_title" = "Ouch! Can't join the %@";
 "status_bar_error_link_missed_message" = "Link not found, or your meeting service is not yet supported";
 "status_bar_error_app_link_title" = "Oops! Unable to open the link in the %@";

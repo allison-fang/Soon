@@ -156,6 +156,9 @@
 "status_bar_no_title" = "אין כותרת";
 "status_bar_event_status_now" = "עכשיו (%@ נותרו)";
 "status_bar_event_status_in" = "בעוד %@";
+"status_bar_time_left_days" = "%d י׳";
+"status_bar_time_left_hours" = "%d שע׳";
+"status_bar_time_left_minutes" = "%d דק׳";
 "access_screen_access_denied_system_preferences_button" = "העדפות המערכת";
 "general_five_minute_before" = "5 דקות לפני";
 "constants_meeting_service_phone" = "מספר טלפון";

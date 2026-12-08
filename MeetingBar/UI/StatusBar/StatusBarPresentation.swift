@@ -237,6 +237,9 @@ struct StatusBarTitleLabels: Equatable {
     let noTitle: String
     let activeEventTimeFormat: String
     let upcomingEventTimeFormat: String
+    let daysFormat: String
+    let hoursFormat: String
+    let minutesFormat: String
 }
 
 struct StatusBarTitleSettings: Equatable {
@@ -264,7 +267,12 @@ enum StatusBarTitlePolicy {
         let title = formattedTitle(rawTitle, settings: settings)
         let isActiveEvent = startDate <= now && endDate > now
         let eventDate = isActiveEvent ? endDate : startDate
-        let timeLeft = formattedTimeLeft(from: now.addingTimeInterval(-60), to: eventDate, calendar: calendar)
+        let timeLeft = formattedTimeLeft(
+            from: now.addingTimeInterval(-60),
+            to: eventDate,
+            calendar: calendar,
+            labels: settings.labels
+        )
         let timeFormat = isActiveEvent ? settings.labels.activeEventTimeFormat : settings.labels.upcomingEventTimeFormat
         let time = String(format: timeFormat, timeLeft)
         return StatusBarTitleText(title: title, time: time, isActiveEvent: isActiveEvent)
@@ -299,12 +307,23 @@ enum StatusBarTitlePolicy {
         }
     }
 
-    static func formattedTimeLeft(from start: Date, to end: Date, calendar: Calendar) -> String {
-        let formatter = DateComponentsFormatter()
-        formatter.unitsStyle = .abbreviated
-        formatter.allowedUnits = [.minute, .hour, .day]
-        formatter.calendar = calendar
-        return formatter.string(from: start, to: end) ?? ""
+    /// Unit abbreviations come from the app's strings rather than `DateComponentsFormatter`,
+    /// whose `.abbreviated` style varies by region ("5min" in en_CA, "5m" in en_US).
+    static func formattedTimeLeft(
+        from start: Date,
+        to end: Date,
+        calendar: Calendar,
+        labels: StatusBarTitleLabels
+    ) -> String {
+        let components = calendar.dateComponents([.day, .hour, .minute], from: start, to: end)
+        let days = max(components.day ?? 0, 0)
+        let hours = max(components.hour ?? 0, 0)
+        let minutes = max(components.minute ?? 0, 0)
+        var parts: [String] = []
+        if days > 0 { parts.append(String(format: labels.daysFormat, days)) }
+        if hours > 0 { parts.append(String(format: labels.hoursFormat, hours)) }
+        if minutes > 0 || parts.isEmpty { parts.append(String(format: labels.minutesFormat, minutes)) }
+        return parts.joined(separator: " ")
     }
 }
 

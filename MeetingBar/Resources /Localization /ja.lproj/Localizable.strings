@@ -140,6 +140,9 @@
 "status_bar_no_title" = "タイトルなし";
 "status_bar_event_status_now" = "現在 (残り %@)";
 "status_bar_event_status_in" = "まで%@";
+"status_bar_time_left_days" = "%d日";
+"status_bar_time_left_hours" = "%d時間";
+"status_bar_time_left_minutes" = "%d分";
 "status_bar_error_link_missed_title" = "ギャー！%@ に参加できませんでした";
 "status_bar_error_link_missed_message" = "ミーティングリンクが登録されていないか、サポートされていないサービスです";
 "status_bar_error_app_link_title" = "おっと！ %@ アプリでリンクを開けません";

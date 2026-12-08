@@ -81,6 +81,9 @@
 
 "calendars_screen_select_calendar_title" = "Velg minst én kalender";
 "status_bar_event_status_in" = "om %@";
+"status_bar_time_left_days" = "%d d";
+"status_bar_time_left_hours" = "%d t";
+"status_bar_time_left_minutes" = "%d m";
 "status_bar_event_status_now" = "nå (%@ gjenstår)";
 "status_bar_no_title" = "Uten tittel";
 "status_bar_quit" = "Avslutt Soon";

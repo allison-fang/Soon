@@ -106,6 +106,9 @@
 "status_bar_no_title" = "제목 없음";
 "status_bar_event_status_now" = "지금 (%@ left)";
 "status_bar_event_status_in" = "in %@";
+"status_bar_time_left_days" = "%d일";
+"status_bar_time_left_hours" = "%d시간";
+"status_bar_time_left_minutes" = "%d분";
 "status_bar_error_link_missed_title" = "%@ 참석할 수 없어요";
 "status_bar_error_link_missed_message" = "연결 할 수 없거나, 미지원 서비스입니다";
 "status_bar_error_app_link_title" = "%@ 를 통해 연결할 수 없어요";

@@ -117,6 +117,9 @@
 "status_bar_no_title" = "தலைப்பு இல்லை";
 "status_bar_event_status_now" = "இப்போது (%@ இடது)";
 "status_bar_event_status_in" = "%on இல்";
+"status_bar_time_left_days" = "%d நா";
+"status_bar_time_left_hours" = "%d ம.";
+"status_bar_time_left_minutes" = "%d நி.";
 "status_bar_error_link_missed_title" = "அச்சச்சோ! %@ இல் சேர முடியாது";
 "status_bar_error_link_missed_message" = "இணைப்பு கண்டுபிடிக்கப்படவில்லை, அல்லது உங்கள் சந்திப்பு பணி இன்னும் ஆதரிக்கப்படவில்லை";
 "status_bar_error_app_link_title" = "அச்சச்சோ! %On இல் இணைப்பைத் திறக்க முடியவில்லை";

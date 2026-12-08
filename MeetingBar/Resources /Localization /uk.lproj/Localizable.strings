@@ -136,6 +136,9 @@
 "status_bar_no_title" = "Без заголовка";
 "status_bar_event_status_now" = "триває (ще %@)";
 "status_bar_event_status_in" = "через %@";
+"status_bar_time_left_days" = "%d д";
+"status_bar_time_left_hours" = "%d г";
+"status_bar_time_left_minutes" = "%d хв";
 "status_bar_error_link_missed_title" = "Ой леле! Не вдалось долучитись до %@";
 "status_bar_error_link_missed_message" = "Посилання не знайдено, або цей сервіс для зустрічей ще не підтримується";
 "status_bar_error_app_link_title" = "Ой леле! Не вдалось відкрити посилання на зустріч у застосунку %@";

@@ -151,6 +151,9 @@
 "status_bar_event_dismissed_mark" = "notificações desativadas";
 "status_bar_event_start_time_all_day" = "O dia todo";
 "status_bar_event_status_in" = "em %@";
+"status_bar_time_left_days" = "%d d";
+"status_bar_time_left_hours" = "%dh";
+"status_bar_time_left_minutes" = "%dmin";
 "status_bar_event_status_now" = "agora (faltam %@)";
 "status_bar_hide_meeting_names" = "Ocultar título da reunião";
 "status_bar_join_with_other_link" = "Entrar com outro link";

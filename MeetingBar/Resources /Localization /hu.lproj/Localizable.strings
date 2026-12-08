@@ -161,6 +161,9 @@
 "status_bar_event_dismissed_mark" = "értesítések kikapcsolva";
 "status_bar_event_start_time_all_day" = "Egész nap";
 "status_bar_event_status_in" = "%@ múlva";
+"status_bar_time_left_days" = "%d nap";
+"status_bar_time_left_hours" = "%d ó";
+"status_bar_time_left_minutes" = "%d p";
 "status_bar_event_status_now" = "most (%@ van hátra)";
 "status_bar_hide_meeting_names" = "Értekezlet címének elrejtése";
 "status_bar_join_with_other_link" = "Csatlakozás más hivatkozással";
