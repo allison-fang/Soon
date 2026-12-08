@@ -192,4 +192,24 @@ final class GoogleCalendarDataReaderTests: BaseTestCase {
             }
         }
     }
+
+    func testCalendarsAreFetchedFourAtATime() async throws {
+        let ids = (1...6).map { "cal\($0)" }
+        var inFlight = 0
+        var mostInFlight = 0
+        let reader = makeClient { request in
+            inFlight += 1
+            mostInFlight = max(mostInFlight, inFlight)
+            defer { inFlight -= 1 }
+            let id = try XCTUnwrap(ids.first { request.url!.path.contains("/\($0)/") })
+            try await Task.sleep(nanoseconds: UInt64(10_000_000 * (7 - Int(id.dropFirst(3))!)))
+            return (200, #"{"items":[{"id":"\#(id)-event","summary":"Event","status":"confirmed","start":{"dateTime":"2026-10-18T09:00:00Z"},"end":{"dateTime":"2026-10-18T09:30:00Z"}}]}"#)
+        }
+        let calendars = ids.map { MBCalendar(title: $0, id: $0, source: nil, email: nil, color: .black) }
+
+        let events = try await reader.fetchEvents(for: calendars, from: start, to: end)
+
+        XCTAssertEqual(mostInFlight, GoogleCalendarDataReader.concurrentRequests)
+        XCTAssertEqual(events.map(\.calendar.id).sorted(), ids)
+    }
 }

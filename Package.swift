@@ -36,6 +36,7 @@ let package = Package(
                 "Calendar/EventFiltering.swift",
                 "Calendar/EventSelection.swift",
                 "Calendar/RecurrenceRule.swift",
+                "Calendar/TimelineEventCache.swift",
                 "Calendar/Providers/Google/GoogleCalendarPolicy.swift",
                 "Calendar/Providers/Google/GoogleCalendarPagination.swift",
                 "Calendar/Providers/Google/GoogleCalendarHTTPClient.swift",

@@ -181,8 +181,8 @@ extension StatusBarMenuState {
         )
     }
 
-    /// A range in the refresh window shows the refreshed events; any other
-    /// range waits for its own fetch.
+    /// Days in the refresh window show the refreshed events; any other day
+    /// shows what the timeline fetched for it, and is loading until then.
     private static func eventsShown(
         in interval: DateInterval,
         appState: AppState,
@@ -191,22 +191,21 @@ extension StatusBarMenuState {
     ) -> ([MBEvent], TimelineDayStatus) {
         let calendar = Calendar.current
         let window = EventSelectionSettings(settings.events).period.refreshWindow(now: now, calendar: calendar)
-        let source: [MBEvent]
-        let status: TimelineDayStatus
-        if window.encloses(interval) {
-            source = appState.events
-            status = .loaded
-        } else if let browsed = appState.browsed, browsed.range == interval {
-            source = browsed.events
-            switch browsed.status {
-            case .loading: status = browsed.events.isEmpty ? .loading : .loaded
-            case .loaded: status = .loaded
-            case .failed: status = .failed
+        let timeline = appState.timelineEvents
+        var events: [MBEvent] = []
+        var isComplete = true
+        for start in interval.dayStarts(calendar: calendar) {
+            if window.start <= start, start < window.end {
+                let end = calendar.date(byAdding: .day, value: 1, to: start) ?? window.end
+                events += appState.events.filter { start <= $0.startDate && $0.startDate < end }
+            } else if let day = timeline.cache.day(starting: start, now: now) {
+                events += day.events
+            } else {
+                isComplete = false
             }
-        } else {
-            return ([], .loading)
         }
-        return (source.filter { interval.start <= $0.startDate && $0.startDate < interval.end }, status)
+        let status: TimelineDayStatus = timeline.failedRange == interval ? .failed : isComplete ? .loaded : .loading
+        return (events, status)
     }
 
     /// An account whose login can read events but not answer them. Its

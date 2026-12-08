@@ -34,6 +34,11 @@ final class GoogleCalendarAccountsReader {
     private var eventCache: [String: [MBEvent]] = [:]
     /// Calendar ID -> the account whose copy won the merge.
     private var routes: [String: String] = [:]
+    private let now: @MainActor () -> Date
+
+    init(now: @escaping @MainActor () -> Date = Date.init) {
+        self.now = now
+    }
 
     func fetchCalendars(from accounts: [Account]) async throws -> [MBCalendar] {
         let results = await concurrently(accounts) { account in
@@ -102,7 +107,9 @@ final class GoogleCalendarAccountsReader {
             let key = item.account.key
             switch result {
             case .success(let events):
-                eventCache[key] = events
+                // Only a fetch that covers now may stand in for a failed refresh,
+                // so browsing another day cannot blank today's fallback.
+                if start <= now(), now() < end { eventCache[key] = events }
                 statuses[key] = .connected
                 perAccount.append(.init(account: key, result: .success(events), fallback: []))
             case .failure(let error):
@@ -155,24 +162,33 @@ final class GoogleCalendarAccountsReader {
         if GoogleAccountErrorPolicy.requiresReauthorization(error) { return .authRequired }
         return .failed(error.localizedDescription)
     }
+}
 
-    /// Runs one operation per item at the same time, so a slow account cannot
-    /// hold up the others, and returns the results in item order.
-    private func concurrently<Item, Value: Sendable>(
-        _ items: [Item],
-        _ operation: @escaping @MainActor (Item) async throws -> Value
-    ) async -> [Result<Value, Error>] {
-        let work = ConcurrentWork(items: items, operation: operation)
-        return await withTaskGroup(of: (Int, Result<Value, Error>).self) { group in
-            for index in items.indices {
-                group.addTask { (index, await work.result(at: index)) }
-            }
-            var results = [Result<Value, Error>?](repeating: nil, count: items.count)
-            for await (index, result) in group {
-                results[index] = result
-            }
-            return results.map { $0 ?? .failure(CancellationError()) }
+/// Runs one operation per item, at most `limit` at a time, so a slow account
+/// or calendar cannot hold up the others. Results come back in item order.
+@MainActor
+func concurrently<Item, Value: Sendable>(
+    _ items: [Item],
+    limit: Int = .max,
+    _ operation: @escaping @MainActor (Item) async throws -> Value
+) async -> [Result<Value, Error>] {
+    let work = ConcurrentWork(items: items, operation: operation)
+    return await withTaskGroup(of: (Int, Result<Value, Error>).self) { group in
+        var next = 0
+        while next < min(limit, items.count) {
+            let index = next
+            group.addTask { (index, await work.result(at: index)) }
+            next += 1
         }
+        var results = [Result<Value, Error>?](repeating: nil, count: items.count)
+        while let (index, result) = await group.next() {
+            results[index] = result
+            guard next < items.count else { continue }
+            let index = next
+            group.addTask { (index, await work.result(at: index)) }
+            next += 1
+        }
+        return results.map { $0 ?? .failure(CancellationError()) }
     }
 }
 

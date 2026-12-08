@@ -129,7 +129,7 @@ final class GoogleMultiAccountTests: BaseTestCase {
 
     func testOneExpiredAccountKeepsItsLastMeetingsAndTheOtherStaysFresh() async throws {
         let (work, personal) = makeWorkAndPersonal()
-        let reader = GoogleCalendarAccountsReader()
+        let reader = GoogleCalendarAccountsReader(now: { [start] in start.addingTimeInterval(9 * 3600) })
         let accounts = [work.readerAccount, personal.readerAccount]
         let calendars = try await reader.fetchCalendars(from: accounts)
         _ = try await reader.fetchEvents(from: accounts, for: calendars, from: start, to: end)
@@ -145,6 +145,22 @@ final class GoogleMultiAccountTests: BaseTestCase {
         XCTAssertEqual(Set(refreshed.map(\.id)), ["standup", "dinner", "gym", "yoga"])
         XCTAssertEqual(reader.statuses["work@example.com"], .authRequired)
         XCTAssertEqual(reader.statuses["me@example.com"], .connected)
+    }
+
+    func testBrowsingAnotherDayKeepsTodaysMeetingsForAFailedRefresh() async throws {
+        let (work, personal) = makeWorkAndPersonal()
+        let reader = GoogleCalendarAccountsReader(now: { [start] in start.addingTimeInterval(9 * 3600) })
+        let accounts = [work.readerAccount, personal.readerAccount]
+        let calendars = try await reader.fetchCalendars(from: accounts)
+        _ = try await reader.fetchEvents(from: accounts, for: calendars, from: start, to: end)
+        let nextWeek = start.addingTimeInterval(7 * 86400)
+        work.eventsByCalendar["work@example.com"] = #"{"items":[]}"#
+        _ = try await reader.fetchEvents(from: accounts, for: calendars, from: nextWeek, to: nextWeek.addingTimeInterval(86400))
+
+        work.rejectsToken = true
+        let refreshed = try await reader.fetchEvents(from: accounts, for: calendars, from: start, to: end)
+
+        XCTAssertTrue(refreshed.map(\.id).contains("standup"))
     }
 
     func testEveryAccountFailingIsAProviderFailure() async {

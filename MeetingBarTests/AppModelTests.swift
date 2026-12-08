@@ -505,18 +505,18 @@ final class AppModelTests: BaseTestCase {
         harness.model.send(.snoozeMeeting(eventID: event.id, action: .tenMinuteLater))
         harness.model.send(.onboardingCompleted(.googleCalendar))
         let startDeadline = Date().addingTimeInterval(1)
-        while harness.startedAsyncOperationCount < 4, Date() < startDeadline {
+        while harness.startedAsyncOperationCount < 5, Date() < startDeadline {
             try? await Task.sleep(nanoseconds: 10_000_000)
         }
-        XCTAssertEqual(harness.startedAsyncOperationCount, 4)
+        XCTAssertEqual(harness.startedAsyncOperationCount, 5)
 
         harness.model.send(.willTerminate)
         let cancellationDeadline = Date().addingTimeInterval(1)
-        while harness.cancelledAsyncOperationCount < 4, Date() < cancellationDeadline {
+        while harness.cancelledAsyncOperationCount < 5, Date() < cancellationDeadline {
             try? await Task.sleep(nanoseconds: 10_000_000)
         }
 
-        XCTAssertEqual(harness.cancelledAsyncOperationCount, 4)
+        XCTAssertEqual(harness.cancelledAsyncOperationCount, 5)
         XCTAssertTrue(harness.providerChanges.isEmpty)
         XCTAssertTrue(harness.reconciledEventIDs.isEmpty)
         XCTAssertTrue(harness.snoozedEvents.isEmpty)
