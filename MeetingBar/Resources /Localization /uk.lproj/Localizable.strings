@@ -359,3 +359,6 @@
 "status_bar_details_repeat_last" = "останній";
 "status_bar_details_repeat_until" = "%1$@, до %2$@";
 "status_bar_details_repeat_times" = "%1$@, %2$@ разів";
+"status_bar_popover_all_day_more" = "Ще %d";
+"status_bar_popover_all_day_expand" = "Показати всі цілоденні події";
+"status_bar_popover_all_day_collapse" = "Показати менше цілоденних подій";

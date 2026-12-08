@@ -306,3 +306,6 @@
 "status_bar_details_repeat_last" = "最后一个";
 "status_bar_details_repeat_until" = "%1$@，截至 %2$@";
 "status_bar_details_repeat_times" = "%1$@，共 %2$@ 次";
+"status_bar_popover_all_day_more" = "还有 %d 个";
+"status_bar_popover_all_day_expand" = "显示所有全天事件";
+"status_bar_popover_all_day_collapse" = "显示较少全天事件";

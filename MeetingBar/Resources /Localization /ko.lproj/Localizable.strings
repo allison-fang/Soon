@@ -303,3 +303,6 @@
 "status_bar_details_repeat_last" = "마지막 주";
 "status_bar_details_repeat_until" = "%1$@, %2$@까지";
 "status_bar_details_repeat_times" = "%1$@, %2$@회";
+"status_bar_popover_all_day_more" = "%d개 더";
+"status_bar_popover_all_day_expand" = "종일 이벤트 모두 보기";
+"status_bar_popover_all_day_collapse" = "종일 이벤트 간단히 보기";

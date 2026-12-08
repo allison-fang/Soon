@@ -115,6 +115,7 @@ final class StatusBarPopoverController {
             self?.eventClicked(id: id)
         }
         model.onZoom = { Defaults[.timelineZoom] = $0 }
+        model.onAllDayExpanded = { Defaults[.timelineAllDayExpanded] = $0 }
     }
 
     func update(_ presentation: StatusBarPopoverPresentation) {
@@ -454,6 +455,10 @@ final class StatusBarPopoverController {
     /// Scrolls to an event and pins its details, as a click on its card would.
     func reveal(eventID: String) {
         guard isOpen, model.presentation.events.contains(where: { $0.id == eventID }) else { return }
+        if !model.presentation.visibleEvents.contains(where: { $0.id == eventID }) {
+            model.presentation.allDayExpanded = true
+            model.onAllDayExpanded(true)
+        }
         pendingDetailsChange?.cancel()
         hideDetails()
         model.highlightedEventID = eventID
@@ -576,7 +581,7 @@ final class StatusBarPopoverController {
     }
 
     private func moveHighlight(by step: Int) {
-        let events = model.presentation.events
+        let events = model.presentation.visibleEvents
         guard !events.isEmpty else { return }
         pinnedEventID = nil
 

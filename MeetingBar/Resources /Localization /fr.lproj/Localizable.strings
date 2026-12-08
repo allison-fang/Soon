@@ -348,3 +348,6 @@
 "status_bar_details_repeat_last" = "dernier";
 "status_bar_details_repeat_until" = "%1$@, jusqu’au %2$@";
 "status_bar_details_repeat_times" = "%1$@, %2$@ fois";
+"status_bar_popover_all_day_more" = "%d de plus";
+"status_bar_popover_all_day_expand" = "Afficher tous les événements sur la journée";
+"status_bar_popover_all_day_collapse" = "Afficher moins d’événements sur la journée";

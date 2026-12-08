@@ -351,3 +351,6 @@
 "status_bar_details_repeat_last" = "laatste";
 "status_bar_details_repeat_until" = "%1$@, tot %2$@";
 "status_bar_details_repeat_times" = "%1$@, %2$@ keer";
+"status_bar_popover_all_day_more" = "Nog %d";
+"status_bar_popover_all_day_expand" = "Alle evenementen voor de hele dag tonen";
+"status_bar_popover_all_day_collapse" = "Minder evenementen voor de hele dag tonen";

@@ -354,3 +354,6 @@
 "status_bar_details_repeat_last" = "son";
 "status_bar_details_repeat_until" = "%1$@, %2$@ tarihine kadar";
 "status_bar_details_repeat_times" = "%1$@, %2$@ kez";
+"status_bar_popover_all_day_more" = "%d tane daha";
+"status_bar_popover_all_day_expand" = "Tüm gün süren tüm etkinlikleri göster";
+"status_bar_popover_all_day_collapse" = "Daha az tüm gün süren etkinlik göster";

@@ -303,3 +303,6 @@
 "status_bar_details_repeat_last" = "última";
 "status_bar_details_repeat_until" = "%1$@, até %2$@";
 "status_bar_details_repeat_times" = "%1$@, %2$@ vezes";
+"status_bar_popover_all_day_more" = "Mais %d";
+"status_bar_popover_all_day_expand" = "Mostrar todos os eventos de dia inteiro";
+"status_bar_popover_all_day_collapse" = "Mostrar menos eventos de dia inteiro";

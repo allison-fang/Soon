@@ -349,3 +349,6 @@
 "status_bar_details_repeat_last" = "אחרון";
 "status_bar_details_repeat_until" = "%1$@, עד %2$@";
 "status_bar_details_repeat_times" = "%1$@, %2$@ פעמים";
+"status_bar_popover_all_day_more" = "%d נוספים";
+"status_bar_popover_all_day_expand" = "הצג את כל האירועים של יום שלם";
+"status_bar_popover_all_day_collapse" = "הצג פחות אירועים של יום שלם";

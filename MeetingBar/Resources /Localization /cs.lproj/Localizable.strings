@@ -358,3 +358,6 @@
 "status_bar_details_repeat_last" = "poslední";
 "status_bar_details_repeat_until" = "%1$@, do %2$@";
 "status_bar_details_repeat_times" = "%1$@, %2$@krát";
+"status_bar_popover_all_day_more" = "%d další";
+"status_bar_popover_all_day_expand" = "Zobrazit všechny celodenní události";
+"status_bar_popover_all_day_collapse" = "Zobrazit méně celodenních událostí";
