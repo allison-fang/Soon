@@ -85,13 +85,15 @@ final class WindowCoordinatorTests: XCTestCase {
         autoreleasepool {
             let existingWindows = Set(NSApp.windows.map(ObjectIdentifier.init))
             let now = Date()
+            let event = makeFakeEvent(
+                id: "fullscreen-leak",
+                start: now.addingTimeInterval(60),
+                end: now.addingTimeInterval(1800),
+                withLink: true
+            )
+            let state = StatusBarMenuState.make(from: AppState(), now: now, day: .today)
             coordinator.openFullscreenNotificationWindow(
-                event: makeFakeEvent(
-                    id: "fullscreen-leak",
-                    start: now.addingTimeInterval(60),
-                    end: now.addingTimeInterval(1800),
-                    withLink: true
-                )
+                event: StatusBarPopoverPresenter(state: state, now: now).event(event)
             )
             let createdWindows = NSApp.windows.filter {
                 $0 is FullscreenNotificationWindow && !existingWindows.contains(ObjectIdentifier($0))
@@ -232,7 +234,7 @@ final class WindowCoordinatorTests: XCTestCase {
 
         XCTAssertEqual(
             FullscreenNotificationPresentation.make(for: event).actions,
-            [.dismiss, .join]
+            [.viewEvent, .dismiss, .join]
         )
     }
 
@@ -247,7 +249,7 @@ final class WindowCoordinatorTests: XCTestCase {
 
         XCTAssertEqual(
             FullscreenNotificationPresentation.make(for: event).actions,
-            [.dismiss]
+            [.viewEvent, .dismiss]
         )
     }
 

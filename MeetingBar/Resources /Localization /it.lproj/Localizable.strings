@@ -228,6 +228,7 @@
 "status_bar_join_with_other_link" = "Unisciti con un altro link";
 "timeline_accessibility_label" = "Cronologia con %d eventi";
 "fullscreen_notification_dismiss_action" = "Ignora";
+"fullscreen_notification_view_event_action" = "Vedi evento";
 "fullscreen_notification_starting_now" = "Inizia ora";
 "fullscreen_notification_starts_in_minutes" = "Inizia tra %d min";
 "fullscreen_notification_ending_now" = "Termina ora";

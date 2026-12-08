@@ -309,6 +309,7 @@
 // MARK: - Shared
 
 "fullscreen_notification_dismiss_action" = "Dismiss";
+"fullscreen_notification_view_event_action" = "View Event";
 "fullscreen_notification_starting_now" = "Starting now";
 "fullscreen_notification_starts_in_minutes" = "Starts in %d min";
 "fullscreen_notification_ending_now" = "Ending now";

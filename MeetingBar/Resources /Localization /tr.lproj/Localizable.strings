@@ -229,6 +229,7 @@
 "status_bar_join_with_other_link" = "Başka bağlantıyla katıl";
 "timeline_accessibility_label" = "%d etkinlikli zaman çizelgesi";
 "fullscreen_notification_dismiss_action" = "Kapat";
+"fullscreen_notification_view_event_action" = "Etkinliği görüntüle";
 "fullscreen_notification_starting_now" = "Şimdi başlıyor";
 "fullscreen_notification_starts_in_minutes" = "%d dk içinde başlıyor";
 "fullscreen_notification_ending_now" = "Şimdi bitiyor";

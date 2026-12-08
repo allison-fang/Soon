@@ -228,6 +228,7 @@
 "status_bar_join_with_other_link" = "Pridruži se drugom vezom";
 "timeline_accessibility_label" = "Vremenski trak s %d događaja";
 "fullscreen_notification_dismiss_action" = "Odbaci";
+"fullscreen_notification_view_event_action" = "Prikaži događaj";
 "fullscreen_notification_starting_now" = "Počinje sada";
 "fullscreen_notification_starts_in_minutes" = "Počinje za %d min";
 "fullscreen_notification_ending_now" = "Završava sada";

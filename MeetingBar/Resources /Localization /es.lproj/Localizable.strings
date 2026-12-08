@@ -229,6 +229,7 @@
 "status_bar_control_refresh_failed" = "Falló la actualización del calendario";
 "status_bar_control_no_upcoming" = "No hay reuniones próximas";
 "fullscreen_notification_dismiss_action" = "Cerrar";
+"fullscreen_notification_view_event_action" = "Ver evento";
 "fullscreen_notification_starting_now" = "Empieza ahora";
 "fullscreen_notification_starts_in_minutes" = "Empieza en %d min";
 "fullscreen_notification_ending_now" = "Termina ahora";

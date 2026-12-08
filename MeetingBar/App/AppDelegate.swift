@@ -162,7 +162,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let actionHandler = NotificationActionHandler(
             isScreenLocked: { [weak model] in model?.state.screenIsLocked ?? false },
             showFullscreen: { [weak self] event, trigger in
-                self?.windowCoordinator.openFullscreenNotificationWindow(event: event, trigger: trigger)
+                guard let self else { return }
+                windowCoordinator.openFullscreenNotificationWindow(
+                    event: statusBarItem.eventPresentation(for: event),
+                    trigger: trigger,
+                    onViewEvent: { [weak self] in self?.statusBarItem.showEvent($0) }
+                )
             }
         )
         notificationActionHandler = actionHandler

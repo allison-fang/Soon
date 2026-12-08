@@ -227,6 +227,7 @@
 "status_bar_join_with_other_link" = "Pripojiť sa iným odkazom";
 "timeline_accessibility_label" = "Časová os s %d udalosťami";
 "fullscreen_notification_dismiss_action" = "Zamietnuť";
+"fullscreen_notification_view_event_action" = "Zobraziť udalosť";
 "fullscreen_notification_starting_now" = "Začína teraz";
 "fullscreen_notification_starts_in_minutes" = "Začína o %d min";
 "fullscreen_notification_ending_now" = "Končí teraz";

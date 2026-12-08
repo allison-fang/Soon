@@ -61,6 +61,7 @@
 "constants_meeting_service_url" = "URL";
 "constants_meeting_service_zoom_native" = "Zoom nativo";
 "fullscreen_notification_dismiss_action" = "Dispensar";
+"fullscreen_notification_view_event_action" = "Ver evento";
 "fullscreen_notification_starting_now" = "A começar agora";
 "fullscreen_notification_starts_in_minutes" = "Começa dentro de %d min";
 "fullscreen_notification_ending_now" = "A terminar agora";

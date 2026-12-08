@@ -42,10 +42,6 @@ struct EventDetailsView: View {
         )
     }
 
-    private var calendarSwatch: TimelineRGB {
-        timelinePalette(color: mbEvent.calendar.color, colorScheme: colorScheme).solid
-    }
-
     private var timeText: EventDetailsTimeText {
         EventDetailsTimeText(
             start: mbEvent.startDate,
@@ -150,7 +146,7 @@ struct EventDetailsView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: Self.gutterSpacing) {
-                calendarTile
+                EventCalendarTile(calendar: mbEvent.calendar)
                 VStack(alignment: .leading, spacing: 7) {
                     Text(event.title)
                         .font(.system(size: 15, weight: .semibold))
@@ -173,18 +169,6 @@ struct EventDetailsView: View {
         }
     }
 
-    /// Centred on the title's first line.
-    private var calendarTile: some View {
-        RoundedRectangle(cornerRadius: 3)
-            .fill(Color(calendarSwatch))
-            .frame(width: 13, height: 13)
-            .frame(width: Self.gutter, height: 19)
-            .contentShape(Rectangle())
-            .help(mbEvent.calendar.title)
-            .accessibilityElement()
-            .accessibilityLabel(mbEvent.calendar.title)
-    }
-
     private var responseSection: some View {
         VStack(alignment: .leading, spacing: 6) {
             if event.canRespond {
@@ -200,7 +184,7 @@ struct EventDetailsView: View {
                     }
                 }
             } else {
-                responseChip(showsMenuIndicator: false)
+                EventResponseChip(event: event)
             }
             if event.responseError == .failed {
                 responseFailedBanner
@@ -208,52 +192,11 @@ struct EventDetailsView: View {
         }
     }
 
-    /// Status colors, not the calendar's, so the response reads at a glance.
-    /// An unanswered invitation is an empty dashed outline: a blank to fill in.
-    private func responseChip(showsMenuIndicator: Bool) -> some View {
-        let isUnanswered = !event.isCanceled && event.response == .pending
-        let style = TimelineResponseStyle.of(event)
-        return HStack(spacing: 4) {
-            if event.isSendingResponse {
-                ProgressView()
-                    .controlSize(.mini)
-                    .scaleEffect(0.7)
-                    .frame(width: 9, height: 9)
-            } else if !isUnanswered {
-                Image(systemName: style.systemImage)
-                    .font(.system(size: 9, weight: .bold))
-            }
-            Text(isUnanswered
-                ? "status_bar_details_rsvp".loco()
-                : TimelineEventAccessibility.responseText(for: event))
-                .font(.system(size: 10.5, weight: .semibold))
-            if showsMenuIndicator {
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 8, weight: .bold))
-            }
-        }
-        .foregroundColor(style.tint)
-        .lineLimit(1)
-        .fixedSize()
-        .padding(.horizontal, 7)
-        .frame(height: 19)
-        .background(
-            RoundedRectangle(cornerRadius: 4)
-                .fill(isUnanswered ? Color.clear : style.tint.opacity(0.16))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 4)
-                .strokeBorder(style.tint.opacity(isUnanswered ? 0.6 : 0), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
-        )
-        .contentShape(RoundedRectangle(cornerRadius: 4))
-        .accessibilityElement(children: .combine)
-    }
-
     private var responseMenuChip: some View {
         Button {
             onResponseDraftChange(responseDraft == nil ? EventResponseDraft(eventID: event.id) : nil)
         } label: {
-            responseChip(showsMenuIndicator: true)
+            EventResponseChip(event: event, showsMenuIndicator: true)
         }
         .buttonStyle(.plain)
         .disabled(event.isSendingResponse)
@@ -292,50 +235,14 @@ struct EventDetailsView: View {
         copy: @escaping () -> Void,
         join: @escaping () -> Void
     ) -> some View {
-        HStack(spacing: Self.gutterSpacing) {
-            linkIcon(service)
-                .frame(width: Self.gutter)
-            HStack(spacing: 7) {
-                Text(preview)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                Spacer(minLength: 0)
-                Button(action: copy) {
-                    Image(systemName: "doc.on.doc")
-                        .font(.system(size: 11, weight: .medium))
-                }
-                .buttonStyle(TimelineButtonStyle(isIconOnly: true))
-                .help("status_bar_submenu_copy_meeting_link".loco())
-                .accessibilityLabel("status_bar_submenu_copy_meeting_link".loco())
-                TimelineJoinButton(
-                    isPrimary: true,
-                    size: .details,
-                    colors: neutralColors,
-                    metrics: metrics,
-                    action: join
-                )
-            }
-            .padding(.leading, 9)
-            .padding(.trailing, 4)
-            .frame(height: 32)
-            .background(RoundedRectangle(cornerRadius: 8).fill(Color(neutralColors.background)))
-        }
-    }
-
-    /// A service with its own icon shows it; any other link a generic one.
-    @ViewBuilder
-    private func linkIcon(_ service: MeetingServices?) -> some View {
-        if let service, service != .url,
-           let provider = MeetingProvider.provider(for: service),
-           provider.iconName != "no_online_session" {
-            Image(nsImage: getIconForMeetingService(service))
-                .resizable()
-                .scaledToFit()
-                .frame(width: 14, height: 14)
-        } else {
-            Image(systemName: "video")
-                .foregroundColor(.secondary)
-        }
+        EventLinkRow(
+            service: service,
+            preview: preview,
+            colors: neutralColors,
+            metrics: metrics,
+            copy: copy,
+            join: join
+        )
     }
 
     private var guests: some View {

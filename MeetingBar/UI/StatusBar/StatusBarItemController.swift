@@ -324,6 +324,27 @@ final class StatusBarItemController {
         popover.update(popoverPresentation())
     }
 
+    /// An event as the details panel shows it, for the full-screen alert.
+    func eventPresentation(for event: MBEvent, now: Date = Date()) -> TimelineEventPresentation {
+        StatusBarPopoverPresenter(state: menuState(now: now), now: now).event(event)
+    }
+
+    /// Opens the popover on the event's day with its details pinned.
+    func showEvent(_ event: MBEvent) {
+        let now = Date()
+        timelineDay = .showing(event.startDate, now: now, calendar: .current)
+        if popover.isOpen {
+            dependencies.send(.timelineRangeShown(timelineRange))
+            updateMenu()
+        } else {
+            openMenu()
+        }
+        // Waits for the popover's own first scroll to now.
+        DispatchQueue.main.async { [weak self] in
+            self?.popover.reveal(eventID: event.id)
+        }
+    }
+
     func popoverPresentation(now: Date = Date()) -> StatusBarPopoverPresentation {
         StatusBarPopoverPresenter.presentation(for: menuState(now: now), now: now)
     }

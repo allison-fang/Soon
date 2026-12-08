@@ -451,6 +451,27 @@ final class StatusBarPopoverController {
         detailsEvent = event
     }
 
+    /// Scrolls to an event and pins its details, as a click on its card would.
+    func reveal(eventID: String) {
+        guard isOpen, model.presentation.events.contains(where: { $0.id == eventID }) else { return }
+        pendingDetailsChange?.cancel()
+        hideDetails()
+        model.highlightedEventID = eventID
+        let topInset = pinnedHeaderHeight(above: eventID)
+        if let offset = metrics.scrollOffset(toShow: eventID, in: model.presentation) {
+            model.scroll(toOffset: offset)
+        }
+        // The card, and so its anchor, exists only once scrolled near.
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let anchor = model.anchor(id: eventID) else { return }
+            anchor.scrollIntoView(topInset: topInset)
+            showDetails(eventID: eventID)
+            if detailsEvent?.id == eventID {
+                pinnedEventID = eventID
+            }
+        }
+    }
+
     /// The card resizes the panel, so it is rebuilt and refitted. An open
     /// card pins the details, so moving the pointer away can't lose it.
     private func responseDraftChanged(_ draft: EventResponseDraft?, eventID: String) {
