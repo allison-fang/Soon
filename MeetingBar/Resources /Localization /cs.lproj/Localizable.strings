@@ -222,6 +222,7 @@
 "status_bar_join_with_other_link" = "Připojit se pomocí jiného odkazu";
 "timeline_accessibility_label" = "Počet událostí na časové ose: %d";
 "fullscreen_notification_dismiss_action" = "Zavřít";
+"fullscreen_notification_view_event_action" = "Zobrazit událost";
 "fullscreen_notification_starting_now" = "Začíná teď";
 "fullscreen_notification_starts_in_minutes" = "Začíná za %d min";
 "fullscreen_notification_ending_now" = "Končí teď";

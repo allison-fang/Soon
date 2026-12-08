@@ -224,6 +224,7 @@
 "status_bar_join_with_other_link" = "הצטרף עם קישור אחר";
 "timeline_accessibility_label" = "ציר זמן עם %d אירועים";
 "fullscreen_notification_dismiss_action" = "סגור";
+"fullscreen_notification_view_event_action" = "הצג אירוע";
 "fullscreen_notification_starting_now" = "מתחיל עכשיו";
 "fullscreen_notification_starts_in_minutes" = "מתחיל בעוד %d דק׳";
 "fullscreen_notification_ending_now" = "מסתיים עכשיו";

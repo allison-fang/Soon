@@ -160,7 +160,11 @@ final class WindowCoordinator {
     /// Presents the borderless fullscreen alert for an event on the preferred
     /// screen, and tracks it so it can be moved if the display layout changes
     /// while it is showing.
-    func openFullscreenNotificationWindow(event: MBEvent, trigger: NotificationTrigger = .eventStart) {
+    func openFullscreenNotificationWindow(
+        event: TimelineEventPresentation,
+        trigger: NotificationTrigger = .eventStart,
+        onViewEvent: @escaping @MainActor (MBEvent) -> Void = { _ in }
+    ) {
         let screenFrame = preferredFullscreenScreen()?.frame
             ?? NSRect(x: 0, y: 0, width: 800, height: 600)
 
@@ -172,7 +176,12 @@ final class WindowCoordinator {
         )
 
         window.contentView = NSHostingView(
-            rootView: FullscreenNotification(event: event, trigger: trigger, window: window))
+            rootView: FullscreenNotification(
+                event: event,
+                trigger: trigger,
+                window: window,
+                onViewEvent: onViewEvent
+            ))
         window.isOpaque = false
         window.backgroundColor = .clear
         window.collectionBehavior = .moveToActiveSpace

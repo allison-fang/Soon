@@ -226,6 +226,7 @@
 "status_bar_control_no_upcoming" = "Keine bevorstehenden Meetings";
 "status_bar_join_with_other_link" = "Mit anderem Link beitreten";
 "fullscreen_notification_dismiss_action" = "Schließen";
+"fullscreen_notification_view_event_action" = "Termin anzeigen";
 "fullscreen_notification_starting_now" = "Beginnt jetzt";
 "fullscreen_notification_starts_in_minutes" = "Beginnt in %d Min.";
 "fullscreen_notification_ending_now" = "Endet jetzt";

@@ -10,6 +10,7 @@ import Defaults
 import SwiftUI
 
 enum FullscreenNotificationAction: Equatable {
+    case viewEvent
     case dismiss
     case join
 }
@@ -22,46 +23,58 @@ struct FullscreenNotificationPresentation: Equatable {
         trigger: NotificationTrigger = .eventStart
     ) -> FullscreenNotificationPresentation {
         FullscreenNotificationPresentation(
-            actions: event.meetingLink == nil || trigger == .eventEnd ? [.dismiss] : [.dismiss, .join]
+            actions: event.meetingLink == nil || trigger == .eventEnd
+                ? [.viewEvent, .dismiss]
+                : [.viewEvent, .dismiss, .join]
         )
     }
 }
 
 /// The popover's details panel, enlarged and centered over a blurred desktop.
-/// The countdown above and Dismiss below frame the card symmetrically.
+/// The countdown above and the buttons below frame the card symmetrically.
 struct FullscreenNotification: View {
     private static let stackSpacing: CGFloat = 22
-    private static let cardWidth: CGFloat = 520
+    private static let cardWidth: CGFloat = 560
     private static let cardPadding: CGFloat = 28
+    private static let sectionSpacing: CGFloat = 16
     private static let cardCornerRadius: CGFloat = 18
     private static let outlineWidth: CGFloat = 3
-    private static let gutter: CGFloat = 20
-    private static let gutterSpacing: CGFloat = 14
+    private static let scale = EventDetailsScale.fullscreen
 
-    var event: MBEvent
+    var event: TimelineEventPresentation
     var trigger: NotificationTrigger = .eventStart
     /// Weak: the window owns this view through its NSHostingView, so a strong
     /// back-reference kept every closed alert (and its backing store) alive.
     weak var window: NSWindow?
+    var onViewEvent: @MainActor (MBEvent) -> Void = { _ in }
 
     @Environment(\.colorScheme) private var colorScheme
     @Default(.timeFormat) private var timeFormat
 
+    private var mbEvent: MBEvent { event.event }
+
     private var palette: TimelinePalette {
-        timelinePalette(color: event.displayColor, colorScheme: colorScheme)
+        timelinePalette(color: mbEvent.displayColor, colorScheme: colorScheme)
     }
 
     /// The details panel's neutral colors: the alert isn't about the response.
     private var colors: TimelineCardColors {
-        timelineCardColors(for: .pending, color: event.displayColor, colorScheme: colorScheme)
+        timelineCardColors(for: .pending, color: mbEvent.displayColor, colorScheme: colorScheme)
     }
 
-    private var calendarSwatch: TimelineRGB {
-        timelinePalette(color: event.calendar.color, colorScheme: colorScheme).solid
+    private var timeText: EventDetailsTimeText {
+        EventDetailsTimeText(
+            start: mbEvent.startDate,
+            end: mbEvent.endDate,
+            isAllDay: mbEvent.isAllDay,
+            recurrence: event.recurrenceRule,
+            timeFormat: timeFormat,
+            locale: I18N.instance.locale
+        )
     }
 
     var body: some View {
-        let presentation = FullscreenNotificationPresentation.make(for: event, trigger: trigger)
+        let presentation = FullscreenNotificationPresentation.make(for: mbEvent, trigger: trigger)
 
         ZStack {
             VisualEffect()
@@ -72,48 +85,46 @@ struct FullscreenNotification: View {
                         .font(.system(size: 22, weight: .semibold))
                 }
                 card(showsJoin: presentation.actions.contains(.join))
-                dismissButton
+                HStack(spacing: 12) {
+                    capsuleButton(
+                        "fullscreen_notification_view_event_action".loco(),
+                        action: viewEvent
+                    )
+                    capsuleButton(
+                        "fullscreen_notification_dismiss_action".loco(),
+                        keyHint: "esc",
+                        action: dismiss
+                    )
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func card(showsJoin: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Text(event.title.isEmpty ? "status_bar_no_title".loco() : event.title)
-                .font(.system(size: 28, weight: .bold))
-                .fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: 12) {
-                row(systemImage: "clock") {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(dateText)
-                        if !event.isAllDay {
-                            Text(timeText)
-                                .font(.system(size: 15))
-                                .foregroundColor(.secondary)
+        let showsBody = showsJoin || visibleLocation != nil
+        return VStack(alignment: .leading, spacing: 0) {
+            header
+                .padding([.horizontal, .top], Self.cardPadding)
+                .padding(.bottom, showsBody ? 22 : Self.cardPadding)
+            if showsBody {
+                Divider()
+                VStack(alignment: .leading, spacing: Self.sectionSpacing) {
+                    if showsJoin {
+                        links
+                    }
+                    if let location = visibleLocation {
+                        row(systemImage: "mappin.and.ellipse") {
+                            Text(location)
                         }
                     }
                 }
-                if let location = visibleLocation {
-                    row(systemImage: "mappin.and.ellipse") {
-                        Text(location)
-                    }
-                }
-                HStack(spacing: Self.gutterSpacing) {
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(Color(calendarSwatch))
-                        .frame(width: 14, height: 14)
-                        .frame(width: Self.gutter)
-                    Text(event.calendar.title)
-                        .lineLimit(1)
-                }
-            }
-            .font(.system(size: 16))
-            if showsJoin {
-                joinRow
+                .padding(.horizontal, Self.cardPadding)
+                .padding(.top, 22)
+                .padding(.bottom, Self.cardPadding)
             }
         }
-        .padding(Self.cardPadding)
+        .font(.system(size: 16))
         .frame(width: Self.cardWidth, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: Self.cardCornerRadius)
@@ -123,77 +134,110 @@ struct FullscreenNotification: View {
             RoundedRectangle(cornerRadius: Self.cardCornerRadius)
                 .strokeBorder(Color(palette.accent), lineWidth: Self.outlineWidth)
         )
+        .clipShape(RoundedRectangle(cornerRadius: Self.cardCornerRadius))
         .shadow(color: .black.opacity(colorScheme == .dark ? 0.5 : 0.16), radius: 35, y: 24)
     }
 
-    private var joinRow: some View {
-        HStack(spacing: 12) {
-            Image(nsImage: getIconForMeetingService(event.meetingLink?.service))
-                .resizable()
-                .scaledToFit()
-                .frame(width: 22, height: 22)
-            Text(linkPreview)
-                .font(.system(size: 15))
-                .lineLimit(1)
-                .truncationMode(.middle)
-            Spacer(minLength: 0)
-            TimelineJoinButton(
-                isPrimary: true,
-                size: .fullscreen,
-                colors: colors,
-                metrics: TimelineMetrics(),
-                action: joinEvent
-            )
+    private var header: some View {
+        VStack(alignment: .leading, spacing: Self.sectionSpacing) {
+            HStack(alignment: .top, spacing: Self.scale.gutterSpacing) {
+                EventCalendarTile(calendar: mbEvent.calendar, scale: Self.scale)
+                VStack(alignment: .leading, spacing: 9) {
+                    Text(event.title)
+                        .font(.system(size: 28, weight: .bold))
+                        .fixedSize(horizontal: false, vertical: true)
+                    if event.showsResponse {
+                        EventResponseChip(event: event, scale: Self.scale)
+                    }
+                }
+            }
+            row(systemImage: "clock") {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(timeText.primary)
+                    if let hint = timeText.hint {
+                        Text(hint)
+                            .font(.system(size: 15))
+                            .foregroundColor(.secondary)
+                    }
+                }
+            }
         }
-        .padding(.leading, 14)
-        .padding(.trailing, 10)
-        .frame(height: 56)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color(colors.background)))
     }
 
-    /// One control for both ways out: click it, or press the key it shows.
-    private var dismissButton: some View {
-        Button(action: dismiss) {
+    /// Any link may be the one the meeting uses, so each gets Join.
+    private var links: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            EventLinkRow(
+                service: mbEvent.meetingLink?.service,
+                preview: event.linkPreview ?? "",
+                scale: Self.scale,
+                colors: colors,
+                metrics: TimelineMetrics(),
+                join: joinEvent
+            )
+            ForEach(event.alternateLinks) { link in
+                EventLinkRow(
+                    service: link.candidate.service,
+                    preview: link.preview,
+                    scale: Self.scale,
+                    colors: colors,
+                    metrics: TimelineMetrics(),
+                    join: { join(link.candidate) }
+                )
+            }
+        }
+    }
+
+    /// The same capsule for every way out; Dismiss also shows its key.
+    private func capsuleButton(
+        _ title: String,
+        keyHint: String? = nil,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
             HStack(spacing: 10) {
-                Text("fullscreen_notification_dismiss_action".loco())
+                Text(title)
                     .font(.system(size: 15, weight: .semibold))
-                Text("esc")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(.secondary)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 6)
-                            .strokeBorder(Color.primary.opacity(0.25), lineWidth: 1)
-                    )
-                    .accessibilityHidden(true)
+                if let keyHint {
+                    Text(keyHint)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(.secondary)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 6)
+                                .strokeBorder(Color.primary.opacity(0.25), lineWidth: 1)
+                        )
+                        .accessibilityHidden(true)
+                }
             }
             .padding(.leading, 18)
-            .padding(.trailing, 10)
+            .padding(.trailing, keyHint == nil ? 18 : 10)
             .frame(height: 40)
             .background(Capsule().fill(Color.primary.opacity(0.1)))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("fullscreen_notification_dismiss_action".loco())
+        .accessibilityLabel(title)
     }
 
     private func row<Content: View>(
         systemImage: String,
         @ViewBuilder content: () -> Content
     ) -> some View {
-        HStack(alignment: .top, spacing: Self.gutterSpacing) {
+        HStack(alignment: .top, spacing: Self.scale.gutterSpacing) {
             Image(systemName: systemImage)
                 .foregroundColor(.secondary)
-                .frame(width: Self.gutter)
+                .frame(width: Self.scale.gutter)
             content()
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private func countdownText(now: Date) -> String {
         switch FullscreenNotificationCountdown.make(
-            startDate: event.startDate,
-            endDate: event.endDate,
+            startDate: mbEvent.startDate,
+            endDate: mbEvent.endDate,
             trigger: trigger,
             now: now
         ) {
@@ -205,49 +249,29 @@ struct FullscreenNotification: View {
     }
 
     private var visibleLocation: String? {
-        guard let location = event.location?.trimmingCharacters(in: .whitespacesAndNewlines),
+        guard let location = mbEvent.location?.trimmingCharacters(in: .whitespacesAndNewlines),
               !location.isEmpty
         else { return nil }
         let isBareLink = location.contains("://") && !location.contains(" ")
         return isBareLink ? nil : location
     }
 
-    private var dateText: String {
-        let formatter = DateFormatter()
-        formatter.locale = I18N.instance.locale
-        formatter.setLocalizedDateFormatFromTemplate("EEEEMMMMd")
-        let date = formatter.string(from: event.startDate)
-        return event.isAllDay
-            ? "\(date) · \("status_bar_event_start_time_all_day".loco())"
-            : date
-    }
-
-    private var timeText: String {
-        let formatter = DateFormatter()
-        formatter.locale = I18N.instance.locale
-        formatter.dateFormat = timeFormat == .am_pm ? "h:mm a" : "HH:mm"
-        let minutes = Int(event.endDate.timeIntervalSince(event.startDate) / 60)
-        return "status_bar_submenu_duration_all_day".loco(
-            formatter.string(from: event.startDate),
-            formatter.string(from: event.endDate),
-            String(minutes)
-        )
-    }
-
-    /// Host and short path only: query strings can carry meeting passwords.
-    private var linkPreview: String {
-        guard let url = event.meetingLink?.url, let rawHost = url.host else { return "" }
-        let host = rawHost.hasPrefix("www.") ? String(rawHost.dropFirst(4)) : rawHost
-        let path = url.path
-        return path.count > 1 && path.count <= 24 ? host + path : host
-    }
-
     func dismiss() {
         window?.close()
     }
 
+    func viewEvent() {
+        window?.close()
+        onViewEvent(mbEvent)
+    }
+
     func joinEvent() {
-        MeetingOpener.open(event: event)
+        MeetingOpener.open(event: mbEvent)
+        window?.close()
+    }
+
+    private func join(_ candidate: MeetingLinkCandidate) {
+        MeetingOpener.open(meetingLink: MeetingLink(service: candidate.service, url: candidate.url))
         window?.close()
     }
 }
@@ -267,6 +291,11 @@ struct VisualEffect: NSViewRepresentable {
 
 #if DEBUG
 #Preview {
-    FullscreenNotification(event: generateFakeEvent(), window: nil)
+    let now = Date()
+    let state = StatusBarMenuState.make(from: AppState(), now: now, day: .today)
+    FullscreenNotification(
+        event: StatusBarPopoverPresenter(state: state, now: now).event(generateFakeEvent()),
+        window: nil
+    )
 }
 #endif

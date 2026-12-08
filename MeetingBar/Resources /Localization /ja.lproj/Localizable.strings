@@ -238,6 +238,7 @@
 "status_bar_join_with_other_link" = "別のリンクで参加";
 "timeline_accessibility_label" = "%d 件のイベントのタイムライン";
 "fullscreen_notification_dismiss_action" = "閉じる";
+"fullscreen_notification_view_event_action" = "予定を表示";
 "fullscreen_notification_starting_now" = "まもなく開始";
 "fullscreen_notification_starts_in_minutes" = "%d分後に開始";
 "fullscreen_notification_ending_now" = "まもなく終了";

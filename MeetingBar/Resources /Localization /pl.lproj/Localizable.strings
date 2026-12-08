@@ -229,6 +229,7 @@
 "status_bar_join_with_other_link" = "Dołącz z innym linkiem";
 "timeline_accessibility_label" = "Oś czasu z %d wydarzeniami";
 "fullscreen_notification_dismiss_action" = "Odrzuć";
+"fullscreen_notification_view_event_action" = "Pokaż wydarzenie";
 "fullscreen_notification_starting_now" = "Zaczyna się teraz";
 "fullscreen_notification_starts_in_minutes" = "Zaczyna się za %d min";
 "fullscreen_notification_ending_now" = "Kończy się teraz";

@@ -74,6 +74,7 @@
 "constants_meeting_service_url" = "URL";
 "constants_meeting_service_zoom_native" = "Zoom natív";
 "fullscreen_notification_dismiss_action" = "Elvet";
+"fullscreen_notification_view_event_action" = "Esemény megtekintése";
 "fullscreen_notification_starting_now" = "Most kezdődik";
 "fullscreen_notification_starts_in_minutes" = "%d perc múlva kezdődik";
 "fullscreen_notification_ending_now" = "Most ér véget";

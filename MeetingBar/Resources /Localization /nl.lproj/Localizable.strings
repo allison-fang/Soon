@@ -223,6 +223,7 @@
 "status_bar_control_no_upcoming" = "Geen aankomende meetings";
 "status_bar_join_with_other_link" = "Deelnemen met andere link";
 "fullscreen_notification_dismiss_action" = "Sluiten";
+"fullscreen_notification_view_event_action" = "Bekijk afspraak";
 "fullscreen_notification_starting_now" = "Begint nu";
 "fullscreen_notification_starts_in_minutes" = "Begint over %d min";
 "fullscreen_notification_ending_now" = "Eindigt nu";
