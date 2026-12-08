@@ -56,8 +56,8 @@ struct AppState: Equatable {
     /// Repeat rules of Google series, fetched when an occurrence's details open.
     /// A series is asked for once a launch; a failed or unwordable answer stays `nil`.
     var recurrenceRules: [RecurrenceSeriesKey: RecurrenceRule?] = [:]
-    /// A day the timeline shows outside the refresh window.
-    var browsed: BrowsedEvents?
+    /// Days the timeline fetched outside the refresh window.
+    var timelineEvents = TimelineEvents()
 
     // MARK: System
 
@@ -83,20 +83,14 @@ struct AppState: Equatable {
     }
 }
 
-/// Events fetched for a range the timeline browses to. They never reach
-/// notifications or the next meeting.
-struct BrowsedEvents: Equatable {
-    enum Status: Equatable {
-        case loading
-        case loaded
-        case failed
-    }
-
-    var range: DateInterval
-    var events: [MBEvent] = []
-    var status: Status = .loading
-    /// Refreshes with the calendar only while the timeline shows it.
-    var isVisible = true
+/// Events fetched for days the timeline shows outside the refresh window.
+/// They never reach notifications or the next meeting.
+struct TimelineEvents: Equatable {
+    var cache = TimelineEventCache<MBEvent>()
+    /// The range the timeline shows; `nil` while it is closed.
+    var shown: DateInterval?
+    /// The latest fetch of this range failed.
+    var failedRange: DateInterval?
 }
 
 // MARK: - Routing
@@ -278,6 +272,8 @@ struct AppEnvironment {
     var fetchRecurrenceRule: @MainActor (MBEvent) async throws -> RecurrenceRule? = { _ in nil }
     /// Fetch the selected calendars' events in a range without publishing them.
     var fetchEvents: @MainActor (DateInterval) async throws -> [MBEvent] = { _ in [] }
+    /// The calendar the timeline lays weeks out in.
+    var timelineCalendar: @MainActor () -> Calendar = { .current }
 
     @MainActor
     static func live(
@@ -375,6 +371,9 @@ struct AppEnvironment {
             },
             fetchEvents: { range in
                 try await calendarSync.fetchEvents(in: range)
+            },
+            timelineCalendar: {
+                Calendar.current.startingWeeks(on: Defaults[.weekStart])
             }
         )
     }
@@ -407,6 +406,10 @@ final class AppModel: ObservableObject {
     private var snoozeTasks: [String: Task<Void, Never>] = [:]
     private var eventResponseTasks: [String: Task<Void, Never>] = [:]
     private var browseTask: Task<Void, Never>?
+    private var prefetchTask: Task<Void, Never>?
+    private var warmTask: Task<Void, Never>?
+    /// Bumped when cached days may hold events of calendars no longer shown.
+    private var timelineGeneration = 0
     private var cancellables = Set<AnyCancellable>()
 
     init(environment: AppEnvironment) {
@@ -574,7 +577,7 @@ final class AppModel: ObservableObject {
     // MARK: Private
 
     private func event(withID id: String) -> MBEvent? {
-        state.events.first { $0.id == id } ?? state.browsed?.events.first { $0.id == id }
+        state.events.first { $0.id == id } ?? state.timelineEvents.cache.allEvents.first { $0.id == id }
     }
 
     /// Shows the answer at once and takes it back if the provider refuses it.
@@ -583,7 +586,7 @@ final class AppModel: ObservableObject {
     private func respond(toEventID id: String, with response: MBEventResponse, scope: MBEventResponseScope) {
         guard let target = event(withID: id), target.canRespond else { return }
         let refreshedIDs = Set(state.events.map(\.id))
-        let browsed = state.browsed?.events.filter { !refreshedIDs.contains($0.id) } ?? []
+        let browsed = state.timelineEvents.cache.allEvents.filter { !refreshedIDs.contains($0.id) }
         let originals = (state.events + browsed).filter { $0.isAnswered(by: target, scope: scope) }
         let ids = Set(originals.map(\.id))
         guard state.respondingEventIDs.isDisjoint(with: ids),
@@ -631,56 +634,117 @@ final class AppModel: ObservableObject {
 
     private func replaceEvents(_ events: [MBEvent]) {
         guard !events.isEmpty else { return }
+        let replacements = Dictionary(events.map { ($0.id, $0) }, uniquingKeysWith: { $1 })
+        state.timelineEvents.cache.updateEvents { replacements[$0.id] ?? $0 }
         for event in events {
-            if let index = state.browsed?.events.firstIndex(where: { $0.id == event.id }) {
-                state.browsed?.events[index] = event
-            }
             guard let index = state.events.firstIndex(where: { $0.id == event.id }) else { continue }
             state.events[index] = event
         }
         send(.reconcileNotifications)
     }
 
-    // MARK: Browsing
+    // MARK: Timeline events
 
-    /// Days inside the refresh window come from the refresh; any other day is
-    /// fetched on its own. A closed timeline keeps its last day for next time.
+    /// Days inside the refresh window come from the refresh. Any other day
+    /// shows from the cache at once and is fetched when missing or due.
     private func showTimelineRange(_ range: DateInterval?) {
+        state.timelineEvents.shown = range
         guard let range else {
             browseTask?.cancel()
-            state.browsed?.isVisible = false
+            prefetchTask?.cancel()
             return
         }
-        let window = environment.eventSelectionSettings().period
-            .refreshWindow(now: environment.clock.now(), calendar: .current)
-        guard !window.encloses(range) else {
+        state.timelineEvents.cache.markShown(range, calendar: environment.timelineCalendar(), now: environment.clock.now())
+        if state.timelineEvents.failedRange != range { state.timelineEvents.failedRange = nil }
+        if needsFetch(range) {
+            loadTimelineEvents(in: range)
+        } else {
             browseTask?.cancel()
-            state.browsed = nil
-            return
+            prefetchNeighbors(of: range)
         }
-        loadBrowsedEvents(in: range)
     }
 
-    private func loadBrowsedEvents(in range: DateInterval) {
-        browseTask?.cancel()
-        if state.browsed?.range == range {
-            state.browsed?.isVisible = true
-            if state.browsed?.status == .failed { state.browsed?.status = .loading }
-        } else {
-            state.browsed = BrowsedEvents(range: range)
+    /// A refresh may change any day: the shown range and this week reload
+    /// now, other cached days when next shown.
+    private func reloadTimelineEvents() {
+        state.timelineEvents.cache.markStale()
+        if let shown = state.timelineEvents.shown, needsFetch(shown) {
+            loadTimelineEvents(in: shown)
         }
+        let week = thisWeek
+        guard week != state.timelineEvents.shown, needsFetch(week) else { return }
+        warmTask?.cancel()
+        warmTask = Task { [weak self] in
+            try? await self?.fetchTimelineEvents(in: week)
+        }
+    }
+
+    /// The calendars or what they show changed. Only the shown range stays, to reload.
+    private func resetTimelineEvents(keepingShown: Bool = true) {
+        timelineGeneration += 1
+        browseTask?.cancel()
+        prefetchTask?.cancel()
+        warmTask?.cancel()
+        state.timelineEvents.failedRange = nil
+        state.timelineEvents.cache.removeAll(
+            keeping: keepingShown ? state.timelineEvents.shown : nil,
+            calendar: environment.timelineCalendar()
+        )
+    }
+
+    private func loadTimelineEvents(in range: DateInterval) {
+        browseTask?.cancel()
+        prefetchTask?.cancel()
         browseTask = Task { [weak self] in
             guard let self else { return }
             do {
-                let events = try await environment.fetchEvents(range)
-                guard !Task.isCancelled, state.browsed?.range == range else { return }
-                state.browsed?.events = events
-                state.browsed?.status = .loaded
+                try await fetchTimelineEvents(in: range)
+                if state.timelineEvents.failedRange == range { state.timelineEvents.failedRange = nil }
+                prefetchNeighbors(of: range)
             } catch {
-                guard !Task.isCancelled, state.browsed?.range == range else { return }
-                state.browsed?.status = .failed
+                guard !Task.isCancelled, !(error is CancellationError),
+                      state.timelineEvents.shown == range else { return }
+                state.timelineEvents.failedRange = range
             }
         }
+    }
+
+    /// The ranges ‹ and › reach next, one at a time behind the shown one.
+    private func prefetchNeighbors(of range: DateInterval) {
+        prefetchTask?.cancel()
+        let neighbors = range.neighbors(calendar: environment.timelineCalendar()).filter(needsFetch)
+        guard !neighbors.isEmpty else { return }
+        prefetchTask = Task { [weak self] in
+            for neighbor in neighbors {
+                guard !Task.isCancelled else { return }
+                try? await self?.fetchTimelineEvents(in: neighbor)
+            }
+        }
+    }
+
+    private func fetchTimelineEvents(in range: DateInterval) async throws {
+        let generation = timelineGeneration
+        let events = try await environment.fetchEvents(range)
+        guard !Task.isCancelled, generation == timelineGeneration else { throw CancellationError() }
+        let calendar = environment.timelineCalendar()
+        let now = environment.clock.now()
+        state.timelineEvents.cache.store(events, in: range, calendar: calendar, now: now, startDate: \.startDate)
+        state.timelineEvents.cache.evict(
+            now: now,
+            keeping: [state.timelineEvents.shown, thisWeek].compactMap { $0 },
+            calendar: calendar
+        )
+    }
+
+    private func needsFetch(_ range: DateInterval) -> Bool {
+        let calendar = environment.timelineCalendar()
+        let now = environment.clock.now()
+        let window = environment.eventSelectionSettings().period.refreshWindow(now: now, calendar: calendar)
+        return state.timelineEvents.cache.needsFetch(range, skipping: window, calendar: calendar, now: now)
+    }
+
+    private var thisWeek: DateInterval {
+        TimelineDay.today.range(in: .week, now: environment.clock.now(), calendar: environment.timelineCalendar())
     }
 
     private func handleLifecycleAction(_ action: AppAction) {
@@ -698,6 +762,7 @@ final class AppModel: ObservableObject {
             scheduleRefresh()
         case .systemClockChanged, .timezoneChanged:
             state.timeContextRevision += 1
+            resetTimelineEvents(keepingShown: false)
             reconcileNotificationsFromState()
             scheduleRefresh()
         case .didWake, .dayChanged, .networkBecameReachable:
@@ -714,15 +779,15 @@ final class AppModel: ObservableObject {
         case .toggleMeetingTitleVisibility:
             environment.toggleMeetingTitleVisibility()
         case .calendarsLoaded(let calendars, let provider):
+            if Set(calendars.map(\.id)) != Set(state.calendars.map(\.id)) { resetTimelineEvents() }
             state.calendars = calendars
             state.activeProvider = provider
         case .eventsLoaded(let events):
             state.events = events
             send(.reconcileNotifications)
-            if let browsed = state.browsed, browsed.isVisible {
-                loadBrowsedEvents(in: browsed.range)
-            }
+            reloadTimelineEvents()
         case .selectedCalendarsChanged(let selectedCalendarIDs):
+            if Set(selectedCalendarIDs) != Set(state.selectedCalendarIDs) { resetTimelineEvents() }
             state.selectedCalendarIDs = selectedCalendarIDs
         case .providerHealthChanged(let health):
             state.providerHealth = health
@@ -900,11 +965,10 @@ final class AppModel: ObservableObject {
     }
 
     private func resetProviderState(to provider: EventStoreProvider) {
-        browseTask?.cancel()
+        resetTimelineEvents(keepingShown: false)
         state.activeProvider = provider
         state.calendars = []
         state.events = []
-        state.browsed = nil
         state.eventResponseErrors = [:]
     }
 
@@ -927,8 +991,7 @@ final class AppModel: ObservableObject {
             state.activeProvider = provider
             state.calendars = snapshotProvider == provider ? calendars : []
             state.events = []
-            browseTask?.cancel()
-            state.browsed = nil
+            resetTimelineEvents(keepingShown: false)
         }
         state.providerChangeInProgress = false
         return result
@@ -981,6 +1044,10 @@ final class AppModel: ObservableObject {
         refreshTask = nil
         browseTask?.cancel()
         browseTask = nil
+        prefetchTask?.cancel()
+        prefetchTask = nil
+        warmTask?.cancel()
+        warmTask = nil
         refreshIndicatorTask?.cancel()
         refreshIndicatorTask = nil
         providerChangeTask?.cancel()

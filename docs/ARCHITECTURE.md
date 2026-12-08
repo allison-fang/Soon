@@ -87,6 +87,7 @@ MeetingBar/                         (~76 .swift files)
 │   ├── MBEvent+MeetingBar.swift    — MBEvent adapter for app-specific helpers
 │   ├── MBCalendar.swift            — cross-provider calendar
 │   ├── ProviderHealth.swift        — auth/stale/error/ok
+│   ├── TimelineEventCache.swift    — timeline days fetched outside the refresh window, by day [SPM]
 │   └── Providers/
 │       ├── EventKit/
 │       │   └── EventKitEventStore.swift    — Apple Calendar via EventKit
@@ -236,6 +237,15 @@ Three things to internalize:
 3. **Failed refresh preserves last known events and calendars.** This is enforced in the publish step: we never replace a non-empty list with an empty one because of a network failure. `ProviderHealth` is the place where errors surface, not the event list.
 
 If you are tempted to "just trigger a refresh from over here" — call `calendarSync.refreshSources()` (or send to `refreshSubject`). Do not duplicate the fetch logic.
+
+### Timeline days outside the refresh window
+
+The refresh fetches only the refresh window (today, or today and tomorrow), which drives notifications and the next meeting. Any other day the timeline shows is fetched through `CalendarSync.fetchEvents(in:)` and kept in `AppState.timelineEvents`, a `TimelineEventCache` keyed by day; it never reaches notifications or the next meeting. A week fetch fills each of its seven days.
+
+- **Shown at once, reloaded behind.** A cached day shows immediately and is fetched again only when missing, stale or fetched more than a minute ago. After the shown range loads, the ranges ‹ and › reach next are prefetched.
+- **Kept warm.** Every refresh reloads the shown range and this week, timeline open or not. Other cached days are marked stale and reload when next shown.
+- **Bounded.** A day not fetched for 30 minutes is gone; past 42 days the least recently shown go first. The shown range and this week are never evicted.
+- **Invalidated.** A change of calendar selection or of the calendar list drops every day except the shown range and discards fetches in flight. A provider, clock or time zone change drops everything. Answers to invitations update every cached copy.
 
 ---
 
@@ -403,11 +413,11 @@ Event selection requires explicit `EventSelectionSettings` and `now`, including 
 `EventStore` (`Calendar/EventStore.swift`) is the seam between the app and a calendar provider. Two implementations ship today:
 
 - **`EKEventStore`** — wraps EventKit. Always available; permission prompt the first time. No OAuth.
-- **`GCEventStore`** — wraps Google Calendar API via AppAuth-iOS. OAuth2 flow with refresh tokens persisted in Keychain. Per-calendar 403 handling so one inaccessible calendar does not disconnect the account.
+- **`GCEventStore`** — wraps Google Calendar API via AppAuth-iOS. OAuth2 flow with refresh tokens persisted in Keychain. Each calendar's events take their own request, up to four at a time per account. Per-calendar 403 handling so one inaccessible calendar does not disconnect the account.
 
 `GCEventStore` holds any number of Google accounts and implements `MultiAccountEventStore` (add, reconnect, remove, per-account status). Each account is a `GoogleAccountSession` saved as its own Keychain item: service `<GOOGLE_AUTH_KEYCHAIN_NAME>.accounts`, account attribute = lowercased email. On first launch after upgrading, the single pre-multi-account item (service `<GOOGLE_AUTH_KEYCHAIN_NAME>`) is copied, read back, and only then deleted; an unreadable item is left alone. Debug builds append `.debug` to the Keychain name so a local build never touches the installed app's logins.
 
-`GoogleCalendarAccountsReader` fetches every account at once. A calendar visible to several accounts is listed once, under the account with the most access (owner > writer > reader > freeBusyReader), and its events are fetched only through that account. An account that fails keeps its last good calendars and events and is reported in `ProviderHealth.accounts`; only when every account fails does the refresh fail as a whole. Adding, reconnecting or removing an account goes through `CalendarSync`, which discards any refresh in flight (provider generation), prunes a removed account's calendars and meetings immediately, and starts a new refresh. Reconnect actions reconnect only the affected account.
+`GoogleCalendarAccountsReader` fetches every account at once. A calendar visible to several accounts is listed once, under the account with the most access (owner > writer > reader > freeBusyReader), and its events are fetched only through that account. An account that fails keeps its last good calendars and events (from the latest fetch that covered now, so browsing other days cannot replace them) and is reported in `ProviderHealth.accounts`; only when every account fails does the refresh fail as a whole. Adding, reconnecting or removing an account goes through `CalendarSync`, which discards any refresh in flight (provider generation), prunes a removed account's calendars and meetings immediately, and starts a new refresh. Reconnect actions reconnect only the affected account.
 
 `EventStore` contains provider-neutral fetch and cancellation operations. `AuthenticatedEventStore` extends it with explicit authorization/sign-out. Google uses that boundary for OAuth; EventKit uses it for calendar permission.
 

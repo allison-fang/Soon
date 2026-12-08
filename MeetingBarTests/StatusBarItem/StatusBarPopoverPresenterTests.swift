@@ -63,13 +63,13 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
         selectedCalendars: [String] = ["work"],
         settings: AppSettings = .current,
         day: TimelineDay = .today,
-        browsed: BrowsedEvents? = nil
+        timelineEvents: TimelineEvents = TimelineEvents()
     ) -> StatusBarMenuState {
         var appState = AppState()
         appState.events = events
         appState.selectedCalendarIDs = selectedCalendars
         appState.providerHealth = health
-        appState.browsed = browsed
+        appState.timelineEvents = timelineEvents
         return StatusBarMenuState.make(from: appState, settings: settings, now: now, day: day)
     }
 
@@ -79,7 +79,7 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
         selectedCalendars: [String] = ["work"],
         settings: AppSettings = .current,
         day: TimelineDay = .today,
-        browsed: BrowsedEvents? = nil
+        timelineEvents: TimelineEvents = TimelineEvents()
     ) -> StatusBarPopoverPresentation {
         StatusBarPopoverPresenter.presentation(
             for: state(
@@ -88,7 +88,7 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
                 selectedCalendars: selectedCalendars,
                 settings: settings,
                 day: day,
-                browsed: browsed
+                timelineEvents: timelineEvents
             ),
             now: now
         )
@@ -96,6 +96,12 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
 
     private func dayInterval(_ day: TimelineDay) -> DateInterval {
         day.interval(now: now, calendar: .current)
+    }
+
+    private func cached(_ events: [MBEvent], in range: DateInterval) -> TimelineEvents {
+        var timeline = TimelineEvents()
+        timeline.cache.store(events, in: range, calendar: .current, now: now, startDate: \.startDate)
+        return timeline
     }
 
     private func presented(_ event: MBEvent) throws -> TimelineEventPresentation {
@@ -339,10 +345,8 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
     }
 
     func testWeekShowsEveryDayOnOneGrid() throws {
-        var browsed = BrowsedEvents(range: weekRange())
-        browsed.events = [meeting(id: "TODAY"), meeting(id: "TMRW", startingIn: 86_400)]
-        browsed.status = .loaded
-        let result = presentation([], settings: weekSettings, browsed: browsed)
+        let cached = cached([meeting(id: "TMRW", startingIn: 86_400)], in: weekRange())
+        let result = presentation([meeting(id: "TODAY")], settings: weekSettings, timelineEvents: cached)
 
         XCTAssertEqual(result.mode, .week)
         XCTAssertEqual(result.days.map(\.id), weekRange().dayStarts(calendar: .current))
@@ -370,11 +374,12 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
         XCTAssertFalse(nextWeek.includesToday)
     }
 
-    func testWeekWaitsForItsFetch() {
-        let result = presentation([meeting()], settings: weekSettings)
+    func testWeekShowsTodayWhileItsOtherDaysLoad() throws {
+        let result = presentation([meeting(id: "TODAY")], settings: weekSettings)
 
-        XCTAssertTrue(result.days.allSatisfy(\.timedEvents.isEmpty))
         XCTAssertEqual(result.days.count, 7)
+        XCTAssertEqual(try XCTUnwrap(result.days.first(where: \.isToday)).timedEvents.map(\.id), ["TODAY"])
+        XCTAssertTrue(result.days.filter { !$0.isToday }.allSatisfy(\.timedEvents.isEmpty))
     }
 
     // MARK: Browsing
@@ -382,11 +387,7 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
     func testDayOutsideTheRefreshWindowShowsItsFetchedEvents() throws {
         let later = TimelineDay.today.stepped(by: 3, now: now, calendar: .current)
         let event = meeting(id: "LATER", startingIn: 3 * 86_400)
-        var browsed = BrowsedEvents(range: dayInterval(later))
-        browsed.events = [event]
-        browsed.status = .loaded
-
-        let result = presentation([meeting()], day: later, browsed: browsed)
+        let result = presentation([meeting()], day: later, timelineEvents: cached([event], in: dayInterval(later)))
         let day = try XCTUnwrap(result.days.first)
 
         XCTAssertEqual(day.timedEvents.map(\.id), ["LATER"])
@@ -394,11 +395,12 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
         XCTAssertNil(result.notice)
     }
 
-    func testDayStillLoadingIsNotCalledEmpty() throws {
+    func testCachedEmptyDayIsNotLoadingAgain() throws {
         let later = TimelineDay.today.stepped(by: -2, now: now, calendar: .current)
-        let day = try XCTUnwrap(presentation([], day: later, browsed: BrowsedEvents(range: dayInterval(later))).days.first)
+        let day = try XCTUnwrap(presentation([], day: later, timelineEvents: cached([], in: dayInterval(later))).days.first)
 
-        XCTAssertEqual(day.emptyMessage, "status_bar_popover_loading".loco())
+        XCTAssertNotNil(day.emptyMessage)
+        XCTAssertNotEqual(day.emptyMessage, "status_bar_popover_loading".loco())
     }
 
     func testDayWithoutAFetchYetIsLoading() throws {
@@ -410,9 +412,7 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
 
     func testDayThatFailedToLoadSaysSo() throws {
         let later = TimelineDay.today.stepped(by: 5, now: now, calendar: .current)
-        var browsed = BrowsedEvents(range: dayInterval(later))
-        browsed.status = .failed
-        let result = presentation([], day: later, browsed: browsed)
+        let result = presentation([], day: later, timelineEvents: TimelineEvents(failedRange: dayInterval(later)))
 
         XCTAssertEqual(try XCTUnwrap(result.days.first).emptyMessage, "status_bar_popover_day_load_failed".loco())
         XCTAssertNil(result.notice)
@@ -420,10 +420,9 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
 
     func testDayThatFailedToReloadKeepsItsEventsAndWarns() throws {
         let later = TimelineDay.today.stepped(by: 5, now: now, calendar: .current)
-        var browsed = BrowsedEvents(range: dayInterval(later))
-        browsed.events = [meeting(id: "LATER", startingIn: 5 * 86_400)]
-        browsed.status = .failed
-        let result = presentation([], day: later, browsed: browsed)
+        var timeline = cached([meeting(id: "LATER", startingIn: 5 * 86_400)], in: dayInterval(later))
+        timeline.failedRange = dayInterval(later)
+        let result = presentation([], day: later, timelineEvents: timeline)
 
         XCTAssertEqual(try XCTUnwrap(result.days.first).timedEvents.map(\.id), ["LATER"])
         XCTAssertEqual(result.notice?.title, "status_bar_popover_day_load_failed".loco())
@@ -432,10 +431,9 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
 
     func testFetchForAnotherDayIsIgnored() throws {
         let later = TimelineDay.today.stepped(by: 5, now: now, calendar: .current)
-        var stale = BrowsedEvents(range: dayInterval(.today.stepped(by: 4, now: now, calendar: .current)))
-        stale.events = [meeting(id: "OTHER", startingIn: 4 * 86_400)]
-        stale.status = .loaded
-        let day = try XCTUnwrap(presentation([], day: later, browsed: stale).days.first)
+        let other = cached([meeting(id: "OTHER", startingIn: 4 * 86_400)],
+                           in: dayInterval(.today.stepped(by: 4, now: now, calendar: .current)))
+        let day = try XCTUnwrap(presentation([], day: later, timelineEvents: other).days.first)
 
         XCTAssertTrue(day.timedEvents.isEmpty)
         XCTAssertEqual(day.emptyMessage, "status_bar_popover_loading".loco())

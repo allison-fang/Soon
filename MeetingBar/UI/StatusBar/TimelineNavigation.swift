@@ -106,4 +106,13 @@ extension DateInterval {
     func encloses(_ other: DateInterval) -> Bool {
         start <= other.start && other.end <= end
     }
+
+    /// The ranges of as many days just before and just after, which ‹ and › reach.
+    func neighbors(calendar: Calendar) -> [DateInterval] {
+        let days = dayStarts(calendar: calendar).count
+        guard let before = calendar.date(byAdding: .day, value: -days, to: start),
+              let after = calendar.date(byAdding: .day, value: days, to: end)
+        else { return [] }
+        return [DateInterval(start: before, end: start), DateInterval(start: end, end: after)]
+    }
 }

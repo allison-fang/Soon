@@ -7,6 +7,9 @@ import Foundation
 struct GoogleCalendarDataReader {
     typealias FetchJSON = @MainActor (_ url: URL, _ calendarID: String?) async throws -> [[String: Any]]
 
+    /// Enough to load a week at once without tripping Google's per-user rate limit.
+    static let concurrentRequests = 4
+
     let userEmail: String?
     let fetchJSON: FetchJSON
 
@@ -43,33 +46,27 @@ struct GoogleCalendarDataReader {
         let formatter = ISO8601DateFormatter()
         let timeMin = formatter.string(from: from)
         let timeMax = formatter.string(from: to)
+        let results = await concurrently(calendars, limit: Self.concurrentRequests) { calendar in
+            let url = try GCEventStore.eventsURL(calendarID: calendar.id, timeMin: timeMin, timeMax: timeMax)
+            let items = try await fetchJSON(url, calendar.id)
+            return items.compactMap { GCEventStore.GCParser.event(from: $0, calendar: calendar) }
+        }
         var events: [MBEvent] = []
         var forbiddenErrors: [Error] = []
         var successfulCalendars = 0
 
-        for calendar in calendars {
-            do {
-                let url = try GCEventStore.eventsURL(
-                    calendarID: calendar.id,
-                    timeMin: timeMin,
-                    timeMax: timeMax
-                )
-                let items = try await fetchJSON(url, calendar.id)
-                events.append(contentsOf: items.compactMap {
-                    GCEventStore.GCParser.event(from: $0, calendar: calendar)
-                })
+        for (calendar, result) in zip(calendars, results) {
+            switch result {
+            case .success(let calendarEvents):
+                events.append(contentsOf: calendarEvents)
                 successfulCalendars += 1
-            } catch let error as GoogleCalendarError {
-                switch error {
-                case .forbiddenCalendar:
-                    MeetingBarLogger.calendar.warning(
-                        "Skipping inaccessible Google calendar \(calendar.id, privacy: .private): \(error.localizedDescription, privacy: .private)"
-                    )
-                    forbiddenErrors.append(error)
-                default:
-                    throw error
-                }
-            } catch {
+            case .failure(let error as GoogleCalendarError):
+                guard case .forbiddenCalendar = error else { throw error }
+                MeetingBarLogger.calendar.warning(
+                    "Skipping inaccessible Google calendar \(calendar.id, privacy: .private): \(error.localizedDescription, privacy: .private)"
+                )
+                forbiddenErrors.append(error)
+            case .failure(let error):
                 throw error
             }
         }
