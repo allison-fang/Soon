@@ -606,13 +606,14 @@ final class StatusBarItemControllerPresentationTests: BaseTestCase {
 
         XCTAssertTrue(try openPanel().performKeyEquivalent(with: commandKey("-", keyCode: 27)))
         XCTAssertEqual(Defaults[.timelineZoom], .medium)
-        let applied = expectation(for: NSPredicate { _, _ in
-            controller.popover.model.presentation.zoom == .medium
-        }, evaluatedWith: nil)
-        wait(for: [applied], timeout: 2)
+        // Reopens without running the run loop: the test host is inactive, so the
+        // panel can lose key, or see a real click, and close itself there.
+        controller.popover.close()
+        controller.openMenu()
+        XCTAssertEqual(controller.popover.model.presentation.zoom, .medium)
 
         controller.popover.model.onZoom(.fullDay)
-        controller.openMenu()
+        controller.popover.close()
         controller.openMenu()
         XCTAssertEqual(controller.popover.model.presentation.zoom, .fullDay)
 
