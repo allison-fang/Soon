@@ -97,7 +97,6 @@
 "status_bar_submenu_dismiss_meeting" = "Slå av varsler";
 "status_bar_submenu_undismiss_meeting" = "Slå på varsler";
 "status_bar_submenu_email_attendees" = "Email attendees";
-"status_bar_submenu_open_in_fantastical" = "Åpne i Fantastical";
 "status_bar_submenu_open_in_calendar" = "Åpne i kalenderprogram";
 "status_bar_submenu_attendees_you" = "%@ (deg)";
 "status_bar_submenu_notes_title" = "Notater:";
@@ -260,7 +259,6 @@
 "preferences_appearance_status_bar_next_event_period_title" = "Vis neste møte for";
 "status_bar_popover_more" = "Mer";
 "status_bar_popover_open_google_calendar" = "Åpne Google Kalender";
-"status_bar_popover_open_fantastical" = "Åpne Fantastical";
 "status_bar_popover_open_calendar" = "Åpne Kalender";
 "status_bar_popover_zoom_out" = "Zoom ut";
 "status_bar_popover_update_available" = "Oppdatering tilgjengelig";
@@ -290,7 +288,6 @@
 "preferences_general_update_error_install" = "Kunne ikke installere oppdateringen. Prøv igjen eller kjør installasjonskommandoen i Terminal.";
 "status_bar_details_open_google_calendar" = "Google Kalender";
 "status_bar_details_open_calendar" = "Kalender";
-"status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "Maksimal lengde";
 "preferences_appearance_status_bar_next_event_window" = "Starter innen";
 "notifications_alert_style_title" = "Varseltype";

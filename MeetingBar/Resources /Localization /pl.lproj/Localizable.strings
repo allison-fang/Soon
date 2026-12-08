@@ -118,7 +118,6 @@
 "status_bar_submenu_undismiss_meeting" = "Włącz powiadomienia";
 "status_bar_submenu_email_attendees" = "Adresy email uczestników";
 "status_bar_submenu_open_in_calendar" = "Otwórz w aplikacji Kalendarz";
-"status_bar_submenu_open_in_fantastical" = "Otwórz w Fantastical";
 "status_bar_quick_actions" = "Szybkie działania";
 "status_bar_show_meeting_names" = "Pokaż tytuł spotkania";
 "status_bar_hide_meeting_names" = "Ukryj tytuł spotkania";
@@ -262,7 +261,6 @@
 "preferences_appearance_status_bar_next_event_period_title" = "Pokaż następne spotkanie dla";
 "status_bar_popover_more" = "Więcej";
 "status_bar_popover_open_google_calendar" = "Otwórz Kalendarz Google";
-"status_bar_popover_open_fantastical" = "Otwórz Fantastical";
 "status_bar_popover_open_calendar" = "Otwórz Kalendarz";
 "status_bar_popover_zoom_out" = "Pomniejsz";
 "status_bar_popover_update_available" = "Dostępna aktualizacja";
@@ -292,7 +290,6 @@
 "preferences_general_update_error_install" = "Nie udało się zainstalować aktualizacji. Spróbuj ponownie lub uruchom polecenie instalacji w Terminalu.";
 "status_bar_details_open_google_calendar" = "Kalendarz Google";
 "status_bar_details_open_calendar" = "Kalendarz";
-"status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "Maksymalna długość";
 "preferences_appearance_status_bar_next_event_window" = "Rozpoczynające się w ciągu";
 "notifications_alert_style_title" = "Rodzaj powiadomienia";

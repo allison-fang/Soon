@@ -191,7 +191,6 @@
 "status_bar_submenu_location_title" = "Helyszín:";
 "status_bar_submenu_notes_title" = "Megjegyzések:";
 "status_bar_submenu_open_in_calendar" = "Megnyitás a Naptár alkalmazásban";
-"status_bar_submenu_open_in_fantastical" = "Megnyitás a Fantasticalban";
 "status_bar_submenu_status_accepted" = " 👍 Elfogadva";
 "status_bar_submenu_status_declined" = " 👎 Elutasítva";
 "status_bar_submenu_status_default_extended" = " ❔ (%@)";
@@ -216,7 +215,6 @@
 "preferences_appearance_status_bar_next_event_period_title" = "Következő megbeszélés megjelenítése";
 "status_bar_popover_more" = "Továbbiak";
 "status_bar_popover_open_google_calendar" = "Google Naptár megnyitása";
-"status_bar_popover_open_fantastical" = "Fantastical megnyitása";
 "status_bar_popover_open_calendar" = "Naptár megnyitása";
 "status_bar_popover_zoom_out" = "Kicsinyítés";
 "status_bar_popover_update_available" = "Frissítés érhető el";
@@ -246,7 +244,6 @@
 "preferences_general_update_error_install" = "Nem sikerült telepíteni a frissítést. Próbáld újra, vagy futtasd a telepítési parancsot a Terminálban.";
 "status_bar_details_open_google_calendar" = "Google Naptár";
 "status_bar_details_open_calendar" = "Naptár";
-"status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "Maximális hossz";
 "preferences_appearance_status_bar_next_event_window" = "Ennyin belül kezdődik";
 "notifications_alert_style_title" = "Értesítés típusa";

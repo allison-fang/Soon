@@ -147,7 +147,6 @@
 "status_bar_submenu_copy_meeting_link" = "העתקת קישור פגישה";
 "status_bar_submenu_dismiss_meeting" = "השבתת התראות";
 "status_bar_submenu_undismiss_meeting" = "הפעלת התראות";
-"status_bar_submenu_open_in_fantastical" = "פתיחה ב־Fantastical";
 "status_bar_show_meeting_names" = "הצגת כותרת הפגישה";
 "status_bar_hide_meeting_names" = "הסתרת כותרת הפגישה";
 "status_bar_whats_new" = "מה חדש?";
@@ -257,7 +256,6 @@
 "preferences_appearance_status_bar_next_event_period_title" = "הצגת הפגישה הבאה עבור";
 "status_bar_popover_more" = "עוד";
 "status_bar_popover_open_google_calendar" = "פתח את יומן Google";
-"status_bar_popover_open_fantastical" = "פתח את Fantastical";
 "status_bar_popover_open_calendar" = "פתח את לוח השנה";
 "status_bar_popover_zoom_out" = "הקטן";
 "status_bar_popover_update_available" = "עדכון זמין";
@@ -287,7 +285,6 @@
 "preferences_general_update_error_install" = "לא ניתן להתקין את העדכון. נסה שוב או הרץ את פקודת ההתקנה ב-Terminal.";
 "status_bar_details_open_google_calendar" = "יומן Google";
 "status_bar_details_open_calendar" = "לוח שנה";
-"status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "אורך מרבי";
 "preferences_appearance_status_bar_next_event_window" = "מתחילים בתוך";
 "notifications_alert_style_title" = "סוג התראה";

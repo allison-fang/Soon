@@ -79,7 +79,6 @@ final class ReadmeScreenshotTests: BaseTestCase {
             event: event,
             metrics: TimelineMetrics(),
             timeFormat: .am_pm,
-            isFantasticalInstalled: false,
             actions: StatusBarPopoverActions()
         )
         return (NSHostingView(rootView: framed(content)), {})

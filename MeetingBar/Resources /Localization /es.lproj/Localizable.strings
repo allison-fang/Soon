@@ -131,7 +131,6 @@
 "status_bar_submenu_undismiss_meeting" = "Activar notificaciones";
 "status_bar_submenu_email_attendees" = "Enviar correo electrónico a los asistentes";
 "status_bar_submenu_open_in_calendar" = "Abrir en aplicación Calendario";
-"status_bar_submenu_open_in_fantastical" = "Abrir en Fantastical";
 "status_bar_quick_actions" = "Acciones rápidas";
 "status_bar_show_meeting_names" = "Mostrar título de reunión";
 "status_bar_hide_meeting_names" = "Ocultar título de reunión";
@@ -263,7 +262,6 @@
 "preferences_appearance_status_bar_next_event_period_title" = "Mostrar la próxima reunión de";
 "status_bar_popover_more" = "Más";
 "status_bar_popover_open_google_calendar" = "Abrir Google Calendar";
-"status_bar_popover_open_fantastical" = "Abrir Fantastical";
 "status_bar_popover_open_calendar" = "Abrir Calendario";
 "status_bar_popover_zoom_out" = "Alejar";
 "status_bar_popover_update_available" = "Actualización disponible";
@@ -293,7 +291,6 @@
 "preferences_general_update_error_install" = "No se pudo instalar la actualización. Inténtalo de nuevo o ejecuta el comando de instalación en Terminal.";
 "status_bar_details_open_google_calendar" = "Google Calendar";
 "status_bar_details_open_calendar" = "Calendario";
-"status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "Longitud máxima";
 "preferences_appearance_status_bar_next_event_window" = "Que comiencen en";
 "notifications_alert_style_title" = "Tipo de aviso";

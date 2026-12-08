@@ -753,15 +753,13 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
         XCTAssertNotNil(updated.notice)
     }
 
-    func testCalendarAppFollowsTheSourceAndFantastical() {
-        func app(_ provider: EventStoreProvider, fantastical: Bool) -> TimelineCalendarApp {
+    func testCalendarAppFollowsTheSource() {
+        func app(_ provider: EventStoreProvider) -> TimelineCalendarApp {
             var state = state([])
             state.activeProvider = provider
-            state.isFantasticalInstalled = fantastical
             return StatusBarPopoverPresenter.presentation(for: state, now: now).calendarApp
         }
-        XCTAssertEqual(app(.googleCalendar, fantastical: true), .googleCalendar)
-        XCTAssertEqual(app(.macOSEventKit, fantastical: true), .fantastical)
-        XCTAssertEqual(app(.macOSEventKit, fantastical: false), .calendar)
+        XCTAssertEqual(app(.googleCalendar), .googleCalendar)
+        XCTAssertEqual(app(.macOSEventKit), .calendar)
     }
 }

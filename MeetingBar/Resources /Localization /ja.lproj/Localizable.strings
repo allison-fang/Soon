@@ -130,7 +130,6 @@
 "status_bar_submenu_undismiss_meeting" = "通知をオンにする";
 "status_bar_submenu_email_attendees" = "参加者にメールを送信";
 "status_bar_submenu_open_in_calendar" = "カレンダーアプリで開く";
-"status_bar_submenu_open_in_fantastical" = "Fantastical で開く";
 "status_bar_quick_actions" = "クイックアクション";
 "status_bar_show_meeting_names" = "ミーティング名を表示する";
 "status_bar_hide_meeting_names" = "ミーティング名を隠す";
@@ -278,7 +277,6 @@
 "preferences_appearance_status_bar_next_event_period_title" = "次の会議を表示する期間";
 "status_bar_popover_more" = "その他";
 "status_bar_popover_open_google_calendar" = "Google カレンダーを開く";
-"status_bar_popover_open_fantastical" = "Fantastical を開く";
 "status_bar_popover_open_calendar" = "カレンダーを開く";
 "status_bar_popover_zoom_out" = "縮小";
 "status_bar_popover_update_available" = "アップデートあり";
@@ -308,7 +306,6 @@
 "preferences_general_update_error_install" = "アップデートをインストールできませんでした。再試行するか、ターミナルでインストールコマンドを実行してください。";
 "status_bar_details_open_google_calendar" = "Google カレンダー";
 "status_bar_details_open_calendar" = "カレンダー";
-"status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "最大文字数";
 "preferences_appearance_status_bar_next_event_window" = "開始までの時間";
 "notifications_alert_style_title" = "通知の種類";

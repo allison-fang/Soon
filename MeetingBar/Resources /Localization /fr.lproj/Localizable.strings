@@ -63,7 +63,6 @@
 "status_bar_submenu_dismiss_meeting" = "Désactiver les notifications";
 "status_bar_submenu_undismiss_meeting" = "Activer les notifications";
 "status_bar_submenu_email_attendees" = "Envoyer un courriel aux participants";
-"status_bar_submenu_open_in_fantastical" = "Ouvrir dans Fantastical";
 "status_bar_submenu_open_in_calendar" = "Ouvrir dans l'application Calendrier";
 "status_bar_submenu_attendees_status_unknown" = " [?]";
 "status_bar_submenu_attendees_status_tentative" = " [tentative]";
@@ -256,7 +255,6 @@
 "preferences_appearance_status_bar_next_event_period_title" = "Afficher la prochaine réunion pour";
 "status_bar_popover_more" = "Plus";
 "status_bar_popover_open_google_calendar" = "Ouvrir Google Agenda";
-"status_bar_popover_open_fantastical" = "Ouvrir Fantastical";
 "status_bar_popover_open_calendar" = "Ouvrir Calendrier";
 "status_bar_popover_zoom_out" = "Zoom arrière";
 "status_bar_popover_update_available" = "Mise à jour disponible";
@@ -286,7 +284,6 @@
 "preferences_general_update_error_install" = "Impossible d’installer la mise à jour. Réessayez ou exécutez la commande d’installation dans Terminal.";
 "status_bar_details_open_google_calendar" = "Google Agenda";
 "status_bar_details_open_calendar" = "Calendrier";
-"status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "Longueur maximale";
 "preferences_appearance_status_bar_next_event_window" = "Commençant dans";
 "notifications_alert_style_title" = "Type d’alerte";

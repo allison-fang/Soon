@@ -17,7 +17,6 @@ struct EventDetailsView: View {
     let event: TimelineEventPresentation
     let metrics: TimelineMetrics
     let timeFormat: TimeFormat
-    let isFantasticalInstalled: Bool
     let actions: StatusBarPopoverActions
     var visibility = EventDetailsVisibility()
     /// `nil` lays the sections out at their natural height.
@@ -429,15 +428,7 @@ struct EventDetailsView: View {
 
     private var eventActions: some View {
         HStack(spacing: 8) {
-            // Someone who installed Fantastical likely keeps it as their main calendar.
-            if isFantasticalInstalled {
-                Button {
-                    actions.openInFantastical(mbEvent)
-                } label: {
-                    Label("status_bar_details_open_fantastical".loco(), systemImage: "arrow.up.right.square")
-                }
-                .help("status_bar_submenu_open_in_fantastical".loco())
-            } else if let url = mbEvent.calendarOpenURL {
+            if let url = mbEvent.calendarOpenURL {
                 Button {
                     actions.openInCalendar(url)
                 } label: {

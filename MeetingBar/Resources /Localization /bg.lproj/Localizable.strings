@@ -134,7 +134,6 @@
 "status_bar_submenu_undismiss_meeting" = "Включи известията";
 "status_bar_submenu_email_attendees" = "Имейл до участниците";
 "status_bar_submenu_open_in_calendar" = "Отвори в Calendar";
-"status_bar_submenu_open_in_fantastical" = "Отвори във Fantastical";
 "status_bar_quick_actions" = "Бързи действия";
 "status_bar_show_meeting_names" = "Показвай заглавието на срещата";
 "status_bar_hide_meeting_names" = "Скрий заглавието на срещата";
@@ -261,7 +260,6 @@
 "preferences_appearance_status_bar_next_event_period_title" = "Показване на следващата среща за";
 "status_bar_popover_more" = "Още";
 "status_bar_popover_open_google_calendar" = "Отвори Google Календар";
-"status_bar_popover_open_fantastical" = "Отвори Fantastical";
 "status_bar_popover_open_calendar" = "Отвори Календар";
 "status_bar_popover_zoom_out" = "Намали";
 "status_bar_popover_update_available" = "Налична актуализация";
@@ -291,7 +289,6 @@
 "preferences_general_update_error_install" = "Актуализацията не можа да бъде инсталирана. Опитайте отново или изпълнете командата за инсталиране в Terminal.";
 "status_bar_details_open_google_calendar" = "Google Календар";
 "status_bar_details_open_calendar" = "Календар";
-"status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "Максимална дължина";
 "preferences_appearance_status_bar_next_event_window" = "Започващи до";
 "notifications_alert_style_title" = "Тип известие";
