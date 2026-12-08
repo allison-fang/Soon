@@ -209,7 +209,6 @@
 "status_bar_popover_loading" = "불러오는 중…";
 "status_bar_popover_day_load_failed" = "이 날을 불러올 수 없습니다";
 "preferences_appearance_status_bar_next_event_period_title" = "다음 회의 표시 범위";
-"status_bar_popover_more" = "더 보기";
 "status_bar_popover_open_google_calendar" = "Google 캘린더 열기";
 "status_bar_popover_open_calendar" = "캘린더 열기";
 "status_bar_popover_zoom_out" = "축소";
@@ -238,8 +237,6 @@
 "preferences_general_update_error_not_writable" = "Soon이 이 폴더에서 자신을 교체할 수 없습니다. 대신 터미널에서 설치 명령을 실행하세요.";
 "preferences_general_update_error_location" = "Soon이 현재 실행 중인 위치에서 업데이트할 수 없습니다. 대신 터미널에서 설치 명령을 실행하세요.";
 "preferences_general_update_error_install" = "업데이트를 설치할 수 없습니다. 다시 시도하거나 터미널에서 설치 명령을 실행하세요.";
-"status_bar_details_open_google_calendar" = "Google 캘린더";
-"status_bar_details_open_calendar" = "캘린더";
 "preferences_appearance_status_bar_title_max_length" = "최대 길이";
 "preferences_appearance_status_bar_next_event_window" = "시작까지";
 "notifications_alert_style_title" = "알림 유형";

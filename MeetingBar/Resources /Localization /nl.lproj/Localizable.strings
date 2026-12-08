@@ -257,7 +257,6 @@
 "status_bar_popover_loading" = "Laden…";
 "status_bar_popover_day_load_failed" = "Deze dag kon niet worden geladen";
 "preferences_appearance_status_bar_next_event_period_title" = "Volgende vergadering tonen voor";
-"status_bar_popover_more" = "Meer";
 "status_bar_popover_open_google_calendar" = "Open Google Agenda";
 "status_bar_popover_open_calendar" = "Open Agenda";
 "status_bar_popover_zoom_out" = "Zoom uit";
@@ -286,8 +285,6 @@
 "preferences_general_update_error_not_writable" = "Soon kan zichzelf in deze map niet vervangen. Voer in plaats daarvan de installatieopdracht uit in Terminal.";
 "preferences_general_update_error_location" = "Soon kan zichzelf niet bijwerken vanaf de huidige locatie. Voer in plaats daarvan de installatieopdracht uit in Terminal.";
 "preferences_general_update_error_install" = "Kan de update niet installeren. Probeer het opnieuw of voer de installatieopdracht uit in Terminal.";
-"status_bar_details_open_google_calendar" = "Google Agenda";
-"status_bar_details_open_calendar" = "Agenda";
 "preferences_appearance_status_bar_title_max_length" = "Maximale lengte";
 "preferences_appearance_status_bar_next_event_window" = "Begint binnen";
 "notifications_alert_style_title" = "Soort melding";

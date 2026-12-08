@@ -260,7 +260,6 @@
 "status_bar_popover_loading" = "Yükleniyor…";
 "status_bar_popover_day_load_failed" = "Bu gün yüklenemedi";
 "preferences_appearance_status_bar_next_event_period_title" = "Sonraki toplantıyı göster";
-"status_bar_popover_more" = "Diğer";
 "status_bar_popover_open_google_calendar" = "Google Takvim'i Aç";
 "status_bar_popover_open_calendar" = "Takvim'i Aç";
 "status_bar_popover_zoom_out" = "Uzaklaştır";
@@ -289,8 +288,6 @@
 "preferences_general_update_error_not_writable" = "Soon bu klasörde kendini değiştiremiyor. Bunun yerine kurulum komutunu Terminal'de çalıştırın.";
 "preferences_general_update_error_location" = "Soon çalıştığı konumdan kendini güncelleyemiyor. Bunun yerine kurulum komutunu Terminal'de çalıştırın.";
 "preferences_general_update_error_install" = "Güncelleme yüklenemedi. Tekrar deneyin veya kurulum komutunu Terminal'de çalıştırın.";
-"status_bar_details_open_google_calendar" = "Google Takvim";
-"status_bar_details_open_calendar" = "Takvim";
 "preferences_appearance_status_bar_title_max_length" = "En fazla uzunluk";
 "preferences_appearance_status_bar_next_event_window" = "Şu süre içinde başlayan";
 "notifications_alert_style_title" = "Uyarı türü";
