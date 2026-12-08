@@ -264,8 +264,8 @@
 "status_bar_popover_open_calendar" = "Takvim'i Aç";
 "status_bar_popover_zoom_out" = "Uzaklaştır";
 "status_bar_popover_update_available" = "Güncelleme mevcut";
+"status_bar_popover_update_now" = "Şimdi güncelle";
 "preferences_section_updates_title" = "Güncellemeler";
-"preferences_general_check_for_updates" = "Güncellemeleri otomatik olarak denetle";
 "preferences_general_check_for_updates_button" = "Güncellemeleri denetle";
 "preferences_general_update_checking" = "Güncellemeler denetleniyor…";
 "preferences_general_update_up_to_date" = "Güncel";

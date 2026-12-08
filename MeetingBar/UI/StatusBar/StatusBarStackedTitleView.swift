@@ -21,6 +21,7 @@ struct StatusBarStackedTitleView: View {
     let title: String
     let time: String
     let style: StatusBarTitleStyle
+    var badge: NSImage?
 
     var body: some View {
         let content = HStack(spacing: 6) {
@@ -38,6 +39,11 @@ struct StatusBarStackedTitleView: View {
             }
             .lineLimit(1)
             .truncationMode(.tail)
+
+            if let badge {
+                Image(nsImage: badge)
+                    .renderingMode(.original)
+            }
         }
         .fixedSize()
         .accessibilityHidden(true) // The native button exposes the full title and time.

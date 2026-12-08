@@ -213,8 +213,8 @@
 "status_bar_popover_open_calendar" = "캘린더 열기";
 "status_bar_popover_zoom_out" = "축소";
 "status_bar_popover_update_available" = "업데이트 있음";
+"status_bar_popover_update_now" = "지금 업데이트";
 "preferences_section_updates_title" = "업데이트";
-"preferences_general_check_for_updates" = "자동으로 업데이트 확인";
 "preferences_general_check_for_updates_button" = "업데이트 확인";
 "preferences_general_update_checking" = "업데이트 확인 중…";
 "preferences_general_update_up_to_date" = "최신 상태";

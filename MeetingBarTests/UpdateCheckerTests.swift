@@ -14,6 +14,10 @@ final class UpdateCheckerTests: BaseTestCase {
         var result: Result<LatestRelease, Error> = .success(UpdateCheckerTests.release("v1.3.0"))
     }
 
+    private final class Counter: @unchecked Sendable {
+        var value = 0
+    }
+
     nonisolated private static func release(_ tag: String) -> LatestRelease {
         LatestRelease(
             tagName: tag,
@@ -25,18 +29,17 @@ final class UpdateCheckerTests: BaseTestCase {
 
     private let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
     private var lastCheck: Date?
-    private var enabled = true
     private let recorder = Recorder()
 
     private func makeChecker(
         currentVersion: String = "1.2.0",
-        automaticChecksAllowed: Bool = true
+        automaticChecksAllowed: Bool = true,
+        sleep: @escaping @Sendable (TimeInterval) async throws -> Void = { _ in try await Task.sleep(nanoseconds: .max) }
     ) -> UpdateChecker {
         let recorder = recorder
         return UpdateChecker(dependencies: .init(
             currentVersion: currentVersion,
             automaticChecksAllowed: automaticChecksAllowed,
-            isEnabled: { [unowned self] in enabled },
             lastCheck: { [unowned self] in lastCheck },
             setLastCheck: { [unowned self] in lastCheck = $0 },
             now: { [unowned self] in now },
@@ -44,7 +47,7 @@ final class UpdateCheckerTests: BaseTestCase {
                 recorder.fetchCount += 1
                 return try recorder.result.get()
             },
-            sleep: { _ in try await Task.sleep(nanoseconds: .max) }
+            sleep: sleep
         ))
     }
 
@@ -63,7 +66,32 @@ final class UpdateCheckerTests: BaseTestCase {
         XCTAssertEqual(lastCheck, now)
     }
 
-    func testWakeChecksOnlyAfterADay() async {
+    func testHourlyTickChecksEvenRightAfterAnotherCheck() async {
+        let release = AsyncStream<Void>.makeStream()
+        let secondTickStarted = AsyncStream<Void>.makeStream()
+        let sleeps = Counter()
+        let checker = makeChecker(sleep: { interval in
+            XCTAssertEqual(interval, 60 * 60)
+            sleeps.value += 1
+            if sleeps.value == 1 {
+                for await _ in release.stream { return }
+            } else {
+                secondTickStarted.continuation.yield()
+                try await Task.sleep(nanoseconds: .max)
+            }
+        })
+        checker.start()
+        await checker.waitForCheck()
+        XCTAssertEqual(lastCheck, now)
+
+        release.continuation.yield()
+        for await _ in secondTickStarted.stream { break }
+        await checker.waitForCheck()
+        checker.stop()
+        XCTAssertEqual(recorder.fetchCount, 2)
+    }
+
+    func testWakeChecksOnlyAfterAnHour() async {
         let checker = makeChecker()
         lastCheck = now.addingTimeInterval(-UpdateCheckPolicy.checkInterval + 60)
         checker.handleWake()
@@ -76,18 +104,17 @@ final class UpdateCheckerTests: BaseTestCase {
         XCTAssertEqual(recorder.fetchCount, 1)
     }
 
-    func testDisabledSkipsAutomaticChecksButCheckNowStillWorks() async {
-        enabled = false
+    func testNetworkReturningRetriesAFailedCheck() async {
+        recorder.result = .failure(URLError(.notConnectedToInternet))
         let checker = makeChecker()
-        checker.start()
-        checker.handleWake()
-        await checker.waitForCheck()
-        XCTAssertEqual(recorder.fetchCount, 0)
-
         checker.checkNow()
         await checker.waitForCheck()
-        checker.stop()
-        XCTAssertEqual(recorder.fetchCount, 1)
+
+        recorder.result = .success(Self.release("v1.3.0"))
+        checker.handleNetworkBecameReachable()
+        await checker.waitForCheck()
+        XCTAssertEqual(recorder.fetchCount, 2)
+        XCTAssertNotNil(checker.availableUpdate)
     }
 
     func testDebugBuildsNeverCheckAutomatically() async {

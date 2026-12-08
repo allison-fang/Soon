@@ -216,8 +216,8 @@
 "status_bar_popover_open_calendar" = "打开日历";
 "status_bar_popover_zoom_out" = "缩小";
 "status_bar_popover_update_available" = "有可用更新";
+"status_bar_popover_update_now" = "立即更新";
 "preferences_section_updates_title" = "更新";
-"preferences_general_check_for_updates" = "自动检查更新";
 "preferences_general_check_for_updates_button" = "检查更新";
 "preferences_general_update_checking" = "正在检查更新…";
 "preferences_general_update_up_to_date" = "已是最新";

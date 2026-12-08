@@ -6,8 +6,8 @@
 import Defaults
 import Foundation
 
-/// Owns the release check: at launch, on an hourly tick and on wake, each
-/// gated by `UpdateCheckPolicy.isCheckDue`, plus explicit "Check now".
+/// Owns the release check: at launch and on an hourly tick, on wake and when
+/// the network returns if `UpdateCheckPolicy.isCheckDue`, plus "Check now".
 @MainActor
 final class UpdateChecker: ObservableObject {
     enum Status: Equatable {
@@ -22,7 +22,6 @@ final class UpdateChecker: ObservableObject {
         var currentVersion: String
         /// `false` in Debug builds so SoonDev never checks on its own.
         var automaticChecksAllowed: Bool
-        var isEnabled: @MainActor () -> Bool
         var lastCheck: @MainActor () -> Date?
         var setLastCheck: @MainActor (Date) -> Void
         var now: @MainActor () -> Date
@@ -30,7 +29,7 @@ final class UpdateChecker: ObservableObject {
         var sleep: @Sendable (TimeInterval) async throws -> Void
     }
 
-    static let tickInterval: TimeInterval = 60 * 60
+    static let tickInterval = UpdateCheckPolicy.checkInterval
 
     @Published private(set) var status: Status = .idle
     @Published private(set) var availableUpdate: AvailableUpdate?
@@ -48,7 +47,7 @@ final class UpdateChecker: ObservableObject {
 
     func start() {
         guard tickTask == nil else { return }
-        if automaticChecksEnabled {
+        if dependencies.automaticChecksAllowed {
             check()
         }
         tickTask = Task { [weak self, sleep = dependencies.sleep] in
@@ -58,12 +57,20 @@ final class UpdateChecker: ObservableObject {
                 } catch {
                     return
                 }
-                self?.checkIfDue()
+                // Not gated by `isCheckDue`: a check that finished just after
+                // the previous tick would otherwise push this one a full hour.
+                if let self, dependencies.automaticChecksAllowed {
+                    check()
+                }
             }
         }
     }
 
     func handleWake() {
+        checkIfDue()
+    }
+
+    func handleNetworkBecameReachable() {
         checkIfDue()
     }
 
@@ -78,9 +85,9 @@ final class UpdateChecker: ObservableObject {
         checkTask = nil
     }
 
-    /// Exposed for tests; production calls arrive through the tick and wake.
+    /// Exposed for tests; production calls arrive through wake and network.
     func checkIfDue() {
-        guard automaticChecksEnabled,
+        guard dependencies.automaticChecksAllowed,
               UpdateCheckPolicy.isCheckDue(lastCheck: dependencies.lastCheck(), now: dependencies.now())
         else { return }
         check()
@@ -89,10 +96,6 @@ final class UpdateChecker: ObservableObject {
     /// Exposed for tests to await the in-flight check.
     func waitForCheck() async {
         await checkTask?.value
-    }
-
-    private var automaticChecksEnabled: Bool {
-        dependencies.automaticChecksAllowed && dependencies.isEnabled()
     }
 
     private func check() {
@@ -153,7 +156,6 @@ extension UpdateChecker {
         return UpdateChecker(dependencies: Dependencies(
             currentVersion: currentVersion,
             automaticChecksAllowed: automaticChecksAllowed,
-            isEnabled: { Defaults[.checkForUpdates] },
             lastCheck: { Defaults[.lastUpdateCheck] },
             setLastCheck: { Defaults[.lastUpdateCheck] = $0 },
             now: { Date() },

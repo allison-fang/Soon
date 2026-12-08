@@ -264,8 +264,8 @@
 "status_bar_popover_open_calendar" = "Otwórz Kalendarz";
 "status_bar_popover_zoom_out" = "Pomniejsz";
 "status_bar_popover_update_available" = "Dostępna aktualizacja";
+"status_bar_popover_update_now" = "Aktualizuj teraz";
 "preferences_section_updates_title" = "Aktualizacje";
-"preferences_general_check_for_updates" = "Automatycznie sprawdzaj aktualizacje";
 "preferences_general_check_for_updates_button" = "Sprawdź aktualizacje";
 "preferences_general_update_checking" = "Sprawdzanie aktualizacji…";
 "preferences_general_update_up_to_date" = "Aktualny";

@@ -51,7 +51,6 @@ extension Defaults.Keys {
 
     static let preferredLanguage = Key<AppLanguage>("preferredLanguage", default: .system)
 
-    static let checkForUpdates = Key<Bool>("checkForUpdates", default: true)
     static let lastUpdateCheck = Key<Date?>("lastUpdateCheck", default: nil)
 
     // Status Bar Appearance
@@ -141,7 +140,8 @@ extension Defaults {
             "automaticEventJoin", "automaticEventJoinTime", "processedEventsForAutoJoin", "eventStartAlertStyle",
             "runAppleScriptWhenJoiningEvent", "joinEventScriptLocation", "joinEventScript",
             "runEventStartScript", "eventStartScriptLocation", "eventStartScriptTime", "eventStartScript",
-            "processedEventsForRunScriptOnEventStart", "customRegexes", "filterEventRegexes"
+            "processedEventsForRunScriptOnEventStart", "customRegexes", "filterEventRegexes",
+            "checkForUpdates"
         ] {
             UserDefaults.standard.removeObject(forKey: key)
         }

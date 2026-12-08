@@ -192,7 +192,6 @@ final class WindowCoordinatorTests: XCTestCase {
         let updateChecker = UpdateChecker(dependencies: .init(
             currentVersion: "1.2.0",
             automaticChecksAllowed: false,
-            isEnabled: { false },
             lastCheck: { nil },
             setLastCheck: { _ in },
             now: { Date() },
