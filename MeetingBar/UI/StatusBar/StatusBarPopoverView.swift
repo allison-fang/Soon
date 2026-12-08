@@ -17,7 +17,6 @@ struct StatusBarPopoverActions {
     var undismiss: @MainActor (MBEvent) -> Void = { _ in }
     var respond: @MainActor (MBEvent, MBEventResponse, MBEventResponseScope) -> Void = { _, _, _ in }
     var openInCalendar: @MainActor (URL) -> Void = { _ in }
-    var openInFantastical: @MainActor (MBEvent) -> Void = { _ in }
     var openCalendarApp: @MainActor (TimelineCalendarApp) -> Void = { _ in }
     var performNotice: @MainActor (StatusBarNoticeAction) -> Void = { _ in }
     var refresh: @MainActor () -> Void = {}
@@ -788,7 +787,6 @@ struct StatusBarPopoverView: View {
     private var openCalendarAppTitle: String {
         switch presentation.calendarApp {
         case .googleCalendar: "status_bar_popover_open_google_calendar".loco()
-        case .fantastical: "status_bar_popover_open_fantastical".loco()
         case .calendar: "status_bar_popover_open_calendar".loco()
         }
     }

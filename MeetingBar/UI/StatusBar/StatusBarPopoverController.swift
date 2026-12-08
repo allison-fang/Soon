@@ -82,7 +82,6 @@ final class StatusBarPopoverController {
 
     var onClose: () -> Void = {}
     var onClockTick: () -> Void = {}
-    var isFantasticalInstalled = false
     var timeFormat: TimeFormat = .military
 
     private var panel: StatusBarPanel?
@@ -420,7 +419,6 @@ final class StatusBarPopoverController {
             event: event,
             metrics: metrics,
             timeFormat: timeFormat,
-            isFantasticalInstalled: isFantasticalInstalled,
             actions: model.actions,
             visibility: model.presentation.detailsVisibility,
             responseDraft: responseDraft,

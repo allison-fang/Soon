@@ -155,7 +155,6 @@ final class StatusBarItemController {
         }
         guard let button = statusItem.button else { return }
 
-        popover.isFantasticalInstalled = checkIsFantasticalInstalled()
         dependencies.send(.timelineRangeShown(timelineRange))
         let state = menuState()
         popover.timeFormat = state.timeFormat
@@ -332,9 +331,7 @@ final class StatusBarItemController {
     private func menuState(now: Date = Date()) -> StatusBarMenuState {
         var appState = dependencies.appState()
         appState.events = events
-        var state = StatusBarMenuState.make(from: appState, now: now, day: timelineDay)
-        state.isFantasticalInstalled = popover.isFantasticalInstalled
-        return state
+        return StatusBarMenuState.make(from: appState, now: now, day: timelineDay)
     }
 
     private func popoverActions() -> StatusBarPopoverActions {
@@ -371,15 +368,10 @@ final class StatusBarItemController {
                 self?.popover.close()
                 url.openInDefaultBrowser()
             },
-            openInFantastical: { [weak self] event in
-                self?.popover.close()
-                openInFantastical(startDate: event.startDate, title: event.title)
-            },
             openCalendarApp: { [weak self] app in
                 self?.popover.close()
                 switch app {
                 case .googleCalendar: Links.googleCalendar.openInDefaultBrowser()
-                case .fantastical: openApplication(bundleIdentifier: fantasticalBundleIdentifier)
                 case .calendar: openApplication(bundleIdentifier: "com.apple.iCal")
                 }
             },

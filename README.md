@@ -77,7 +77,7 @@ Soon works with:
 * Join the nearest meeting with a global keyboard shortcut.
 * Move between events with the arrow keys and join with Return.
 * Open meeting links in a preferred browser or native app per service.
-* Open events in Google Calendar, Calendar, or Fantastical.
+* Open events in Google Calendar or Calendar.
 * Open Google Calendar from the menu's footer.
 
 ### Get meeting reminders

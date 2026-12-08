@@ -59,7 +59,6 @@
 "status_bar_hide_meeting_names" = "Skrýt název schůzky";
 "status_bar_show_meeting_names" = "Zobrazit název schůzky";
 "status_bar_quick_actions" = "Rychlé akce";
-"status_bar_submenu_open_in_fantastical" = "Otevřít v aplikaci Fantastical";
 "status_bar_submenu_open_in_calendar" = "Otevřít v aplikaci Kalendář";
 "status_bar_submenu_copy_meeting_link" = "Zkopírovat odkaz na schůzku";
 "status_bar_submenu_dismiss_meeting" = "Vypnout upozornění";
@@ -263,7 +262,6 @@
 "preferences_appearance_status_bar_next_event_period_title" = "Zobrazit další schůzku pro";
 "status_bar_popover_more" = "Další";
 "status_bar_popover_open_google_calendar" = "Otevřít Kalendář Google";
-"status_bar_popover_open_fantastical" = "Otevřít Fantastical";
 "status_bar_popover_open_calendar" = "Otevřít Kalendář";
 "status_bar_popover_zoom_out" = "Zmenšit";
 "status_bar_popover_update_available" = "K dispozici je aktualizace";
@@ -293,7 +291,6 @@
 "preferences_general_update_error_install" = "Aktualizaci se nepodařilo nainstalovat. Zkuste to znovu nebo spusťte instalační příkaz v Terminálu.";
 "status_bar_details_open_google_calendar" = "Kalendář Google";
 "status_bar_details_open_calendar" = "Kalendář";
-"status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "Maximální délka";
 "preferences_appearance_status_bar_next_event_window" = "Začínající do";
 "notifications_alert_style_title" = "Typ upozornění";

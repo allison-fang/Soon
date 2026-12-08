@@ -110,7 +110,6 @@ struct StatusBarNotice: Equatable {
 
 enum TimelineCalendarApp: Equatable {
     case googleCalendar
-    case fantastical
     case calendar
 }
 
@@ -203,8 +202,7 @@ struct StatusBarPopoverPresenter {
     }
 
     private var calendarApp: TimelineCalendarApp {
-        if state.activeProvider == .googleCalendar { return .googleCalendar }
-        return state.isFantasticalInstalled ? .fantastical : .calendar
+        state.activeProvider == .googleCalendar ? .googleCalendar : .calendar
     }
 
     // MARK: - Notices

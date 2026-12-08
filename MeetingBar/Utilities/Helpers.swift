@@ -95,36 +95,13 @@ func hexStringToUIColor(hex: String) -> NSColor {
 
 /*
  * -----------------------
- * MARK: - Fantastical
+ * MARK: - Applications
  * ------------------------
  */
-
-let fantasticalBundleIdentifier = "com.flexibits.fantastical2.mac"
-
-func checkIsFantasticalInstalled() -> Bool {
-    NSWorkspace.shared.urlForApplication(withBundleIdentifier: fantasticalBundleIdentifier) != nil
-}
 
 func openApplication(bundleIdentifier: String) {
     guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier) else { return }
     NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
-}
-
-func openInFantastical(startDate: Date, title: String) {
-    let dateFormatter = DateFormatter()
-    dateFormatter.dateFormat = "yyyy-MM-dd"
-
-    let queryItems = [
-        URLQueryItem(name: "date", value: dateFormatter.string(from: startDate)),
-        URLQueryItem(name: "title", value: title)
-    ]
-    var fantasticalUrlComp = URLComponents()
-    fantasticalUrlComp.scheme = "x-fantastical3"
-    fantasticalUrlComp.host = "show"
-    fantasticalUrlComp.queryItems = queryItems
-
-    let fantasticalUrl = fantasticalUrlComp.url!
-    fantasticalUrl.openInDefaultBrowser()
 }
 
 /*

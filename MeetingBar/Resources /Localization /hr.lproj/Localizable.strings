@@ -119,7 +119,6 @@
 "status_bar_submenu_undismiss_meeting" = "Uključi obavijesti";
 "status_bar_submenu_email_attendees" = "Pošalji e -mail sudionicima";
 "status_bar_submenu_open_in_calendar" = "Otvori u programu Kalendar";
-"status_bar_submenu_open_in_fantastical" = "Otvori u Fantastical";
 "status_bar_quick_actions" = "Brze radnje";
 "status_bar_show_meeting_names" = "Prikaži naslov sastanka";
 "status_bar_hide_meeting_names" = "Sakrij naslov sastanka";
@@ -258,7 +257,6 @@
 "preferences_appearance_status_bar_next_event_period_title" = "Prikaži sljedeći sastanak za";
 "status_bar_popover_more" = "Više";
 "status_bar_popover_open_google_calendar" = "Otvori Google kalendar";
-"status_bar_popover_open_fantastical" = "Otvori Fantastical";
 "status_bar_popover_open_calendar" = "Otvori Kalendar";
 "status_bar_popover_zoom_out" = "Smanji";
 "status_bar_popover_update_available" = "Dostupno ažuriranje";
@@ -288,7 +286,6 @@
 "preferences_general_update_error_install" = "Ažuriranje nije moguće instalirati. Pokušajte ponovno ili pokrenite naredbu za instalaciju u Terminalu.";
 "status_bar_details_open_google_calendar" = "Google kalendar";
 "status_bar_details_open_calendar" = "Kalendar";
-"status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "Najveća duljina";
 "preferences_appearance_status_bar_next_event_window" = "Počinju u roku od";
 "notifications_alert_style_title" = "Vrsta upozorenja";

@@ -121,7 +121,6 @@
 "status_bar_submenu_attendees_you" = "%@ (jij)";
 "status_bar_submenu_attendees_status_tentative" = " [voorlopig]";
 "status_bar_submenu_attendees_status_unknown" = " [?]";
-"status_bar_submenu_open_in_fantastical" = "Openen in Fantastical";
 "status_bar_quick_actions" = "Snelle acties";
 "status_bar_hide_meeting_names" = "Meeting titel verbergen";
 "status_bar_show_meeting_names" = "Toon meeting titel";
@@ -256,7 +255,6 @@
 "preferences_appearance_status_bar_next_event_period_title" = "Volgende vergadering tonen voor";
 "status_bar_popover_more" = "Meer";
 "status_bar_popover_open_google_calendar" = "Open Google Agenda";
-"status_bar_popover_open_fantastical" = "Open Fantastical";
 "status_bar_popover_open_calendar" = "Open Agenda";
 "status_bar_popover_zoom_out" = "Zoom uit";
 "status_bar_popover_update_available" = "Update beschikbaar";
@@ -286,7 +284,6 @@
 "preferences_general_update_error_install" = "Kan de update niet installeren. Probeer het opnieuw of voer de installatieopdracht uit in Terminal.";
 "status_bar_details_open_google_calendar" = "Google Agenda";
 "status_bar_details_open_calendar" = "Agenda";
-"status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "Maximale lengte";
 "preferences_appearance_status_bar_next_event_window" = "Begint binnen";
 "notifications_alert_style_title" = "Soort melding";

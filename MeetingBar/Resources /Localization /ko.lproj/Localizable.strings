@@ -96,7 +96,6 @@
 "status_bar_submenu_undismiss_meeting" = "알림 켜기";
 "status_bar_submenu_email_attendees" = "참석자에게 이메일 발송";
 "status_bar_submenu_open_in_calendar" = "캘린더 실행";
-"status_bar_submenu_open_in_fantastical" = "Fantastical에서 열기";
 "status_bar_quick_actions" = "빠른 행동";
 "status_bar_show_meeting_names" = "회의 제목 표시";
 "status_bar_hide_meeting_names" = "회의 제목 숨기기";
@@ -208,7 +207,6 @@
 "preferences_appearance_status_bar_next_event_period_title" = "다음 회의 표시 범위";
 "status_bar_popover_more" = "더 보기";
 "status_bar_popover_open_google_calendar" = "Google 캘린더 열기";
-"status_bar_popover_open_fantastical" = "Fantastical 열기";
 "status_bar_popover_open_calendar" = "캘린더 열기";
 "status_bar_popover_zoom_out" = "축소";
 "status_bar_popover_update_available" = "업데이트 있음";
@@ -238,7 +236,6 @@
 "preferences_general_update_error_install" = "업데이트를 설치할 수 없습니다. 다시 시도하거나 터미널에서 설치 명령을 실행하세요.";
 "status_bar_details_open_google_calendar" = "Google 캘린더";
 "status_bar_details_open_calendar" = "캘린더";
-"status_bar_details_open_fantastical" = "Fantastical";
 "preferences_appearance_status_bar_title_max_length" = "최대 길이";
 "preferences_appearance_status_bar_next_event_window" = "시작까지";
 "notifications_alert_style_title" = "알림 유형";
