@@ -25,7 +25,7 @@ struct StatusBarPopoverActions {
     var showToday: @MainActor () -> Void = {}
     var showMode: @MainActor (TimelineMode) -> Void = { _ in }
     var openPreferences: @MainActor () -> Void = {}
-    var openUpdateSettings: @MainActor () -> Void = {}
+    var updateNow: @MainActor () -> Void = {}
     var quit: @MainActor () -> Void = {}
 }
 
@@ -278,6 +278,9 @@ struct StatusBarPopoverView: View {
                 .fixedSize()
             }
             Spacer(minLength: 0)
+            if let update = presentation.updateAvailableText {
+                updateButton(help: update)
+            }
             settingsButton
         }
         .controlSize(.small)
@@ -307,31 +310,32 @@ struct StatusBarPopoverView: View {
         }
     }
 
-    /// An available update has no room of its own, so Settings carries it.
-    private var settingsButton: some View {
-        let update = presentation.updateAvailableText
-        return Button {
-            if update == nil {
-                model.actions.openPreferences()
-            } else {
-                model.actions.openUpdateSettings()
+    private func updateButton(help: String) -> some View {
+        Button {
+            model.actions.updateNow()
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: MenuStyleConstants.updateBadgeSymbolName)
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(.white, Color.accentColor)
+                Text("status_bar_popover_update_now".loco())
             }
+        }
+        .buttonStyle(TimelineButtonStyle(tint: .accentColor))
+        .fixedSize()
+        .help(help)
+    }
+
+    private var settingsButton: some View {
+        Button {
+            model.actions.openPreferences()
         } label: {
             Label("status_bar_preferences".loco(), systemImage: "gearshape")
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.bordered)
-        .overlay(alignment: .topTrailing) {
-            Circle()
-                .fill(Color.accentColor)
-                .frame(width: 7, height: 7)
-                .offset(x: 2, y: -2)
-                .opacity(update == nil ? 0 : 1)
-                .accessibilityHidden(true)
-        }
         .fixedSize()
-        .help(update ?? "status_bar_preferences".loco())
-        .accessibilityValue(update ?? "")
+        .help("status_bar_preferences".loco())
     }
 
     private func dayHeader(_ day: TimelineDayPresentation) -> some View {

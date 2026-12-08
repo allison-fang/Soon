@@ -259,8 +259,8 @@
 "status_bar_popover_open_calendar" = "פתח את לוח השנה";
 "status_bar_popover_zoom_out" = "הקטן";
 "status_bar_popover_update_available" = "עדכון זמין";
+"status_bar_popover_update_now" = "עדכן עכשיו";
 "preferences_section_updates_title" = "עדכונים";
-"preferences_general_check_for_updates" = "בדיקה אוטומטית של עדכונים";
 "preferences_general_check_for_updates_button" = "חפש עדכונים";
 "preferences_general_update_checking" = "בודק עדכונים…";
 "preferences_general_update_up_to_date" = "מעודכן";

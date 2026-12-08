@@ -18,6 +18,7 @@ enum MenuStyleConstants {
     static let calendarCheckmarkIconName = "iconCalendarCheckmark"
     static let calendarIconName = "iconCalendar"
     static let iconSize: NSSize = .init(width: 16, height: 16)
+    static let updateBadgeSymbolName = "arrow.down.circle.fill"
 
     /// Loads a named asset; if the asset is missing or has been renamed,
     /// falls back to the bundle's runtime app icon and finally to a 1x1
@@ -32,6 +33,18 @@ enum MenuStyleConstants {
         }
         return NSImage(size: NSSize(width: 1, height: 1))
     }
+
+    /// Not a template, so the menu bar keeps its accent fill.
+    static func updateBadge() -> NSImage? {
+        let configuration = NSImage.SymbolConfiguration(pointSize: 13, weight: .regular)
+            .applying(NSImage.SymbolConfiguration(paletteColors: [.white, .controlAccentColor]))
+        let image = NSImage(
+            systemSymbolName: updateBadgeSymbolName,
+            accessibilityDescription: "status_bar_popover_update_available".loco()
+        )?.withSymbolConfiguration(configuration)
+        image?.isTemplate = false
+        return image
+    }
 }
 
 struct StatusBarDependencies {
@@ -40,7 +53,7 @@ struct StatusBarDependencies {
     var events: @MainActor () -> [MBEvent] = { [] }
     var send: @MainActor (AppAction) -> Void = { _ in }
     var openPreferences: @MainActor () -> Void = {}
-    var openUpdateSettings: @MainActor () -> Void = {}
+    var updateNow: @MainActor () -> Void = {}
     var quit: @MainActor () -> Void = {}
 }
 
@@ -182,10 +195,11 @@ final class StatusBarItemController {
             calendar: statusBarCalendar()
         )
 
-        renderStatusBar(presentation)
+        renderStatusBar(presentation, showsUpdateBadge: dependencies.appState().availableUpdate != nil)
     }
 
-    func renderStatusBar(_ presentation: StatusBarPresentation) {
+    func renderStatusBar(_ presentation: StatusBarPresentation, showsUpdateBadge: Bool = false) {
+        let badge = showsUpdateBadge ? MenuStyleConstants.updateBadge() : nil
         guard let button = statusItem.button else { return }
 
         button.image = nil
@@ -202,7 +216,7 @@ final class StatusBarItemController {
         // button's own image + (attributed) title.
         if presentation.mode == .nextEvent, presentation.layout == .stacked,
            !presentation.title.isEmpty || !presentation.time.isEmpty {
-            renderStackedTitle(presentation, button: button)
+            renderStackedTitle(presentation, badge: badge, button: button)
             return
         }
 
@@ -228,18 +242,28 @@ final class StatusBarItemController {
         }
 
         ensureStatusBarButtonIsVisible(button)
+
+        if let badge {
+            button.attributedTitle = StatusBarTitleRenderer.appendingBadge(badge, to: button.attributedTitle)
+            button.toolTip = button.toolTip ?? "status_bar_popover_update_available".loco()
+        }
     }
 
     /// Renders the stacked layout into an `NSHostingView` centered in the
     /// status button. Because the hosting view carries the whole visual (icon
     /// + both text lines), the button's own image/title are left empty and the
     /// status item is sized from the hosting view's intrinsic width.
-    private func renderStackedTitle(_ presentation: StatusBarPresentation, button: NSStatusBarButton) {
+    private func renderStackedTitle(
+        _ presentation: StatusBarPresentation,
+        badge: NSImage?,
+        button: NSStatusBarButton
+    ) {
         let rootView = StatusBarStackedTitleView(
             icon: stackedIcon(for: presentation.icon),
             title: presentation.title,
             time: presentation.time,
-            style: presentation.titleStyle
+            style: presentation.titleStyle,
+            badge: badge
         )
 
         let hostingView: NSHostingView<StatusBarStackedTitleView>
@@ -413,9 +437,9 @@ final class StatusBarItemController {
                 self?.popover.close()
                 self?.dependencies.openPreferences()
             },
-            openUpdateSettings: { [weak self] in
+            updateNow: { [weak self] in
                 self?.popover.close()
-                self?.dependencies.openUpdateSettings()
+                self?.dependencies.updateNow()
             },
             quit: { [weak self] in
                 self?.popover.close()
@@ -531,6 +555,23 @@ enum StatusBarTitleRenderer {
             attributes: title.attributes(at: 0, effectiveRange: nil)
         )
         result.append(title)
+        return result
+    }
+
+    /// Trails whatever the item shows, so a meeting countdown keeps its place.
+    static func appendingBadge(_ badge: NSImage, to title: NSAttributedString) -> NSAttributedString {
+        let font = NSFont.systemFont(ofSize: MenuStyleConstants.defaultFontSize)
+        let attachment = NSTextAttachment()
+        attachment.image = badge
+        attachment.bounds = NSRect(
+            x: 0,
+            y: ((font.capHeight - badge.size.height) / 2).rounded(),
+            width: badge.size.width,
+            height: badge.size.height
+        )
+        let result = NSMutableAttributedString(attributedString: title)
+        result.append(NSAttributedString(string: "\u{2009}", attributes: [.font: font]))
+        result.append(NSAttributedString(attachment: attachment))
         return result
     }
 

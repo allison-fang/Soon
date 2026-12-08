@@ -125,7 +125,7 @@ enum UpdateStatusBadge: Equatable {
 }
 
 enum UpdateCheckPolicy {
-    static let checkInterval: TimeInterval = 24 * 60 * 60
+    static let checkInterval: TimeInterval = 60 * 60
 
     static func isCheckDue(lastCheck: Date?, now: Date, interval: TimeInterval = checkInterval) -> Bool {
         guard let lastCheck else { return true }

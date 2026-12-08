@@ -351,6 +351,14 @@ final class AppSettingsTests: BaseTestCase {
         XCTAssertNil(UserDefaults.standard.object(forKey: "automaticEventJoin"))
     }
 
+    func testRemovedFeatureKeysIncludeTheUpdateCheckSwitch() {
+        UserDefaults.standard.set(false, forKey: "checkForUpdates")
+
+        Defaults.removeKeysOfRemovedFeatures()
+
+        XCTAssertNil(UserDefaults.standard.object(forKey: "checkForUpdates"))
+    }
+
     // MARK: - NotificationSettings
 
     func testNotificationSettings_rulesDefaultBeforeMigration() {

@@ -264,6 +264,48 @@ final class StatusBarItemControllerPresentationTests: BaseTestCase {
         )
     }
 
+    func test_updateBadgeTrailsTheMeetingTitle() throws {
+        let controller = StatusBarItemController()
+        defer { NSStatusBar.system.removeStatusItem(controller.statusItem) }
+
+        controller.renderStatusBar(
+            makePresentation(title: "Standup", time: "in 5m", layout: .inline(showTime: true)),
+            showsUpdateBadge: true
+        )
+
+        let title = try XCTUnwrap(controller.statusItem.button?.attributedTitle)
+        XCTAssertTrue(title.string.hasPrefix("Standup in 5m"))
+        XCTAssertNotNil(title.attribute(.attachment, at: title.length - 1, effectiveRange: nil))
+    }
+
+    func test_updateBadgeSitsBesideTheIconWithoutAMeeting() throws {
+        let controller = StatusBarItemController()
+        defer { NSStatusBar.system.removeStatusItem(controller.statusItem) }
+
+        controller.renderStatusBar(makePresentation(mode: .noUpcoming), showsUpdateBadge: true)
+
+        let button = try XCTUnwrap(controller.statusItem.button)
+        XCTAssertNotNil(button.image)
+        let title = button.attributedTitle
+        XCTAssertNotNil(title.attribute(.attachment, at: title.length - 1, effectiveRange: nil))
+        XCTAssertEqual(button.toolTip, "status_bar_popover_update_available".loco())
+
+        controller.renderStatusBar(makePresentation(mode: .noUpcoming))
+        XCTAssertEqual(button.attributedTitle.string, "")
+    }
+
+    func test_updateBadgeJoinsTheStackedTitle() throws {
+        let controller = StatusBarItemController()
+        defer { NSStatusBar.system.removeStatusItem(controller.statusItem) }
+
+        controller.renderStatusBar(
+            makePresentation(title: "Standup", time: "in 5m", layout: .stacked),
+            showsUpdateBadge: true
+        )
+
+        XCTAssertNotNil(controller.stackedHostingView?.rootView.badge)
+    }
+
     func test_renderStatusBarUsesFallbackForHiddenEventTitleWithoutIcon() throws {
         let controller = StatusBarItemController()
         defer { NSStatusBar.system.removeStatusItem(controller.statusItem) }

@@ -179,7 +179,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             events: { [weak model] in model?.state.events ?? [] },
             send: { [weak model] action in model?.send(action) },
             openPreferences: { [weak self] in self?.openPreferencesWindow(nil) },
-            openUpdateSettings: { [weak self] in self?.openUpdateSettings() },
+            updateNow: { [weak self] in self?.updateNow() },
             quit: { [weak self] in self?.quit(nil) }
         ))
 
@@ -209,6 +209,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         lifecycleObserver.onNetworkBecameReachable = { [weak self] in
             self?.appModel?.handleNetworkBecameReachable()
+            self?.updateChecker.handleNetworkBecameReachable()
         }
         lifecycleObserver.onSystemClockChanged = { [weak self] in
             self?.handleSystemClockChange()
@@ -295,7 +296,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         )
     }
 
-    private func openUpdateSettings() {
+    /// Settings shows the install's progress, or the install command when
+    /// this copy can't update itself.
+    private func updateNow() {
+        if let update = updateChecker.availableUpdate {
+            updateInstaller.install(update)
+        }
         windowCoordinator.openPreferencesWindow(
             appModel: appModel,
             calendarSync: calendarSync,

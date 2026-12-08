@@ -213,8 +213,8 @@
 "status_bar_popover_open_calendar" = "கேலெண்டரைத் திற";
 "status_bar_popover_zoom_out" = "சிறிதாக்கு";
 "status_bar_popover_update_available" = "புதுப்பிப்பு உள்ளது";
+"status_bar_popover_update_now" = "இப்போது புதுப்பி";
 "preferences_section_updates_title" = "புதுப்பிப்புகள்";
-"preferences_general_check_for_updates" = "புதுப்பிப்புகளைத் தானாகச் சரிபார்";
 "preferences_general_check_for_updates_button" = "புதுப்பிப்புகளைச் சரிபார்";
 "preferences_general_update_checking" = "புதுப்பிப்புகளைச் சரிபார்க்கிறது…";
 "preferences_general_update_up_to_date" = "புதுப்பித்த நிலை";

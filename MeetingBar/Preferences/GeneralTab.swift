@@ -82,7 +82,6 @@ extension EnvironmentValues {
 struct VersionSection: View {
     @EnvironmentObject var updateChecker: UpdateChecker
     @Environment(\.preferencesWindowOpenedAt) var windowOpenedAt
-    @Default(.checkForUpdates) var checkForUpdates
 
     var body: some View {
         HStack(spacing: 8) {
@@ -96,7 +95,6 @@ struct VersionSection: View {
             }
             .disabled(updateChecker.status == .checking)
         }
-        Toggle("preferences_general_check_for_updates".loco(), isOn: $checkForUpdates)
     }
 
     private var badge: UpdateStatusBadge? {

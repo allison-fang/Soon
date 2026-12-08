@@ -261,8 +261,8 @@
 "status_bar_popover_open_calendar" = "Open Agenda";
 "status_bar_popover_zoom_out" = "Zoom uit";
 "status_bar_popover_update_available" = "Update beschikbaar";
+"status_bar_popover_update_now" = "Nu bijwerken";
 "preferences_section_updates_title" = "Updates";
-"preferences_general_check_for_updates" = "Automatisch controleren op updates";
 "preferences_general_check_for_updates_button" = "Controleer op updates";
 "preferences_general_update_checking" = "Controleren op updates…";
 "preferences_general_update_up_to_date" = "Up-to-date";

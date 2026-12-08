@@ -262,8 +262,8 @@
 "status_bar_popover_open_calendar" = "Otvoriť Kalendár";
 "status_bar_popover_zoom_out" = "Zmenšiť";
 "status_bar_popover_update_available" = "K dispozícii je aktualizácia";
+"status_bar_popover_update_now" = "Aktualizovať teraz";
 "preferences_section_updates_title" = "Aktualizácie";
-"preferences_general_check_for_updates" = "Automaticky kontrolovať aktualizácie";
 "preferences_general_check_for_updates_button" = "Skontrolovať aktualizácie";
 "preferences_general_update_checking" = "Kontrolujú sa aktualizácie…";
 "preferences_general_update_up_to_date" = "Aktuálny";
