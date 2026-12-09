@@ -336,7 +336,7 @@ struct StatusBarPopoverView: View {
                 Text("status_bar_popover_update_now".loco())
             }
         }
-        .buttonStyle(TimelineButtonStyle(tint: .accentColor))
+        .buttonStyle(.bordered)
         .fixedSize()
         .help(help)
     }
