@@ -336,7 +336,7 @@ struct StatusBarPopoverView: View {
                 Text("status_bar_popover_update_now".loco())
             }
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(TimelineButtonStyle(tint: .accentColor, height: 20))
         .fixedSize()
         .help(help)
     }
@@ -864,10 +864,11 @@ private struct AllDayMoreButtonStyle: ButtonStyle {
 struct TimelineButtonStyle: ButtonStyle {
     var isIconOnly = false
     var tint: Color?
+    var height: CGFloat = 24
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .modifier(TimelineButtonLook(isPressed: configuration.isPressed, isIconOnly: isIconOnly, tint: tint))
+            .modifier(TimelineButtonLook(isPressed: configuration.isPressed, isIconOnly: isIconOnly, tint: tint, height: height))
     }
 }
 
@@ -875,6 +876,7 @@ struct TimelineButtonLook: ViewModifier {
     let isPressed: Bool
     var isIconOnly = false
     var tint: Color?
+    var height: CGFloat = 24
 
     @Environment(\.isEnabled) private var isEnabled
 
@@ -884,7 +886,7 @@ struct TimelineButtonLook: ViewModifier {
             .foregroundColor(Color.primary.opacity(isEnabled ? 1 : 0.3))
             .lineLimit(1)
             .padding(.horizontal, isIconOnly ? 0 : 9)
-            .frame(width: isIconOnly ? 24 : nil, height: 24)
+            .frame(width: isIconOnly ? height : nil, height: height)
             .background(
                 RoundedRectangle(cornerRadius: 6)
                     .fill(tint.map { $0.opacity(isPressed ? 0.32 : 0.2) } ?? Color.primary.opacity(isPressed ? 0.14 : 0.06))
