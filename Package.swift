@@ -41,6 +41,7 @@ let package = Package(
                 "Calendar/Providers/Google/GoogleCalendarPagination.swift",
                 "Calendar/Providers/Google/GoogleCalendarHTTPClient.swift",
                 "Calendar/Providers/Google/GoogleAccountPolicy.swift",
+                "Calendar/Providers/EventKit/EventKitSourceSelectionPolicy.swift",
                 // Meetings
                 "Meetings/MeetingLinkDetector.swift",
                 "Meetings/MeetingProvider.swift",

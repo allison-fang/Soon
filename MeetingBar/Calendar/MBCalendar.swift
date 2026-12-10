@@ -14,12 +14,22 @@ public struct MBCalendar: Hashable, Sendable {
     let source: String
     let email: String?
     let color: NSColor
+    /// The EventKit account (`EKSource`) the calendar belongs to.
+    let sourceID: String?
 
-    init(title: String, id: String, source: String?, email: String?, color: NSColor) {
+    init(
+        title: String,
+        id: String,
+        source: String?,
+        email: String?,
+        color: NSColor,
+        sourceID: String? = nil
+    ) {
         self.title = title
         self.id = id
         self.source = source ?? "unknown"
         self.email = email
         self.color = color
+        self.sourceID = sourceID
     }
 }

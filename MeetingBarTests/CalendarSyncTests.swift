@@ -59,6 +59,36 @@ class CalendarSyncTests: BaseTestCase {
         wait(for: [calExpectation, evtExpectation], timeout: 1.0)
     }
 
+    func testRefreshSelectsCalendarsOfNewEventKitAccount() async {
+        let work = MBCalendar(
+            title: "Work", id: "work-1", source: "Work", email: nil, color: .black, sourceID: "work")
+        let workOff = MBCalendar(
+            title: "Holidays", id: "work-2", source: "Work", email: nil, color: .black, sourceID: "work")
+        let home = MBCalendar(
+            title: "Home", id: "home-1", source: "iCloud", email: nil, color: .black, sourceID: "home")
+        Defaults[.eventStoreProvider] = .macOSEventKit
+        Defaults[.selectedCalendarIDsByProvider] = [EventStoreProvider.macOSEventKit.rawValue: [work.id]]
+        Defaults[.selectedCalendarIDs] = [work.id]
+        Defaults[.selectedCalendarIDsByProviderMigrated] = true
+        Defaults[.knownEventKitSourceIDs] = ["work"]
+
+        let store = FakeEventStore(calendars: [work, workOff, home])
+        let repository = CalendarRepository(providerName: .macOSEventKit) { _ in store }
+        let manager = CalendarSync(repository: repository, refreshInterval: 0)
+
+        let selectedExp = expectation(description: "new account selected")
+        Defaults.publisher(.selectedCalendarIDs)
+            .map(\.newValue)
+            .first { $0.contains(home.id) }
+            .sink { _ in selectedExp.fulfill() }
+            .store(in: &cancellables)
+        await fulfillment(of: [selectedExp], timeout: 1.0)
+
+        XCTAssertEqual(AppSettings.selectedCalendarIDs(for: .macOSEventKit), [work.id, home.id])
+        XCTAssertEqual(Set(Defaults[.knownEventKitSourceIDs] ?? []), ["work", "home"])
+        withExtendedLifetime(manager) {}
+    }
+
     func testRefreshPreservesSelectedSharedGoogleCalendars() async throws {
         let primary = MBCalendar(
             title: "Primary", id: "primary", source: nil, email: nil, color: .black)

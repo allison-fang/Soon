@@ -467,6 +467,9 @@ public class CalendarSync: ObservableObject {
                 self.events = result.events
                 self.providerHealth = result.health
                 self.selectCalendarsOfNewAccounts(result.calendars)
+                if !result.health.isStale {
+                    self.selectCalendarsOfNewEventKitSources(result.calendars)
+                }
             }
             .store(in: &cancellables)
     }
@@ -484,6 +487,17 @@ public class CalendarSync: ObservableObject {
             }
             newAccountIDs.remove(account.id)
         }
+    }
+
+    private func selectCalendarsOfNewEventKitSources(_ calendars: [MBCalendar]) {
+        guard repository.activeProviderName == .macOSEventKit else { return }
+        guard let selection = EventKitSourceSelectionPolicy.resolve(
+            calendars: calendars.map { EventKitCalendarSource(calendarID: $0.id, sourceID: $0.sourceID) },
+            knownSourceIDs: Defaults[.knownEventKitSourceIDs].map(Set.init),
+            selectedIDs: Set(AppSettings.selectedCalendarIDs(for: .macOSEventKit))
+        ) else { return }
+        Defaults[.knownEventKitSourceIDs] = selection.knownSourceIDs.sorted()
+        AppSettings.selectCalendars(selection.calendarIDsToSelect)
     }
 
     /// Result of a single refresh cycle. On failure, `calendars` and `events`

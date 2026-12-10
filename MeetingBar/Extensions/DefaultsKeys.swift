@@ -21,6 +21,9 @@ extension Defaults.Keys {
         "selectedCalendarIDsByProviderMigrated",
         default: false
     )
+    /// nil until the first Apple Calendar refresh records which accounts
+    /// already existed.
+    static let knownEventKitSourceIDs = Key<[String]?>("knownEventKitSourceIDs", default: nil)
     static let eventStoreProvider = Key<EventStoreProvider>(
         "eventStoreProvider", default: .macOSEventKit)
 
