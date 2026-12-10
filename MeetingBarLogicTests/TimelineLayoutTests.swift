@@ -356,6 +356,21 @@ final class TimelineLayoutTests: XCTestCase {
         XCTAssertFalse(StatusBarPopoverPlacement.closedDuringClick(clickTime: 100.05, closeTime: 100))
     }
 
+    func testPressOnOrJustAroundTheStatusItemCounts() {
+        let button = CGRect(x: 1160, y: 1090, width: 34, height: 24)
+        XCTAssertTrue(StatusBarPopoverPlacement.isOnStatusItem(CGPoint(x: 1177, y: 1101), button: button))
+        XCTAssertTrue(StatusBarPopoverPlacement.isOnStatusItem(CGPoint(x: 1150, y: 1116), button: button))
+        XCTAssertFalse(StatusBarPopoverPlacement.isOnStatusItem(CGPoint(x: 1120, y: 1101), button: button))
+        XCTAssertFalse(StatusBarPopoverPlacement.isOnStatusItem(CGPoint(x: 1177, y: 900), button: button))
+    }
+
+    func testActionShortlyAfterAnItemPressCloseBelongsToThatPress() {
+        // macOS 27 delivers the item's action about 40 ms after the close.
+        XCTAssertTrue(StatusBarPopoverPlacement.isActionForItemPress(actionTime: 100.04, closeTime: 100))
+        XCTAssertFalse(StatusBarPopoverPlacement.isActionForItemPress(actionTime: 101.5, closeTime: 100))
+        XCTAssertFalse(StatusBarPopoverPlacement.isActionForItemPress(actionTime: 99.9, closeTime: 100))
+    }
+
     func testDetailsOpenLeftOfThePopover() {
         let popover = CGRect(x: 900, y: 200, width: 372, height: 600)
 

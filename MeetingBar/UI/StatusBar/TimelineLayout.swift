@@ -243,6 +243,22 @@ enum StatusBarPopoverPlacement {
         closeTime >= clickTime
     }
 
+    static let statusItemClickSlop: CGFloat = 12
+    static let itemPressInterval: TimeInterval = 1
+
+    /// The status item takes clicks past its button's frame: a few points to
+    /// either side, and up to the top of the screen.
+    static func isOnStatusItem(_ point: CGPoint, button: CGRect) -> Bool {
+        point.y >= button.minY
+            && abs(point.x - button.midX) <= button.width / 2 + statusItemClickSlop
+    }
+
+    /// Whether the item's action at `actionTime` belongs to the press on the
+    /// item that closed the popover at `closeTime`, both by the uptime clock.
+    static func isActionForItemPress(actionTime: TimeInterval, closeTime: TimeInterval) -> Bool {
+        (0 ..< itemPressInterval).contains(actionTime - closeTime)
+    }
+
     /// Centers under the status item, kept fully on screen.
     static func popoverFrame(size: CGSize, button: CGRect, visible: CGRect) -> CGRect {
         let maxX = visible.maxX - screenMargin - size.width

@@ -98,6 +98,8 @@ final class StatusBarPopoverController {
     private var pendingDetailsChange: DispatchWorkItem?
     /// When the popover last closed, by the event clock.
     private var closeTime: TimeInterval?
+    /// Set when a press on the status item closed the popover from outside.
+    private var closedByItemPress = false
     private var monitors: [Any] = []
     private var observers: [NSObjectProtocol] = []
     private var clock: Timer?
@@ -252,7 +254,7 @@ final class StatusBarPopoverController {
         if let global = NSEvent.addGlobalMonitorForEvents(
             matching: closeOnOutsideClick,
             handler: { [weak self] _ in
-                MainActor.assumeIsolated { self?.close() }
+                MainActor.assumeIsolated { self?.closeFromOutside() }
             }
         ) {
             monitors.append(global)
@@ -264,7 +266,7 @@ final class StatusBarPopoverController {
                 MainActor.assumeIsolated {
                     guard let self else { return }
                     if self.isOutsideClick(click) {
-                        self.close()
+                        self.closeFromOutside()
                     } else if click.window === self.panel {
                         self.unpinOnClickAway()
                     }
@@ -282,7 +284,7 @@ final class StatusBarPopoverController {
                 object: panel,
                 queue: .main
             ) { [weak self] _ in
-                MainActor.assumeIsolated { self?.close() }
+                MainActor.assumeIsolated { self?.closeFromOutside() }
             },
             center.addObserver(
                 forName: NSApplication.didChangeScreenParametersNotification,
@@ -311,9 +313,32 @@ final class StatusBarPopoverController {
     /// On macOS 26 the menu bar is drawn by Control Center, so a click on the
     /// item can reach the outside-click monitor, or take key status from the
     /// panel, before the item's action runs on that same click.
+    ///
+    /// On macOS 27 the item's mouse-down reaches the app tens of milliseconds
+    /// after the panel resigned key, stamped later than the close, so the
+    /// event clock alone misses it. A close while the mouse is down on the
+    /// item is recorded and answers the next action once.
     func isClosingClick(_ event: NSEvent?) -> Bool {
-        guard let event, let closeTime else { return false }
+        guard let closeTime else { return false }
+        if closedByItemPress {
+            closedByItemPress = false
+            if StatusBarPopoverPlacement.isActionForItemPress(
+                actionTime: ProcessInfo.processInfo.systemUptime, closeTime: closeTime
+            ) {
+                return true
+            }
+        }
+        guard let event else { return false }
         return StatusBarPopoverPlacement.closedDuringClick(clickTime: event.timestamp, closeTime: closeTime)
+    }
+
+    /// Closes for a click or focus change outside the popover, noting whether
+    /// that was a press on the status item, whose action follows.
+    private func closeFromOutside() {
+        let onItem = NSEvent.pressedMouseButtons != 0
+            && StatusBarPopoverPlacement.isOnStatusItem(NSEvent.mouseLocation, button: anchorFrame)
+        close()
+        closedByItemPress = onItem
     }
 
     private func isOutsideClick(_ event: NSEvent) -> Bool {
