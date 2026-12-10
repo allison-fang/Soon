@@ -336,6 +336,52 @@ class CalendarSyncTests: BaseTestCase {
         XCTAssertTrue(manager.providerHealth.isStale)
     }
 
+    private func switchToGoogle(
+        calendars: [MBCalendar],
+        savedGoogleSelection: [String]?
+    ) async -> ProviderSelectionResult {
+        Defaults[.eventStoreProvider] = .macOSEventKit
+        var selections = [EventStoreProvider.macOSEventKit.rawValue: ["eventkit"]]
+        selections[EventStoreProvider.googleCalendar.rawValue] = savedGoogleSelection
+        Defaults[.selectedCalendarIDsByProvider] = selections
+        Defaults[.selectedCalendarIDsByProviderMigrated] = true
+        let googleStore = FakeEventStore(calendars: calendars)
+        let repository = CalendarRepository(providerName: .macOSEventKit) { provider in
+            provider == .macOSEventKit ? FakeEventStore() : googleStore
+        }
+        let manager = CalendarSync(repository: repository, refreshInterval: 0)
+        return await manager.changeEventStoreProvider(.googleCalendar)
+    }
+
+    func testFirstGoogleSignInSelectsAllItsCalendars() async {
+        let work = MBCalendar(title: "Work", id: "g-work", source: nil, email: nil, color: .black)
+        let home = MBCalendar(title: "Home", id: "g-home", source: nil, email: nil, color: .black)
+
+        let result = await switchToGoogle(calendars: [work, home], savedGoogleSelection: nil)
+
+        XCTAssertEqual(result, .success)
+        XCTAssertEqual(Set(AppSettings.selectedCalendarIDs(for: .googleCalendar)), [work.id, home.id])
+        XCTAssertEqual(Set(Defaults[.selectedCalendarIDs]), [work.id, home.id])
+        XCTAssertEqual(AppSettings.selectedCalendarIDs(for: .macOSEventKit), ["eventkit"])
+    }
+
+    func testSwitchBackToGoogleKeepsItsSavedSelection() async {
+        let work = MBCalendar(title: "Work", id: "g-work", source: nil, email: nil, color: .black)
+        let home = MBCalendar(title: "Home", id: "g-home", source: nil, email: nil, color: .black)
+
+        _ = await switchToGoogle(calendars: [work, home], savedGoogleSelection: [work.id])
+
+        XCTAssertEqual(AppSettings.selectedCalendarIDs(for: .googleCalendar), [work.id])
+    }
+
+    func testGoogleSignInWithOnlyAnotherAccountsSavedSelectionSelectsAllItsCalendars() async {
+        let work = MBCalendar(title: "Work", id: "g-work", source: nil, email: nil, color: .black)
+
+        _ = await switchToGoogle(calendars: [work], savedGoogleSelection: ["signed-out-cal"])
+
+        XCTAssertEqual(AppSettings.selectedCalendarIDs(for: .googleCalendar), ["signed-out-cal", work.id])
+    }
+
     func testSuccessfulSwitchRestoresProviderScopedCalendarSelections() async {
         let eventKitCalendar = MBCalendar(
             title: "EventKit",
@@ -363,8 +409,7 @@ class CalendarSyncTests: BaseTestCase {
 
         let googleResult = await manager.changeEventStoreProvider(.googleCalendar)
         XCTAssertEqual(googleResult, .success)
-        XCTAssertTrue(Defaults[.selectedCalendarIDs].isEmpty)
-        AppSettings.setCalendarSelection(id: googleCalendar.id, selected: true)
+        XCTAssertEqual(Defaults[.selectedCalendarIDs], [googleCalendar.id])
 
         let eventKitResult = await manager.changeEventStoreProvider(.macOSEventKit)
         XCTAssertEqual(eventKitResult, .success)
