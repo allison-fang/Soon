@@ -288,8 +288,8 @@ struct CalendarSectionsView: View {
         }
     }
 
-    private static let iconSize: CGFloat = 20
-    private static let childIndent: CGFloat = iconSize + 8
+    /// Lines a calendar's checkbox up under its section's name.
+    private static let childIndent: CGFloat = 22
 
     /// An account's problem sits under its name in the same row, so it reads
     /// as the account's rather than as another calendar.
@@ -307,20 +307,14 @@ struct CalendarSectionsView: View {
 
     private func parentRowControls(_ section: CalendarListSection) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: section.account == nil ? "calendar" : "person.crop.circle.fill")
-                .font(.system(size: Self.iconSize))
-                .foregroundStyle(.secondary)
-                .frame(width: Self.iconSize)
-            Text(title(of: section))
-                .fontWeight(.medium)
-                .lineLimit(1)
-                .truncationMode(.middle)
+            if section.calendars.isEmpty {
+                sectionTitle(section)
+            } else {
+                allCalendarsToggle(section)
+            }
             Spacer()
             if let account = section.account {
                 accountActions(account)
-            }
-            if !section.calendars.isEmpty {
-                allCalendarsToggle(section)
             }
         }
     }
@@ -339,21 +333,39 @@ struct CalendarSectionsView: View {
         }
     }
 
+    private func sectionTitle(_ section: CalendarListSection) -> some View {
+        Text(title(of: section))
+            .fontWeight(.medium)
+            .lineLimit(1)
+            .truncationMode(.middle)
+    }
+
+    /// A parent checkbox: mixed when only some of the section's calendars are on.
+    @ViewBuilder
     private func allCalendarsToggle(_ section: CalendarListSection) -> some View {
-        Toggle(
-            "preferences_calendars_all".loco(),
-            isOn: Binding(
-                get: { section.allSelected(in: appModel.state.selectedCalendarIDs) },
+        // Skips calendars already in the target state, so checking the parent
+        // writes only the selections that change.
+        let selections = section.calendars.map { cal in
+            Binding(
+                get: { appModel.state.selectedCalendarIDs.contains(cal.id) },
                 set: { selected in
-                    let current = Set(appModel.state.selectedCalendarIDs)
-                    for cal in section.calendars where current.contains(cal.id) != selected {
-                        appModel.toggleCalendarSelection(id: cal.id, selected: selected)
-                    }
+                    guard appModel.state.selectedCalendarIDs.contains(cal.id) != selected else { return }
+                    appModel.toggleCalendarSelection(id: cal.id, selected: selected)
                 }
             )
-        )
-        .labelsHidden()
-        .help("preferences_calendars_all".loco())
+        }
+        if #available(macOS 13.0, *) {
+            Toggle(sources: selections, isOn: \.self) { sectionTitle(section) }
+                .toggleStyle(.checkbox)
+        } else {
+            Toggle(
+                isOn: Binding(
+                    get: { section.allSelected(in: appModel.state.selectedCalendarIDs) },
+                    set: { selected in selections.forEach { $0.wrappedValue = selected } }
+                )
+            ) { sectionTitle(section) }
+                .toggleStyle(.checkbox)
+        }
     }
 
     private func title(of section: CalendarListSection) -> String {
@@ -491,6 +503,7 @@ struct CalendarRow: View {
                     .lineLimit(1)
             }
         }
+        .toggleStyle(.checkbox)
     }
 }
 
