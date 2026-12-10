@@ -355,6 +355,19 @@ extension AppSettings {
         Defaults[.selectedCalendarIDs] = selectedIDs
     }
 
+    @MainActor
+    static func selectCalendars(_ ids: [String]) {
+        guard !ids.isEmpty else { return }
+        migrateSelectedCalendarsByProviderIfNeeded()
+        let providerKey = Defaults[.eventStoreProvider].rawValue
+        var selections = Defaults[.selectedCalendarIDsByProvider]
+        var selectedIDs = selections[providerKey] ?? []
+        selectedIDs.append(contentsOf: ids.filter { !selectedIDs.contains($0) })
+        selections[providerKey] = selectedIDs
+        Defaults[.selectedCalendarIDsByProvider] = selections
+        Defaults[.selectedCalendarIDs] = selectedIDs
+    }
+
     /// Unticks calendars that are no longer available, such as those of a
     /// removed account, in one write.
     @MainActor

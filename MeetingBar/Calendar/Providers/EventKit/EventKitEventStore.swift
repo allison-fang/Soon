@@ -110,7 +110,8 @@ extension EKEventStore: AuthenticatedEventStore {
                     id: ekCalendar.calendarIdentifier,
                     source: ekCalendar.source.title,
                     email: getGmailAccount(ekCalendar.source.description),
-                    color: ekCalendar.color
+                    color: ekCalendar.color,
+                    sourceID: ekCalendar.source.sourceIdentifier
                 )
             }
         }.value
