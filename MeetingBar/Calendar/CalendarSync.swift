@@ -100,6 +100,7 @@ public class CalendarSync: ObservableObject {
             refreshCycleTask?.cancel()
             refreshCycleTask = nil
             AppSettings.setEventStoreProvider(newProvider)
+            selectCalendarsOfFirstGoogleSignIn(newCalendars)
             providerGeneration += 1
             calendars = newCalendars
             events = []
@@ -487,6 +488,15 @@ public class CalendarSync: ObservableObject {
             }
             newAccountIDs.remove(account.id)
         }
+    }
+
+    /// Saved IDs that match none of the calendars, such as those of a
+    /// signed-out account, are not a choice to keep.
+    private func selectCalendarsOfFirstGoogleSignIn(_ calendars: [MBCalendar]) {
+        guard repository.activeProviderName == .googleCalendar else { return }
+        let selectedIDs = Set(AppSettings.selectedCalendarIDs(for: .googleCalendar))
+        guard !calendars.contains(where: { selectedIDs.contains($0.id) }) else { return }
+        AppSettings.selectCalendars(calendars.map(\.id))
     }
 
     private func selectCalendarsOfNewEventKitSources(_ calendars: [MBCalendar]) {
