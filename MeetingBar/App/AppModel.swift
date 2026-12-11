@@ -960,7 +960,14 @@ final class AppModel: ObservableObject {
         // calendars) and an event beyond the title threshold must not clear.
         guard environment.joinNotificationsEnabled(),
               !state.selectedCalendarIDs.isEmpty,
-              nextEvent() == nil else { return }
+              // Until a refresh succeeds, no events means not loaded yet.
+              state.providerHealth.lastSuccessfulRefresh != nil,
+              nextEvent() == nil,
+              !NotificationPlanner.keepsDelivered(
+                  events: state.events.map(NotificationPlanningEvent.init(event:)),
+                  dismissedEventIDs: Set(environment.eventSelectionSettings().dismissedEvents.map(\.id)),
+                  now: environment.clock.now()
+              ) else { return }
         environment.clearDeliveredNotifications()
     }
 
