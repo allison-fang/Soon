@@ -236,6 +236,23 @@ enum NotificationPlanner {
         return planned.sorted { $0.fireDate < $1.fireDate }
     }
 
+    /// Delivered notifications stay relevant from the earliest start alert until
+    /// this long after the event ends.
+    static let deliveredMargin = TimeInterval(NotificationTiming.fiveMinutesBefore.rawValue)
+
+    /// Whether a notification already delivered for one of `events` is still worth keeping.
+    static func keepsDelivered(
+        events: [NotificationPlanningEvent],
+        dismissedEventIDs: Set<String>,
+        now: Date
+    ) -> Bool {
+        events.contains {
+            shouldConsider(event: $0, dismissed: dismissedEventIDs)
+                && $0.startDate.addingTimeInterval(-deliveredMargin) <= now
+                && now < $0.endDate.addingTimeInterval(deliveredMargin)
+        }
+    }
+
     private static func shouldConsider(event: NotificationPlanningEvent, dismissed: Set<String>)
         -> Bool {
         if dismissed.contains(event.id) { return false }

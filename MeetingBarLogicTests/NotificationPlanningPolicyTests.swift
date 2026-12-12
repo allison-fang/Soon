@@ -41,6 +41,26 @@ final class NotificationPlannerTests: XCTestCase {
 
     private let allDisabled = NotificationPlanningSettings(rules: [])
 
+    private func keepsDelivered(_ events: [NotificationPlanningEvent], dismissed: Set<String> = []) -> Bool {
+        NotificationPlanner.keepsDelivered(events: events, dismissedEventIDs: dismissed, now: now)
+    }
+
+    func testDeliveredNotificationsAreKeptFromFiveMinutesBeforeStartToFiveMinutesAfterEnd() {
+        XCTAssertFalse(keepsDelivered([]))
+        XCTAssertFalse(keepsDelivered([event(startsIn: 301)]))
+        XCTAssertTrue(keepsDelivered([event(startsIn: 300)]))
+        XCTAssertTrue(keepsDelivered([event(startsIn: -900)]))
+        XCTAssertTrue(keepsDelivered([event(startsIn: -2099)]))
+        XCTAssertFalse(keepsDelivered([event(startsIn: -2100)]))
+    }
+
+    func testDeliveredNotificationsAreNotKeptForEventsThatNeverNotify() {
+        XCTAssertFalse(keepsDelivered([event(startsIn: -900, status: .canceled)]))
+        XCTAssertFalse(keepsDelivered([event(startsIn: -900, participation: .declined)]))
+        XCTAssertFalse(keepsDelivered([event(startsIn: -900, allDay: true)]))
+        XCTAssertFalse(keepsDelivered([event(id: "dismissed", startsIn: -900)], dismissed: ["dismissed"]))
+    }
+
     func testPlanMembershipDoesNotDependOnProviderEventOrdering() {
         let inputs = [
             event(id: "later", startsIn: 1800),
