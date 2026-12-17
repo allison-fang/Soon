@@ -161,6 +161,16 @@ final class GoogleCredentialStore {
     }
 }
 
+enum GoogleCalendarHomePolicy {
+    /// The account to open Google Calendar's home page as: the first connected
+    /// one with a calendar showing, else the first. The browser's own account
+    /// numbers aren't visible to the app.
+    static func account(connected: [String], showing: [String]) -> String? {
+        let showing = Set(showing.map(GoogleAccountKey.make(email:)))
+        return connected.first { showing.contains(GoogleAccountKey.make(email: $0)) } ?? connected.first
+    }
+}
+
 enum GoogleCalendarMergePolicy {
     /// How much of a calendar an account can see. A free/busy copy has no
     /// titles or meeting links, so any fuller copy must win over it.

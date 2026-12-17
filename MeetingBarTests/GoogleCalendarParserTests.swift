@@ -101,7 +101,47 @@ final class GoogleCalendarParserTests: XCTestCase {
 
         XCTAssertEqual(
             event?.calendarOpenURL?.absoluteString,
-            "https://www.google.com/calendar/event?eid=abc123"
+            "https://www.google.com/calendar/event?eid=abc123&authuser=user@example.com"
+        )
+    }
+
+    /// On a colleague's calendar Google marks the colleague as `self`, but
+    /// only the connected account is signed in.
+    func testSharedCalendarLinksOpenAsTheConnectedAccount() throws {
+        let shared = MBCalendar(
+            title: "Colleague",
+            id: "colleague@example.com",
+            source: "user@example.com",
+            email: "user@example.com",
+            color: .black
+        )
+        let event = try XCTUnwrap(GCEventStore.GCParser.event(
+            from: [
+                "id": "event-shared",
+                "start": ["dateTime": "2026-04-24T10:00:00Z"],
+                "end": ["dateTime": "2026-04-24T10:30:00Z"],
+                "htmlLink": "https://www.google.com/calendar/event?eid=abc123",
+                "description": "Backup: https://meet.google.com/xyz-wxyz-xyz",
+                "attendees": [["email": "colleague@example.com", "responseStatus": "accepted", "self": true]],
+                "conferenceData": [
+                    "entryPoints": [["entryPointType": "video", "uri": "https://meet.google.com/abc-defg-hij"]]
+                ]
+            ],
+            calendar: shared
+        ))
+
+        XCTAssertEqual(event.googleAccount, "user@example.com")
+        XCTAssertEqual(
+            event.meetingLink?.url.absoluteString,
+            "https://meet.google.com/abc-defg-hij?authuser=user@example.com"
+        )
+        XCTAssertEqual(
+            event.alternateMeetingLinkCandidates.map(\.url.absoluteString),
+            ["https://meet.google.com/xyz-wxyz-xyz?authuser=user@example.com"]
+        )
+        XCTAssertEqual(
+            event.calendarOpenURL?.absoluteString,
+            "https://www.google.com/calendar/event?eid=abc123&authuser=user@example.com"
         )
     }
 
@@ -382,8 +422,16 @@ final class GoogleCalendarParserTests: XCTestCase {
         ))
 
         XCTAssertTrue(gmail.attendees.isEmpty)
-        XCTAssertEqual(gmail.sourceURL?.absoluteString, "https://mail.google.com/mail/#all/abc")
+        XCTAssertEqual(
+            gmail.sourceURL?.absoluteString,
+            "https://mail.google.com/mail/?authuser=user@example.com#all/abc"
+        )
         XCTAssertNil(try XCTUnwrap(event(type: "fromGmail")).sourceURL)
+    }
+
+    func testSourceOutsideGoogleKeepsItsLink() throws {
+        let event = try XCTUnwrap(event(type: nil, extra: ["source": ["url": "https://example.com/booking?id=1"]]))
+        XCTAssertEqual(event.sourceURL?.absoluteString, "https://example.com/booking?id=1")
     }
 
     // MARK: Invitation answers

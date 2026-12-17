@@ -713,3 +713,30 @@ final class AppModelTests: BaseTestCase {
         XCTAssertTrue(harness.eventResponses.isEmpty)
     }
 }
+
+final class GoogleCalendarURLTests: XCTestCase {
+    private var state: AppState {
+        var state = AppState()
+        state.providerHealth.accounts = ["a@example.com", "b@example.com"].map {
+            ProviderAccountHealth(id: $0, email: $0, status: .connected)
+        }
+        state.calendars = [
+            makeFakeCalendar(id: "a", email: "a@example.com"),
+            makeFakeCalendar(id: "b", email: "b@example.com")
+        ]
+        return state
+    }
+
+    func testOpensAsTheFirstAccountWithASelectedCalendar() {
+        var state = state
+        state.selectedCalendarIDs = ["b"]
+        XCTAssertEqual(state.googleCalendarURL.absoluteString, "https://calendar.google.com/?authuser=b@example.com")
+
+        state.selectedCalendarIDs = ["b", "a"]
+        XCTAssertEqual(state.googleCalendarURL.absoluteString, "https://calendar.google.com/?authuser=a@example.com")
+    }
+
+    func testNamesNoAccountWhenNoneIsConnected() {
+        XCTAssertEqual(AppState().googleCalendarURL, Links.googleCalendar)
+    }
+}
