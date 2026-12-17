@@ -435,4 +435,59 @@ final class TimelineLayoutTests: XCTestCase {
         XCTAssertFalse(TimelineAllDayRows.canCollapse(eventCount: 2))
         XCTAssertTrue(TimelineAllDayRows.canCollapse(eventCount: 3))
     }
+
+    // MARK: All-day bars
+
+    /// Events as (id, first day, length in days) in a week from `day`.
+    private func bars(_ events: [(String, Int, Int)]) -> [TimelineAllDayBar] {
+        func date(_ offset: Int) -> Date { calendar.date(byAdding: .day, value: offset, to: day.start)! }
+        return TimelineLayout.allDayBars(
+            for: events.map { event($0.0, date($0.1), date($0.1 + $0.2)) },
+            in: DateInterval(start: date(0), end: date(7)).days(calendar: calendar)
+        )
+    }
+
+    func testABarCoversItsDaysClippedToTheWeek() {
+        let bars = bars([("BEFORE", -2, 4), ("AFTER", 5, 9), ("GONE", -3, 3)])
+
+        XCTAssertEqual(bars, [
+            TimelineAllDayBar(id: "BEFORE", columns: 0 ..< 2, lane: 0),
+            TimelineAllDayBar(id: "AFTER", columns: 5 ..< 7, lane: 0)
+        ])
+    }
+
+    func testOverlappingBarsStackLongestFirstAndReuseFreeLanes() {
+        let bars = bars([("ONE", 1, 1), ("LONG", 1, 3), ("NEXT", 2, 1), ("LATER", 4, 1)])
+
+        XCTAssertEqual(bars.map(\.id), ["LONG", "ONE", "NEXT", "LATER"])
+        XCTAssertEqual(bars.map(\.lane), [0, 1, 1, 0])
+    }
+
+    func testCollapsedBarsHideOnEveryDayWhenOneDayOverflows() {
+        let bars = bars([("TOP", 0, 5), ("WIDE", 1, 3), ("EXTRA", 3, 1), ("FREE", 4, 1)])
+        let rows = TimelineAllDayBarRows(bars: bars, dayCount: 7, isExpanded: false)
+
+        XCTAssertEqual(rows.hiddenIDs, ["WIDE", "EXTRA"])
+        XCTAssertEqual(rows.moreCounts, [0, 1, 1, 2, 0, 0, 0])
+        XCTAssertEqual(rows.rows, 2)
+        XCTAssertFalse(rows.scrolls)
+    }
+
+    func testCollapsedBarsInTwoLanesAllShow() {
+        let rows = TimelineAllDayBarRows(bars: bars([("A", 0, 3), ("B", 1, 3)]), dayCount: 7, isExpanded: false)
+
+        XCTAssertEqual(rows.hiddenIDs, [])
+        XCTAssertEqual(rows.moreCounts, Array(repeating: 0, count: 7))
+        XCTAssertEqual(rows.rows, 2)
+    }
+
+    func testExpandedBarsScrollPastFiveLanes() {
+        let rows = TimelineAllDayBarRows(
+            bars: bars((0 ..< 7).map { ("E\($0)", 2, 1) }), dayCount: 7, isExpanded: true
+        )
+
+        XCTAssertEqual([rows.rows, rows.contentRows], [5, 7])
+        XCTAssertTrue(rows.scrolls)
+        XCTAssertEqual(rows.hiddenIDs, [])
+    }
 }

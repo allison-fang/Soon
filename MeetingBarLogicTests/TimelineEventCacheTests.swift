@@ -11,7 +11,10 @@ final class TimelineEventCacheTests: XCTestCase {
     private struct Event: Equatable {
         var id: String
         var start: Date
+        var hours = 1.0
         var answered = false
+
+        var end: Date { start.addingTimeInterval(hours * 3600) }
     }
 
     private typealias Cache = TimelineEventCache<Event>
@@ -32,7 +35,7 @@ final class TimelineEventCacheTests: XCTestCase {
 
     private func cache(storing events: [Event], in range: DateInterval, at now: Date) -> Cache {
         var cache = Cache()
-        cache.store(events, in: range, calendar: calendar, now: now, startDate: \.start)
+        cache.store(events, in: range, calendar: calendar, now: now, startDate: \.start, endDate: \.end)
         return cache
     }
 
@@ -49,17 +52,32 @@ final class TimelineEventCacheTests: XCTestCase {
         XCTAssertEqual(cache.day(starting: date(8), now: now)?.events, [])
     }
 
-    func testAnEventStartingBeforeTheRangeIsLeftToItsOwnDay() {
-        let cache = cache(storing: [Event(id: "EARLIER", start: date(5, 22))], in: days(6, 1), at: date(7))
+    func testAnEventIsKeptOnEveryDayItCovers() {
+        let events = [
+            Event(id: "BEFORE", start: date(4), hours: 72),
+            Event(id: "OVERNIGHT", start: date(7, 23), hours: 2),
+            Event(id: "TO MIDNIGHT", start: date(8, 22), hours: 2)
+        ]
+        let cache = cache(storing: events, in: days(6, 4), at: date(7))
 
-        XCTAssertEqual(cache.allEvents, [])
+        XCTAssertEqual(cache.days[date(6)]?.events.map(\.id), ["BEFORE"])
+        XCTAssertEqual(cache.days[date(7)]?.events.map(\.id), ["OVERNIGHT"])
+        XCTAssertEqual(cache.days[date(8)]?.events.map(\.id), ["OVERNIGHT", "TO MIDNIGHT"])
+        XCTAssertEqual(cache.days[date(9)]?.events, [])
+    }
+
+    func testAnEventWithoutALengthShowsOnlyWhereItStarts() {
+        let cache = cache(storing: [Event(id: "POINT", start: date(7), hours: 0)], in: days(6, 2), at: date(7))
+
+        XCTAssertEqual(cache.days[date(6)]?.events, [])
+        XCTAssertEqual(cache.days[date(7)]?.events.map(\.id), ["POINT"])
     }
 
     func testRefetchReplacesTheDayButKeepsWhenItWasShown() {
         let shown = date(7, 9)
         var cache = cache(storing: [Event(id: "OLD", start: date(10, 9))], in: days(10, 1), at: shown)
         cache.store([Event(id: "NEW", start: date(10, 9))], in: days(10, 1), calendar: calendar,
-                    now: date(7, 10), startDate: \.start)
+                    now: date(7, 10), startDate: \.start, endDate: \.end)
 
         XCTAssertEqual(cache.days[date(10)]?.events.map(\.id), ["NEW"])
         XCTAssertEqual(cache.days[date(10)]?.lastShown, shown)
@@ -143,8 +161,8 @@ final class TimelineEventCacheTests: XCTestCase {
     func testEvictionDropsTheLeastRecentlyShownPastCapacity() {
         let now = date(7, 9)
         var cache = Cache()
-        cache.store([], in: days(1, 2), calendar: calendar, now: now.addingTimeInterval(-60), startDate: \.start)
-        cache.store([], in: days(3, Cache.capacity - 1), calendar: calendar, now: now, startDate: \.start)
+        cache.store([], in: days(1, 2), calendar: calendar, now: now.addingTimeInterval(-60), startDate: \.start, endDate: \.end)
+        cache.store([], in: days(3, Cache.capacity - 1), calendar: calendar, now: now, startDate: \.start, endDate: \.end)
         cache.markShown(days(1, 1), calendar: calendar, now: now)
         cache.evict(now: now, keeping: [], calendar: calendar)
 

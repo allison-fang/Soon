@@ -240,7 +240,7 @@ If you are tempted to "just trigger a refresh from over here" — call `calendar
 
 ### Timeline days outside the refresh window
 
-The refresh fetches only the refresh window (today, or today and tomorrow), which drives notifications and the next meeting. Any other day the timeline shows is fetched through `CalendarSync.fetchEvents(in:)` and kept in `AppState.timelineEvents`, a `TimelineEventCache` keyed by day; it never reaches notifications or the next meeting. A week fetch fills each of its seven days.
+The refresh fetches only the refresh window (today, or today and tomorrow), which drives notifications and the next meeting. Any other day the timeline shows is fetched through `CalendarSync.fetchEvents(in:)` and kept in `AppState.timelineEvents`, a `TimelineEventCache` keyed by day; it never reaches notifications or the next meeting. A week fetch fills each of its seven days. An event is kept on every day it covers: an all-day event becomes one bar across its days in week view, and an overnight event has a card on each day.
 
 - **Shown at once, reloaded behind.** A cached day shows immediately and is fetched again only when missing, stale or fetched more than a minute ago. After the shown range loads, the ranges ‹ and › reach next are prefetched.
 - **Kept warm.** Every refresh reloads the shown range and this week, timeline open or not. Other cached days are marked stale and reload when next shown.

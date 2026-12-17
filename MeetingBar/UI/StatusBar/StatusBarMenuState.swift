@@ -182,7 +182,8 @@ extension StatusBarMenuState {
     }
 
     /// Days in the refresh window show the refreshed events; any other day
-    /// shows what the timeline fetched for it, and is loading until then.
+    /// shows what the timeline fetched for it, and is loading until then. An
+    /// event over several days is listed once.
     private static func eventsShown(
         in interval: DateInterval,
         appState: AppState,
@@ -194,15 +195,18 @@ extension StatusBarMenuState {
         let timeline = appState.timelineEvents
         var events: [MBEvent] = []
         var isComplete = true
-        for start in interval.dayStarts(calendar: calendar) {
-            if window.start <= start, start < window.end {
-                let end = calendar.date(byAdding: .day, value: 1, to: start) ?? window.end
-                events += appState.events.filter { start <= $0.startDate && $0.startDate < end }
-            } else if let day = timeline.cache.day(starting: start, now: now) {
-                events += day.events
+        var listed: Set<String> = []
+        for day in interval.days(calendar: calendar) {
+            let dayEvents: [MBEvent]
+            if window.start <= day.start, day.start < window.end {
+                dayEvents = appState.events.filter { day.shows(from: $0.startDate, to: $0.endDate) }
+            } else if let cached = timeline.cache.day(starting: day.start, now: now) {
+                dayEvents = cached.events
             } else {
                 isComplete = false
+                continue
             }
+            events += dayEvents.filter { listed.insert($0.id).inserted }
         }
         let status: TimelineDayStatus = timeline.failedRange == interval ? .failed : isComplete ? .loaded : .loading
         return (events, status)

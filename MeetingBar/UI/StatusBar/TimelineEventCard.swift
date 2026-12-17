@@ -241,6 +241,8 @@ struct TimelineEventCard: View {
     /// Clicked, so its details stay open: the card grows and takes a shadow.
     let isSelected: Bool
     var visibility = TimelineCardVisibility()
+    /// Set when the card scrolls under a pinned header this tall.
+    var headerHeight: CGFloat?
     let onJoin: () -> Void
     let onClick: () -> Void
     let onHover: (Bool) -> Void
@@ -308,7 +310,9 @@ struct TimelineEventCard: View {
             .animation(.easeOut(duration: 0.15), value: isRaised)
             .contentShape(RoundedRectangle(cornerRadius: metrics.cardCornerRadius))
             .onTapGesture(perform: onClick)
-            .background(TimelineAnchor(onHover: onHover, cursor: .pointingHand, register: registerAnchor))
+            .background(TimelineAnchor(
+                onHover: onHover, cursor: .pointingHand, headerHeight: headerHeight, register: registerAnchor
+            ))
             .accessibilityElement(children: .combine)
             .accessibilityLabel(TimelineEventAccessibility.label(for: event))
             .accessibilityAddTraits(event.canJoin ? .isButton : [])
@@ -490,6 +494,7 @@ enum TimelineEventAccessibility {
 struct TimelineAnchor: NSViewRepresentable {
     var onHover: ((Bool) -> Void)?
     var cursor: NSCursor?
+    var headerHeight: CGFloat?
     var register: (TimelineAnchorView) -> Void = { _ in }
 
     func makeNSView(context _: Context) -> TimelineAnchorView {
@@ -499,6 +504,7 @@ struct TimelineAnchor: NSViewRepresentable {
     func updateNSView(_ view: TimelineAnchorView, context _: Context) {
         view.onHover = onHover
         view.cursor = cursor
+        view.headerHeight = headerHeight
         register(view)
     }
 }
@@ -506,7 +512,10 @@ struct TimelineAnchor: NSViewRepresentable {
 final class TimelineAnchorView: NSView {
     var onHover: ((Bool) -> Void)?
     var cursor: NSCursor?
+    /// Set when this view scrolls under a pinned header this tall.
+    var headerHeight: CGFloat?
     private var trackingArea: NSTrackingArea?
+    private var isHovered = false
 
     var screenFrame: NSRect? {
         window?.convertToScreen(convert(bounds, to: nil))
@@ -550,22 +559,48 @@ final class TimelineAnchorView: NSView {
 
     override func hitTest(_: NSPoint) -> NSView? { nil }
 
-    override func mouseEntered(with _: NSEvent) {
-        cursor?.set()
-        onHover?(true)
+    override func mouseEntered(with event: NSEvent) {
+        pointerMoved(with: event)
     }
 
     /// The hosting view underneath resets the cursor as the mouse moves.
-    override func mouseMoved(with _: NSEvent) {
-        cursor?.set()
+    override func mouseMoved(with event: NSEvent) {
+        pointerMoved(with: event)
     }
 
     override func mouseExited(with _: NSEvent) {
+        endHover()
+    }
+
+    private func pointerMoved(with event: NSEvent) {
+        guard !isCovered(at: event.locationInWindow) else {
+            endHover()
+            return
+        }
+        cursor?.set()
+        guard !isHovered else { return }
+        isHovered = true
+        onHover?(true)
+    }
+
+    private func endHover() {
+        guard isHovered else { return }
+        isHovered = false
         if cursor != nil { NSCursor.arrow.set() }
         onHover?(false)
     }
 
+    /// Tracking areas ignore what is drawn over them: the header and the bars
+    /// that float over the timeline.
+    private func isCovered(at point: NSPoint) -> Bool {
+        guard let headerHeight, let scrollView = enclosingScrollView else { return false }
+        let frame = scrollView.convert(scrollView.bounds, to: nil)
+        let insets = scrollView.contentInsets
+        return point.y > frame.maxY - insets.top - headerHeight || point.y < frame.minY + insets.bottom
+    }
+
     override func cursorUpdate(with event: NSEvent) {
+        guard !isCovered(at: event.locationInWindow) else { return }
         if let cursor {
             cursor.set()
         } else {

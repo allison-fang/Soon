@@ -61,6 +61,16 @@ struct TimelineAlternateLink: Identifiable, Equatable {
 struct TimelinePlacedEvent: Identifiable, Equatable {
     let event: TimelineEventPresentation
     let placement: TimelinePlacement
+    /// An overnight event has a card on each day. The first one shown has the
+    /// event's own id, so finding the event finds that card.
+    let cardID: String
+
+    var id: String { event.id }
+}
+
+struct TimelinePlacedAllDayBar: Identifiable, Equatable {
+    let event: TimelineEventPresentation
+    let placement: TimelineAllDayBar
 
     var id: String { event.id }
 }
@@ -123,6 +133,8 @@ struct StatusBarPopoverPresentation: Equatable {
     var includesToday = true
     var notice: StatusBarNotice?
     var days: [TimelineDayPresentation] = []
+    /// The week's all-day events, each once; a day view lists its own.
+    var allDayBars: [TimelinePlacedAllDayBar] = []
     var lastUpdatedText: String?
     var updateAvailableText: String?
     var calendarApp: TimelineCalendarApp = .calendar
@@ -135,17 +147,35 @@ struct StatusBarPopoverPresentation: Equatable {
 
     /// Display order, used for arrow-key navigation: skips collapsed all-day events.
     var visibleEvents: [TimelineEventPresentation] {
-        days.flatMap { day in
-            day.allDayEvents.prefix(allDayRows(day).cardCount) + day.timedEvents.map(\.event)
+        var seen: Set<String> = []
+        let bars = visibleAllDayBars
+        return days.enumerated().flatMap { index, day in
+            let allDay = mode == .week
+                ? bars.filter { $0.placement.columns.lowerBound == index }.map(\.event)
+                : Array(day.allDayEvents.prefix(allDayRows(day).cardCount))
+            return allDay + day.timedEvents.map(\.event)
         }
+        .filter { seen.insert($0.id).inserted }
     }
 
     func allDayRows(_ day: TimelineDayPresentation) -> TimelineAllDayRows {
         TimelineAllDayRows(eventCount: day.allDayEvents.count, isExpanded: allDayExpanded)
     }
 
+    var allDayBarRows: TimelineAllDayBarRows {
+        TimelineAllDayBarRows(bars: allDayBars.map(\.placement), dayCount: days.count, isExpanded: allDayExpanded)
+    }
+
+    var visibleAllDayBars: [TimelinePlacedAllDayBar] {
+        let hidden = allDayBarRows.hiddenIDs
+        return allDayBars.filter { !hidden.contains($0.id) }
+    }
+
     var canCollapseAllDay: Bool {
-        days.contains { TimelineAllDayRows.canCollapse(eventCount: $0.allDayEvents.count) }
+        let rows = mode == .week
+            ? TimelineLayout.laneCount(allDayBars.map(\.placement))
+            : days.map(\.allDayEvents.count).max() ?? 0
+        return TimelineAllDayRows.canCollapse(eventCount: rows)
     }
 
     var timelineHeight: Double {
@@ -193,13 +223,15 @@ struct StatusBarPopoverPresenter {
         case .day:
             presentation.days.append(day(start: state.day, events: state.dayEvents))
         case .week:
-            presentation.days = state.range.dayStarts(calendar: calendar).map { start in
+            let days = state.range.days(calendar: calendar)
+            presentation.days = days.map { interval in
                 day(
-                    start: start,
-                    events: state.dayEvents.filter { calendar.isDate($0.startDate, inSameDayAs: start) },
+                    start: interval.start,
+                    events: state.dayEvents.filter { interval.shows(from: $0.startDate, to: $0.endDate) },
                     inWeek: true
                 )
             }
+            presentation.allDayBars = allDayBars(in: days)
         }
         return presentation
     }
@@ -319,7 +351,9 @@ struct StatusBarPopoverPresenter {
         let placed = window.map { window in
             TimelineLayout.placements(for: layoutEvents, in: window).compactMap { placement in
                 timed.first { $0.id == placement.id }.map {
-                    TimelinePlacedEvent(event: event($0), placement: placement)
+                    TimelinePlacedEvent(
+                        event: event($0), placement: placement, cardID: cardID(for: $0, on: start)
+                    )
                 }
             }
         } ?? []
@@ -338,6 +372,24 @@ struct StatusBarPopoverPresenter {
             now: window.flatMap(nowIndicator),
             emptyMessage: visible.isEmpty && !inWeek ? emptyMessage(start: start, isToday: isToday) : nil
         )
+    }
+
+    private func allDayBars(in days: [DateInterval]) -> [TimelinePlacedAllDayBar] {
+        let events = state.dayEvents
+            .filter { $0.isAllDay && shouldRender($0) }
+            .sorted { $0.startDate < $1.startDate }
+        let bars = TimelineLayout.allDayBars(
+            for: events.map { TimelineLayoutEvent(id: $0.id, start: $0.startDate, end: $0.endDate) },
+            in: days
+        )
+        return bars.compactMap { bar in
+            events.first { $0.id == bar.id }.map { TimelinePlacedAllDayBar(event: event($0), placement: bar) }
+        }
+    }
+
+    private func cardID(for event: MBEvent, on day: Date) -> String {
+        guard event.startDate < day, day > state.range.start else { return event.id }
+        return "\(event.id)@\(Int(day.timeIntervalSince1970))"
     }
 
     private var scale: TimelineScale {
