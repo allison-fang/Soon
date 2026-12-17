@@ -404,7 +404,9 @@ struct EventDetailsView: View {
                   let lower = AttributedString.Index(stringRange.lowerBound, within: attributed),
                   let upper = AttributedString.Index(stringRange.upperBound, within: attributed)
             else { return }
-            attributed[lower ..< upper].link = url
+            attributed[lower ..< upper].link = GoogleAccountLink.isMeet(url)
+                ? GoogleAccountLink.url(url, openingAs: mbEvent.googleAccount)
+                : url
         }
         return Text(attributed)
     }

@@ -81,6 +81,18 @@ struct AppState: Equatable {
     func nextEvent(settings: EventSelectionSettings, now: Date, linkRequired: Bool = false) -> MBEvent? {
         events.nextEvent(settings: settings, linkRequired: linkRequired, now: now)
     }
+
+    /// Google Calendar's home page, under one of the connected accounts.
+    var googleCalendarURL: URL {
+        let selected = Set(selectedCalendarIDs)
+        return GoogleAccountLink.url(
+            Links.googleCalendar,
+            openingAs: GoogleCalendarHomePolicy.account(
+                connected: providerHealth.accounts.compactMap(\.email),
+                showing: calendars.filter { selected.contains($0.id) }.compactMap(\.email)
+            )
+        )
+    }
 }
 
 /// Events fetched for days the timeline shows outside the refresh window.

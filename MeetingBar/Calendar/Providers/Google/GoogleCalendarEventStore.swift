@@ -851,6 +851,10 @@ final class GCEventStore: NSObject,
             // Web link to the event in Google Calendar; used for "Open in
             // Calendar" since `ical://ekevent/<google-id>` is not valid.
             let calendarOpenURL = (item["htmlLink"] as? String).flatMap(URL.init(string:))
+                .map { GoogleAccountLink.url($0, openingAs: calendar.email) }
+
+            let sourceURL = ((item["source"] as? [String: Any])?["url"] as? String).flatMap(URL.init(string:))
+                .map { GoogleAccountLink.isGoogle($0) ? GoogleAccountLink.url($0, openingAs: calendar.email) : $0 }
 
             var event = MBEvent(
                 id: eventID,
@@ -871,7 +875,8 @@ final class GCEventStore: NSObject,
                 calendar: calendar,
                 color: GoogleEventColors.color(forColorID: item["colorId"] as? String),
                 kind: kind(of: item["eventType"] as? String),
-                sourceURL: ((item["source"] as? [String: Any])?["url"] as? String).flatMap(URL.init(string:))
+                sourceURL: sourceURL,
+                googleAccount: calendar.email
             )
             event.canRespond = canRespond(to: event)
             event.recurrenceSeries = (item["recurringEventId"] as? String).map {

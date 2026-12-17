@@ -115,6 +115,10 @@ public struct MBEvent: Identifiable, Hashable, Sendable {
     /// `htmlLink` when available. `nil` when the source has no usable URL, in
     /// which case the "Open in Calendar" menu action is hidden.
     public let calendarOpenURL: URL?
+    /// The connected Google account this event came through. On a shared
+    /// calendar, the attendee marked as the current user is the calendar's
+    /// owner, so only this says who is signed in. `nil` for EventKit.
+    public let googleAccount: String?
     public let kind: MBEventKind
     /// The email a Gmail-created event came from, when the provider shares it.
     public let sourceURL: URL?
@@ -152,7 +156,8 @@ public struct MBEvent: Identifiable, Hashable, Sendable {
          calendar: MBCalendar,
          color: NSColor? = nil,
          kind: MBEventKind = .regular,
-         sourceURL: URL? = nil) {
+         sourceURL: URL? = nil,
+         googleAccount: String? = nil) {
         self.calendar = calendar
         self.color = color
         self.kind = kind
@@ -178,6 +183,7 @@ public struct MBEvent: Identifiable, Hashable, Sendable {
         self.url = url
         self.conferenceURL = conferenceURL
         self.calendarOpenURL = calendarOpenURL
+        self.googleAccount = googleAccount
 
         self.organizer = organizer
         self.attendees = attendees
@@ -196,7 +202,7 @@ public struct MBEvent: Identifiable, Hashable, Sendable {
             eventURL: url,
             notes: notes,
             calendarEmail: calendar.email,
-            currentUserEmail: currentUser?.email
+            currentUserEmail: googleAccount ?? currentUser?.email
         )
         meetingLinkCandidate = meetingLinkCandidates.first
         alternateMeetingLinkCandidates = Array(meetingLinkCandidates.dropFirst())

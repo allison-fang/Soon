@@ -102,6 +102,7 @@ MeetingBar/                         (~76 .swift files)
 ├── Meetings/                       — meeting URL detection, opening, services catalog
 │   ├── MeetingProvider.swift       — struct + static all (single source of provider metadata) [SPM]
 │   ├── MeetingServices.swift       — enum extensions: localization, icons, opening
+│   ├── GoogleAccountLink.swift     — names the Google account a Meet or Calendar link opens under [SPM]
 │   ├── MeetingLinkDetector.swift   — MeetingServices enum + MeetingLink + helpers + Candidate + OpeningPolicy [SPM]
 │   ├── MeetingOpener.swift         — opens URL + per-provider OpenStrategy structs
 │   └── MeetingOpenPreferencesMigration.swift — migrates old per-provider browser prefs
@@ -316,6 +317,8 @@ providerConferenceData  (Google conferenceData.entryPoints)
 
 Within one source, candidates are ranked by service tier (known conferencing services beat content links like YouTube/Vimeo, which beat generic catch-alls, which beat untagged links), then by the order services first appear in the field, and finally — between links of the same service — the longer URL wins so a Zoom link keeps its `?pwd=` token. The chosen candidate becomes `MBEvent.meetingLinkCandidate`; the rest stay as `MBEvent.alternateMeetingLinkCandidates` so the menu can offer "join with another link".
 
+Google links name the account they open under with `authuser=<email>` (`GoogleAccountLink`). For Google events that is always `MBEvent.googleAccount`, the connected account the event came through: on a shared calendar, the attendee marked as the current user is the calendar's owner. The timeline's Google Calendar button uses the first connected account with a calendar showing (`GoogleCalendarHomePolicy`).
+
 **Do not put link-choosing logic in `MBEvent.init`.** Models are data; the detector is a policy.
 
 ---
@@ -437,6 +440,7 @@ Touching these requires extra care, tests around behavior, and a focused PR:
 - `Calendar/Providers/Google/GoogleCalendarEventStore.swift`
 - `Calendar/Providers/EventKit/EventKitEventStore.swift`
 - `Notifications/NotificationScheduler.swift`
+- `Meetings/GoogleAccountLink.swift`
 - `Meetings/MeetingLinkDetector.swift`
 - `Meetings/MeetingServices.swift`
 

@@ -414,9 +414,10 @@ final class StatusBarItemController {
                 url.openInDefaultBrowser()
             },
             openCalendarApp: { [weak self] app in
-                self?.popover.close()
+                guard let self else { return }
+                popover.close()
                 switch app {
-                case .googleCalendar: Links.googleCalendar.openInDefaultBrowser()
+                case .googleCalendar: dependencies.appState().googleCalendarURL.openInDefaultBrowser()
                 case .calendar: openApplication(bundleIdentifier: "com.apple.iCal")
                 }
             },

@@ -43,6 +43,7 @@ let package = Package(
                 "Calendar/Providers/Google/GoogleAccountPolicy.swift",
                 "Calendar/Providers/EventKit/EventKitSourceSelectionPolicy.swift",
                 // Meetings
+                "Meetings/GoogleAccountLink.swift",
                 "Meetings/MeetingLinkDetector.swift",
                 "Meetings/MeetingProvider.swift",
                 // UI/StatusBar
