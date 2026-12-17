@@ -156,7 +156,76 @@ struct TimelineAllDayRows: Equatable {
     }
 }
 
+/// An all-day event in the week header: one bar over every day it covers.
+struct TimelineAllDayBar: Equatable {
+    let id: String
+    let columns: Range<Int>
+    let lane: Int
+}
+
+/// The week's all-day area. Collapsed, a bar hides on all its days when any of
+/// them needs its second row to count the events that don't fit.
+struct TimelineAllDayBarRows: Equatable {
+    let hiddenIDs: Set<String>
+    /// The number on each day's "N more" row, or 0 for no such row.
+    let moreCounts: [Int]
+    let rows: Int
+    /// Every lane's worth, of which `rows` fit without scrolling.
+    let contentRows: Int
+
+    var scrolls: Bool { contentRows > rows }
+
+    init(bars: [TimelineAllDayBar], dayCount: Int, isExpanded: Bool) {
+        let lanes = TimelineLayout.laneCount(bars)
+        guard !isExpanded, TimelineAllDayRows.canCollapse(eventCount: lanes) else {
+            hiddenIDs = []
+            moreCounts = Array(repeating: 0, count: dayCount)
+            rows = isExpanded ? min(lanes, TimelineAllDayRows.expandedRows) : lanes
+            contentRows = lanes
+            return
+        }
+        let moreRow = TimelineAllDayRows.collapsedRows - 1
+        let overflowing = bars.filter { $0.lane > moreRow }
+        let crowded = Set(overflowing.flatMap(\.columns))
+        let hidden = overflowing + bars.filter { $0.lane == moreRow && !crowded.isDisjoint(with: $0.columns) }
+        hiddenIDs = Set(hidden.map(\.id))
+        moreCounts = (0 ..< dayCount).map { day in hidden.filter { $0.columns.contains(day) }.count }
+        rows = TimelineAllDayRows.collapsedRows
+        contentRows = rows
+    }
+}
+
 enum TimelineLayout {
+    /// Stacks all-day events in the fewest lanes, longer ones on top, so each
+    /// stays on one line across its days.
+    static func allDayBars(for events: [TimelineLayoutEvent], in days: [DateInterval]) -> [TimelineAllDayBar] {
+        let spans = events.enumerated().compactMap { index, event -> (index: Int, id: String, columns: Range<Int>)? in
+            let covered = days.indices.filter { days[$0].shows(from: event.start, to: event.end) }
+            guard let first = covered.first, let last = covered.last else { return nil }
+            return (index, event.id, first ..< last + 1)
+        }
+        .sorted {
+            if $0.columns.lowerBound != $1.columns.lowerBound { return $0.columns.lowerBound < $1.columns.lowerBound }
+            if $0.columns.count != $1.columns.count { return $0.columns.count > $1.columns.count }
+            return $0.index < $1.index
+        }
+
+        var laneEnds: [Int] = []
+        return spans.map { span in
+            let lane = laneEnds.firstIndex { $0 <= span.columns.lowerBound } ?? laneEnds.count
+            if lane == laneEnds.count {
+                laneEnds.append(span.columns.upperBound)
+            } else {
+                laneEnds[lane] = span.columns.upperBound
+            }
+            return TimelineAllDayBar(id: span.id, columns: span.columns, lane: lane)
+        }
+    }
+
+    static func laneCount(_ bars: [TimelineAllDayBar]) -> Int {
+        bars.map { $0.lane + 1 }.max() ?? 0
+    }
+
     static func hourTicks(in window: TimelineWindow, calendar: Calendar) -> [Date] {
         var ticks: [Date] = []
         var tick = hourFloor(window.start, calendar: calendar)

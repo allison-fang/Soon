@@ -88,12 +88,14 @@ final class StatusBarPopoverController {
     private var hostingView: NSView?
     private var detailsPanel: StatusBarPanel?
     private var detailsEvent: TimelineEventPresentation?
+    /// The card the details sit beside.
+    private var detailsCardID: String?
     /// Set by clicking a card: its details stay open while the pointer moves
     /// elsewhere, until a click away or on the same card.
     private var pinnedEventID: String? {
         didSet { model.pinnedEventID = pinnedEventID }
     }
-    private var hoveredEventID: String?
+    private var hoveredCard: TimelineCardKey?
     private var responseDraft: EventResponseDraft?
     private var pendingDetailsChange: DispatchWorkItem?
     /// When the popover last closed, by the event clock.
@@ -110,11 +112,11 @@ final class StatusBarPopoverController {
     private let metrics = TimelineMetrics()
 
     init() {
-        model.onEventHover = { [weak self] id, isHovering in
-            self?.eventHoverChanged(id: id, isHovering: isHovering)
+        model.onEventHover = { [weak self] card, isHovering in
+            self?.eventHoverChanged(card, isHovering: isHovering)
         }
-        model.onEventClick = { [weak self] id in
-            self?.eventClicked(id: id)
+        model.onEventClick = { [weak self] card in
+            self?.eventClicked(card)
         }
         model.onZoom = { Defaults[.timelineZoom] = $0 }
         model.onAllDayExpanded = { Defaults[.timelineAllDayExpanded] = $0 }
@@ -183,7 +185,7 @@ final class StatusBarPopoverController {
         self.panel = nil
         closeTime = ProcessInfo.processInfo.systemUptime
         hostingView = nil
-        hoveredEventID = nil
+        hoveredCard = nil
         model.hoveredEventID = nil
         model.highlightedEventID = nil
         model.removeAllAnchors()
@@ -351,21 +353,18 @@ final class StatusBarPopoverController {
 
     // MARK: - Details
 
-    private func eventHoverChanged(id: String, isHovering: Bool) {
-        guard isHovering != (hoveredEventID == id) else { return }
-        if isHovering {
-            hoveredEventID = id
-        } else if hoveredEventID == id {
-            hoveredEventID = nil
-        }
-        model.hoveredEventID = hoveredEventID
+    private func eventHoverChanged(_ card: TimelineCardKey, isHovering: Bool) {
+        guard isHovering != (hoveredCard == card) else { return }
+        let id = card.eventID
+        hoveredCard = isHovering ? card : nil
+        model.hoveredEventID = hoveredCard?.eventID
         guard pinnedEventID == nil else { return }
 
         if isHovering {
             model.highlightedEventID = id
             let delay = detailsPanel == nil ? Self.showDetailsDelay : Self.switchDetailsDelay
             scheduleDetailsChange(after: delay) { [weak self] in
-                self?.showDetails(eventID: id)
+                self?.showDetails(eventID: id, cardID: card.cardID)
             }
         } else if model.highlightedEventID == id {
             scheduleDetailsChange(after: Self.hideDetailsDelay) { [weak self] in
@@ -375,14 +374,15 @@ final class StatusBarPopoverController {
         }
     }
 
-    private func eventClicked(id: String) {
+    private func eventClicked(_ card: TimelineCardKey) {
+        let id = card.eventID
         pendingDetailsChange?.cancel()
         if pinnedEventID == id {
             hideDetails()
             return
         }
         model.highlightedEventID = id
-        showDetails(eventID: id)
+        showDetails(eventID: id, cardID: card.cardID)
         if detailsEvent?.id == id {
             pinnedEventID = id
         }
@@ -391,7 +391,7 @@ final class StatusBarPopoverController {
     /// Card clicks pin or unpin themselves; any other click in the timeline
     /// lets go.
     private func unpinOnClickAway() {
-        guard pinnedEventID != nil, hoveredEventID == nil else { return }
+        guard pinnedEventID != nil, hoveredCard == nil else { return }
         hideDetails()
         model.highlightedEventID = nil
     }
@@ -425,15 +425,16 @@ final class StatusBarPopoverController {
         }
         // The clock ticks while the panel is read; rebuilding it would reset its scroll.
         if event != detailsEvent {
-            showDetails(eventID: event.id)
+            showDetails(eventID: event.id, cardID: detailsCardID)
         }
     }
 
-    private func showDetails(eventID: String) {
+    private func showDetails(eventID: String, cardID: String? = nil) {
+        let cardID = cardID ?? eventID
         guard let panel,
               let screen = currentScreen,
               let event = model.presentation.events.first(where: { $0.id == eventID }),
-              let anchor = model.anchor(id: eventID)?.screenFrame
+              let anchor = (model.anchor(id: cardID) ?? model.anchor(id: eventID))?.screenFrame
         else { return }
         model.actions.loadDetails(event.event)
 
@@ -449,7 +450,7 @@ final class StatusBarPopoverController {
             visibility: model.presentation.detailsVisibility,
             responseDraft: responseDraft,
             onResponseDraftChange: { [weak self] draft in
-                self?.responseDraftChanged(draft, eventID: eventID)
+                self?.responseDraftChanged(draft, eventID: eventID, cardID: cardID)
             }
         )
         let fitted = content.fitted(
@@ -475,6 +476,7 @@ final class StatusBarPopoverController {
         details.invalidateShadow()
         details.orderFront(nil)
         detailsEvent = event
+        detailsCardID = cardID
     }
 
     /// Scrolls to an event and pins its details, as a click on its card would.
@@ -504,13 +506,13 @@ final class StatusBarPopoverController {
 
     /// The card resizes the panel, so it is rebuilt and refitted. An open
     /// card pins the details, so moving the pointer away can't lose it.
-    private func responseDraftChanged(_ draft: EventResponseDraft?, eventID: String) {
+    private func responseDraftChanged(_ draft: EventResponseDraft?, eventID: String, cardID: String?) {
         pendingDetailsChange?.cancel()
         responseDraft = draft
         if draft != nil {
             pinnedEventID = eventID
         }
-        showDetails(eventID: eventID)
+        showDetails(eventID: eventID, cardID: cardID)
     }
 
     private func makeDetailsPanel() -> StatusBarPanel {
@@ -523,6 +525,7 @@ final class StatusBarPopoverController {
         detailsPanel?.orderOut(nil)
         detailsPanel = nil
         detailsEvent = nil
+        detailsCardID = nil
         pinnedEventID = nil
         responseDraft = nil
     }
@@ -543,7 +546,7 @@ final class StatusBarPopoverController {
             model.actions.showNext()
         case StatusBarPopoverKey.escape:
             if let eventID = responseDraft?.eventID {
-                responseDraftChanged(nil, eventID: eventID)
+                responseDraftChanged(nil, eventID: eventID, cardID: detailsCardID)
             } else {
                 close()
             }

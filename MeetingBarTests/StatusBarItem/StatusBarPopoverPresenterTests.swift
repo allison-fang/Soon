@@ -100,7 +100,9 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
 
     private func cached(_ events: [MBEvent], in range: DateInterval) -> TimelineEvents {
         var timeline = TimelineEvents()
-        timeline.cache.store(events, in: range, calendar: .current, now: now, startDate: \.startDate)
+        timeline.cache.store(
+            events, in: range, calendar: .current, now: now, startDate: \.startDate, endDate: \.endDate
+        )
         return timeline
     }
 
@@ -380,6 +382,96 @@ final class StatusBarPopoverPresenterTests: BaseTestCase {
         XCTAssertEqual(result.days.count, 7)
         XCTAssertEqual(try XCTUnwrap(result.days.first(where: \.isToday)).timedEvents.map(\.id), ["TODAY"])
         XCTAssertTrue(result.days.filter { !$0.isToday }.allSatisfy(\.timedEvents.isEmpty))
+    }
+
+    // MARK: Events over several days
+
+    private func allDay(_ id: String, from first: Int, days: Int) -> MBEvent {
+        let noon = Calendar.current.date(byAdding: .day, value: first, to: now)!
+        let start = Calendar.current.startOfDay(for: noon)
+        let end = Calendar.current.date(byAdding: .day, value: days, to: start)!
+        return meeting(
+            id: id,
+            startingIn: start.timeIntervalSince(now),
+            duration: end.timeIntervalSince(start),
+            isAllDay: true
+        )
+    }
+
+    private func overnight(_ id: String, endingOnDay day: Int) -> MBEvent {
+        let end = Calendar.current.date(byAdding: .day, value: day, to: now)!.addingTimeInterval(-11 * 3600)
+        return meeting(id: id, startingIn: end.timeIntervalSince(now) - 7200, duration: 7200)
+    }
+
+    func testTodayShowsAnAllDayEventThatBeganEarlier() throws {
+        let day = try XCTUnwrap(presentation([allDay("TRIP", from: -2, days: 4)]).days.first)
+
+        XCTAssertEqual(day.allDayEvents.map(\.id), ["TRIP"])
+    }
+
+    func testAnAllDayEventDoesNotSpillOntoTheDayAfterItEnds() throws {
+        let day = try XCTUnwrap(presentation([allDay("TRIP", from: -2, days: 2)]).days.first)
+
+        XCTAssertTrue(day.allDayEvents.isEmpty)
+    }
+
+    func testABrowsedDayShowsAnAllDayEventThatBeganEarlier() throws {
+        let later = TimelineDay.today.stepped(by: 5, now: now, calendar: .current)
+        let timeline = cached([allDay("TRIP", from: 3, days: 4)], in: dayInterval(later))
+
+        let day = try XCTUnwrap(presentation([], day: later, timelineEvents: timeline).days.first)
+        XCTAssertEqual(day.allDayEvents.map(\.id), ["TRIP"])
+    }
+
+    func testAWeekShowsAnAllDayEventOnEachOfItsDays() throws {
+        let nextWeek = TimelineDay.today.stepped(by: 7, now: now, calendar: .current)
+        let range = weekRange(nextWeek)
+        let first = try XCTUnwrap(Calendar.current.dateComponents([.day], from: dayInterval(.today).start, to: range.start).day)
+        let timeline = cached(
+            [allDay("BEFORE", from: first - 3, days: 5), allDay("MID", from: first + 1, days: 3)], in: range
+        )
+
+        let days = presentation([], settings: weekSettings, day: nextWeek, timelineEvents: timeline).days
+        XCTAssertEqual(
+            days.map { Set($0.allDayEvents.map(\.id)) },
+            [["BEFORE"], ["BEFORE", "MID"], ["MID"], ["MID"], [], [], []]
+        )
+    }
+
+    func testArrowKeysReachEachEventOfAWeekOnceAndSkipHiddenBars() throws {
+        let nextWeek = TimelineDay.today.stepped(by: 7, now: now, calendar: .current)
+        let range = weekRange(nextWeek)
+        let first = try XCTUnwrap(Calendar.current.dateComponents([.day], from: dayInterval(.today).start, to: range.start).day)
+        let timeline = cached([
+            allDay("LONG", from: first, days: 4), allDay("MID", from: first + 1, days: 2),
+            allDay("SHORT", from: first + 1, days: 1), overnight("LATE", endingOnDay: first + 2)
+        ], in: range)
+        var settings = weekSettings
+
+        settings.menu.allDayExpanded = true
+        let expanded = presentation([], settings: settings, day: nextWeek, timelineEvents: timeline)
+        XCTAssertEqual(expanded.visibleEvents.map(\.id), ["LONG", "MID", "SHORT", "LATE"])
+        settings.menu.allDayExpanded = false
+        let collapsed = presentation([], settings: settings, day: nextWeek, timelineEvents: timeline)
+        XCTAssertEqual(collapsed.visibleEvents.map(\.id), ["LONG", "LATE"])
+        XCTAssertEqual(collapsed.allDayBarRows.moreCounts, [0, 2, 1, 0, 0, 0, 0])
+    }
+
+    func testAnOvernightEventShowsItsPartOfEachDay() throws {
+        let nextWeek = TimelineDay.today.stepped(by: 7, now: now, calendar: .current)
+        let range = weekRange(nextWeek)
+        let first = try XCTUnwrap(Calendar.current.dateComponents([.day], from: dayInterval(.today).start, to: range.start).day)
+        let timeline = cached([overnight("LATE", endingOnDay: first + 2)], in: range)
+
+        let days = presentation([], settings: weekSettings, day: nextWeek, timelineEvents: timeline).days
+        XCTAssertEqual(days.map { $0.timedEvents.map(\.event.id) }, [[], ["LATE"], ["LATE"], [], [], [], []])
+        XCTAssertEqual(days[1].timedEvents.map(\.cardID), ["LATE"])
+        XCTAssertNotEqual(days[2].timedEvents.map(\.cardID), ["LATE"])
+        let hour = TimelineScale.standard.hourHeight
+        let evening = try XCTUnwrap(days[1].timedEvents.first?.placement)
+        XCTAssertEqual([evening.top, evening.height], [23 * hour, hour])
+        let morning = try XCTUnwrap(days[2].timedEvents.first?.placement)
+        XCTAssertEqual([morning.top, morning.height], [0, hour])
     }
 
     // MARK: Browsing

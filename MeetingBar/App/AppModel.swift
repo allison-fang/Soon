@@ -728,7 +728,9 @@ final class AppModel: ObservableObject {
         guard !Task.isCancelled, generation == timelineGeneration else { throw CancellationError() }
         let calendar = environment.timelineCalendar()
         let now = environment.clock.now()
-        state.timelineEvents.cache.store(events, in: range, calendar: calendar, now: now, startDate: \.startDate)
+        state.timelineEvents.cache.store(
+            events, in: range, calendar: calendar, now: now, startDate: \.startDate, endDate: \.endDate
+        )
         state.timelineEvents.cache.evict(
             now: now,
             keeping: [state.timelineEvents.shown, thisWeek].compactMap { $0 },

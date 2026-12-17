@@ -43,24 +43,21 @@ struct TimelineEventCache<Event: Equatable>: Equatable {
         }
     }
 
-    /// Replaces every day of the range with the fetched events that start on it.
+    /// Replaces every day of the range with the fetched events that fall on it.
     mutating func store(
         _ events: [Event],
         in range: DateInterval,
         calendar: Calendar,
         now: Date,
-        startDate: (Event) -> Date
+        startDate: (Event) -> Date,
+        endDate: (Event) -> Date
     ) {
-        var fetched: [Date: [Event]] = [:]
-        for start in range.dayStarts(calendar: calendar) {
-            fetched[start] = []
-        }
-        for event in events {
-            let start = calendar.startOfDay(for: startDate(event))
-            fetched[start]?.append(event)
-        }
-        for (start, events) in fetched {
-            days[start] = Day(events: events, fetchedAt: now, lastShown: days[start]?.lastShown ?? now)
+        for day in range.days(calendar: calendar) {
+            days[day.start] = Day(
+                events: events.filter { day.shows(from: startDate($0), to: endDate($0)) },
+                fetchedAt: now,
+                lastShown: days[day.start]?.lastShown ?? now
+            )
         }
     }
 

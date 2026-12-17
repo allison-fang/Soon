@@ -80,6 +80,12 @@ extension TimelineDay {
 }
 
 extension DateInterval {
+    func days(calendar: Calendar) -> [DateInterval] {
+        dayStarts(calendar: calendar).map { start in
+            DateInterval(start: start, end: calendar.date(byAdding: .day, value: 1, to: start) ?? start)
+        }
+    }
+
     func dayStarts(calendar: Calendar) -> [Date] {
         var starts: [Date] = []
         var day = calendar.startOfDay(for: start)
@@ -103,6 +109,12 @@ extension EventSelectionPeriod {
 }
 
 extension DateInterval {
+    /// Whether an event shows in this range. Ends are exclusive, so one ending
+    /// at midnight stays off the next day; one without a length shows where it starts.
+    func shows(from eventStart: Date, to eventEnd: Date) -> Bool {
+        eventStart < end && (eventEnd > start || eventStart >= start)
+    }
+
     func encloses(_ other: DateInterval) -> Bool {
         start <= other.start && other.end <= end
     }
