@@ -11,6 +11,28 @@ Use [GitHub issues](https://github.com/allison-fang/Soon/issues) for public bugs
 * Tests or validation commands you ran
 * Any dependency, entitlement, signing, URL scheme, script, workflow, or base-localization changes
 
+## Pull Requests
+
+Soon is a fork, so `gh` targets `leits/MeetingBar` by default. Pass `--repo allison-fang/Soon` to every `gh` command.
+
+Branch from `master` and merge with a merge commit. Give each pull request exactly one label, since release notes are built from them:
+
+| Label | Use for | In release notes |
+| --- | --- | --- |
+| `enhancement` | A new or changed feature | Yes |
+| `bug` | A fix | Yes |
+| `internal` | Developer-only changes, such as SoonDev | No |
+| `documentation` | README and docs only | No |
+| `release` | Version bumps | No |
+
+Update the label if later commits change the scope.
+
+Never commit:
+
+* `XCConfig/DevTeamOverride.xcconfig`, which holds the Google credentials
+* `default.profraw`, `dist/` or other build output
+* Stray files under `MeetingBar/`. Xcode bundles everything in that folder into the app, committed or not.
+
 ## Bug Reports
 
 Good bug reports include:
@@ -73,7 +95,15 @@ Read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) before changing app flow, ca
 
 Direct app dependencies are Xcode Swift Package references pinned by `MeetingBar.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`. `Package.swift` defines the hostless `MeetingBarLogic` package used for fast policy tests. Do not update only `Package.resolved`; change the Xcode package requirement intentionally and review the resolved diff.
 
-Describe user-visible changes in the PR so they can go into [Soon's release notes](https://github.com/allison-fang/Soon/releases). Do not update an in-repository changelog for each contribution. Refer to [`docs/TESTING.md`](docs/TESTING.md) for choosing the appropriate test layer. For new source strings, update `MeetingBar/Resources /Localization /en.lproj/Localizable.strings` and run `make validate-strings`.
+Describe user-visible changes in the PR so they can go into [Soon's release notes](https://github.com/allison-fang/Soon/releases). Do not update an in-repository changelog for each contribution. Refer to [`docs/TESTING.md`](docs/TESTING.md) for choosing the appropriate test layer. For new source strings, update `MeetingBar/Resources /Localization /en.lproj/Localizable.strings`, add the key to every other language, and run `make validate-strings`. List machine-translated strings in the PR as unreviewed.
+
+### Style values
+
+There is no shared token file yet. Reuse these before adding a number to a view:
+
+* `MenuStyleConstants` in `MeetingBar/UI/StatusBar/StatusBarItemController.swift`: menu bar font and icon sizes
+* `MeetingBar/UI/StatusBar/TimelineLayout.swift`: timeline measurements
+* `MeetingBar/UI/StatusBar/TimelinePalette.swift`: timeline colours and contrast
 
 ## License
 
