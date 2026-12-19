@@ -95,6 +95,24 @@ The follow-up design for component/layer-aware checks is tracked in
 implemented, system-boundary exceptions are exceptional and release smoke is
 still required.
 
+`make test-logic` passes or fails on its test results. It can still end with "SwiftPM coverage is unavailable" from `coverage-logic-report`, depending on where SwiftPM put its build output.
+
+### Checking UI changes in SoonDev
+
+Check UI changes in SoonDev, the Debug build (bundle ID `com.allisonfang.Soon.debug`), never in the installed Soon in `/Applications`.
+
+1. Run `make build-quiet`, then open `build/DerivedData/Build/Products/Debug/SoonDev.app`.
+2. To open a URL in SoonDev, name the app: `open -a <path to SoonDev.app> "soon://…"`. A plain `open` goes to the installed Soon.
+3. Find the window ID with `CGWindowListCopyWindowInfo` (for example through `swift -e`), then capture only that window:
+
+   ```sh
+   screencapture -x -o -l<windowID> window.png
+   ```
+
+4. Crop to the part that changed: `sips -c <height> <width> --cropOffset <top> <left> window.png --out cropped.png`.
+
+Never use real calendar data in a screenshot that will be shared.
+
 ### README screenshots
 
 Run `make readme-screenshots` to re-render `docs/images/readme-screenshot.png`. `ReadmeScreenshotTests` renders the real popover and details views offscreen from the fictional events in `ReadmeScreenshotFixtures`, composes the light and dark renders on one background split by a slightly tilted line, and is skipped in normal runs. Never use real calendar data for these images.
