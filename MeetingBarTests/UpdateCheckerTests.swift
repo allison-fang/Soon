@@ -30,7 +30,7 @@ final class UpdateCheckerTests: BaseTestCase {
     /// Sleeps until the task is cancelled. `Task.sleep(nanoseconds: .max)`
     /// overflows its deadline on newer runtimes and returns at once.
     nonisolated private static func sleepUntilCancelled() async throws {
-        try await Task.sleep(for: .seconds(365 * 24 * 60 * 60))
+        try await Task.sleep(nanoseconds: 365 * 24 * 60 * 60 * NSEC_PER_SEC)
     }
 
     private let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
