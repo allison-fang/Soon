@@ -671,7 +671,7 @@ final class GCEventStore: NSObject,
         }
     }
 
-    private static func unarchive(_ data: Data) -> OIDAuthState? {
+    nonisolated private static func unarchive(_ data: Data) -> OIDAuthState? {
         do {
             return try NSKeyedUnarchiver.unarchivedObject(ofClass: OIDAuthState.self, from: data)
         } catch {
