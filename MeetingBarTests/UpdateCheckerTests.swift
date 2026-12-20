@@ -27,6 +27,12 @@ final class UpdateCheckerTests: BaseTestCase {
         )
     }
 
+    /// Sleeps until the task is cancelled. `Task.sleep(nanoseconds: .max)`
+    /// overflows its deadline on newer runtimes and returns at once.
+    nonisolated private static func sleepUntilCancelled() async throws {
+        try await Task.sleep(nanoseconds: 365 * 24 * 60 * 60 * NSEC_PER_SEC)
+    }
+
     private let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
     private var lastCheck: Date?
     private let recorder = Recorder()
@@ -34,7 +40,7 @@ final class UpdateCheckerTests: BaseTestCase {
     private func makeChecker(
         currentVersion: String = "1.2.0",
         automaticChecksAllowed: Bool = true,
-        sleep: @escaping @Sendable (TimeInterval) async throws -> Void = { _ in try await Task.sleep(nanoseconds: .max) }
+        sleep: @escaping @Sendable (TimeInterval) async throws -> Void = { _ in try await UpdateCheckerTests.sleepUntilCancelled() }
     ) -> UpdateChecker {
         let recorder = recorder
         return UpdateChecker(dependencies: .init(
@@ -77,7 +83,7 @@ final class UpdateCheckerTests: BaseTestCase {
                 for await _ in release.stream { return }
             } else {
                 secondTickStarted.continuation.yield()
-                try await Task.sleep(nanoseconds: .max)
+                try await Self.sleepUntilCancelled()
             }
         })
         checker.start()

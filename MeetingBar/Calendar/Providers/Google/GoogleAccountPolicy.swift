@@ -156,7 +156,9 @@ final class GoogleCredentialStore {
             logins = merged
             guard write(merged), readSaved() == merged else { return }
         }
-        moved.forEach(keychain.deletePerAccount)
+        // A loop, not forEach(keychain.deletePerAccount): Xcode 16.2's compiler
+        // wrongly treats that method reference as throwing.
+        for key in moved { keychain.deletePerAccount(key) }
         if legacyMoved { keychain.deleteLegacy() }
     }
 }

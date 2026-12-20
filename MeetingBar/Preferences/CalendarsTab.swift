@@ -219,7 +219,7 @@ struct PreferencesNoticeBanner<Action: View>: View {
 
 /// An icon and short status text, tinted by how things stand.
 struct PreferencesStatusLabel: View {
-    private static let capHeight = NSFont.preferredFont(forTextStyle: .callout).capHeight
+    nonisolated private static let capHeight = NSFont.preferredFont(forTextStyle: .callout).capHeight
 
     let text: String
     let tone: PreferencesStatusTone

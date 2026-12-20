@@ -21,7 +21,6 @@ defaults:
     shell: bash
 
 env:
-  DEVELOPER_DIR: /Applications/Xcode_16.2.app/Contents/Developer
   CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
 jobs:
@@ -33,14 +32,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # Use the newest stable Xcode on the runner, matching local development.
+      # Xcode 16.2 rejects code that current Xcode accepts.
       - name: Select Xcode
         run: |
-          if [ ! -d "$DEVELOPER_DIR" ]; then
-            echo "Expected Xcode not found at $DEVELOPER_DIR"
-            ls -1 /Applications | grep '^Xcode' || true
-            exit 1
-          fi
-          sudo xcode-select -s "$DEVELOPER_DIR"
+          ls -1d /Applications/Xcode_*.app
+          XCODE_APP=$(ls -1d /Applications/Xcode_*.app | grep -viE 'beta|release_candidate|_rc' | sort -V | tail -1)
+          if [ -z "$XCODE_APP" ]; then echo "No Xcode found"; exit 1; fi
+          echo "DEVELOPER_DIR=$XCODE_APP/Contents/Developer" >> "$GITHUB_ENV"
+          echo "XCODE_NAME=$(basename "$XCODE_APP" .app)" >> "$GITHUB_ENV"
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
           xcodebuild -version
           swift --version
 
@@ -52,9 +53,9 @@ jobs:
             build/SourcePackages
             ~/Library/Caches/org.swift.swiftpm
             ~/Library/org.swift.swiftpm
-          key: ${{ runner.os }}-spm-${{ hashFiles('Package.swift', 'MeetingBar.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          key: ${{ runner.os }}-${{ env.XCODE_NAME }}-spm-${{ hashFiles('Package.swift', 'MeetingBar.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: |
-            ${{ runner.os }}-spm-
+            ${{ runner.os }}-${{ env.XCODE_NAME }}-spm-
 
       - name: Validate localizations
         run: make validate-strings
