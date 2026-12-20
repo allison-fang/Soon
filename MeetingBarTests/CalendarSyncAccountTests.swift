@@ -61,6 +61,7 @@ final class CalendarSyncAccountTests: BaseTestCase {
         await fulfillment(of: [exp], timeout: 2)
     }
 
+    // swiftlint:disable:next large_tuple
     private func workAndPersonal() -> (FakeMultiAccountEventStore, work: MBCalendar, personal: MBCalendar, shared: MBCalendar) {
         let work = calendar("work-cal", account: "work@example.com")
         let personal = calendar("me-cal", account: "me@example.com")

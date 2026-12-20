@@ -92,6 +92,7 @@ final class UpdateInstallerTests: BaseTestCase {
     }
 
     func testEachFailureKeepsTheCurrentAppAndRunning() async {
+        // swiftlint:disable:next large_tuple
         let cases: [(String, (Recorder) -> Void, UpdateInstallError, [String])] = [
             ("not writable", { $0.writable = false }, .locationNotWritable, []),
             ("download", { $0.downloadError = URLError(.notConnectedToInternet) }, .downloadFailed, ["download"]),
